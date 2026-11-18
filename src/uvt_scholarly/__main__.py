@@ -380,6 +380,8 @@ def cs_generate(
 
         pubs = add_cited_by(pubs, cites)
 
+    candidate = replace(candidate, publications=pubs, citations=cites)
+
     if outfile.suffix == ".csv":
         from uvt_scholarly.export.cs import export_publications_csv
 
