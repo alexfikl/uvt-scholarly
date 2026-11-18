@@ -63,7 +63,7 @@ def filter_latex_format_pub(pub: Publication, last_name: str) -> str:
     parts.append(rf"\enquote{{{encode(pub.title)}}}")
 
     # journal
-    parts.append(rf"\textit{{{encode(pub.journal)}}}")
+    parts.append(rf"\textit{{{encode(str(pub.journal))}}}")
 
     # volume + year
     if pub.volume:
@@ -110,7 +110,7 @@ def filter_latex_format_book(pub: Publication, last_name: str) -> str:
     parts.append(rf"\enquote{{{encode(pub.title)}}} ({pub.year})")
 
     # publisher
-    parts.append(rf"\textit{{{encode(pub.journal)}}}")
+    parts.append(rf"\textit{{{encode(str(pub.journal))}}}")
 
     if pub.isbn:
         parts.append(f"ISBN:{pub.isbn}")

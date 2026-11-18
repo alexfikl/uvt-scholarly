@@ -24,7 +24,7 @@ COMMA_BELOW_TO_LATEX = {
     "\u021b": r"\textcommabelow{t}",
 }
 
-COMMA_BELOW_RE = re.compile("([\u0218\u0219\u021a\u021b])")
+COMMA_BELOW_RE = re.compile("([\u0218\u0219\u021a\u021b])")  # ruff: ignore[unraw-re-pattern]
 
 
 def unicode_to_latex(text: str) -> str:
