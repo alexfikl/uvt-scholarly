@@ -670,7 +670,7 @@ def read_from_bib(
                     if (pages := get(fields, "pages"))
                     else Pages(get(fields, "article-number", ""), None, None)
                 ),
-                dtype=DOCUMENT_TYPE.get(entry.entry_type, DocumentType.Other),
+                dtype=DOCUMENT_TYPE.get(get(fields, "type"), DocumentType.Other),
                 doi=parse_doi(get(fields, "doi")),
                 isbn=parse_isbn(get(fields, "isbn", get(fields, "isbn-13"))),
                 identifier=entry.key,
