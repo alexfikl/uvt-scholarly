@@ -144,6 +144,8 @@ class Journal:
     """A mapping of known scores for this journal, as available."""
     quartile: Mapping[ScoreType, Quartile] = field(default_factory=dict)
     """A mapping of known quartiles for each score, as available."""
+    quartile_category: Mapping[ScoreType, Category] = field(default_factory=dict)
+    """A mapping of known quartile categories for each score, as available."""
     categories: tuple[JournalCategory, ...] = ()
     """A list of categories the journal can be classified in. This generally
     depends heavily on the source of the metadata (e.g. Web of Science categories).

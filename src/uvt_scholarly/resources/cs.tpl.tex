@@ -105,6 +105,7 @@
 
 \titleheader
 
+{
 \small
 \renewcommand{\arraystretch}{1.3}
 \TplTableWidth{4}
@@ -214,6 +215,132 @@ Toate cele trei perspective îndeplinite &
 \multicolumn{2}{c|}{\cellcolor{TableGray}} \\\hline
 \end{tabular}
 \end{center}
+}
+
+% }}} END
+
+% {{{ BEGIN: B-Reviste
+
+\clearpage
+
+\titleheader
+
+\bigskip
+\begin{center}
+{\Large \textbf{A. LUCRĂRI PUBLICATE ÎN REVISTE}}
+\end{center}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{12}
+
+\begin{longtable}{
+    |>{\centering}m{0.04\tablewidth}
+    |m{0.22\tablewidth}
+    |m{0.155\tablewidth}
+    |m{0.125\tablewidth}
+    |m{0.095\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+% header on first page
+\hline
+\multirow{2}{*}{\textbf{Nr. crt.}} &
+\multirow{2}{*}{\textbf{Titlu}} &
+\multirow{2}{*}{\textbf{Autori}} &
+\multirow{2}{*}{\textbf{Revistă}} &
+\multirow{2}{*}{\textbf{Volum, nr., pg.}} &
+\multirow{2}{*}{\textbf{An}} &
+\multirow{2}{*}{\textbf{Categorie}} &
+\multirow{2}{*}{\textbf{Nr. autori}} &
+\multirow{2}{*}{\textbf{Punctaj P}} &
+\multicolumn{2}{c|}{\textbf{Citări}} &
+\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{10-11}
+& & & & & & & & &
+\textbf{Nr.} & \textbf{Punctaj} &
+\\\hline
+\endfirsthead
+
+% header on the following pages
+\hline
+\multirow{2}{*}{\textbf{Nr. crt.}} &
+\multirow{2}{*}{\textbf{Titlu}} &
+\multirow{2}{*}{\textbf{Autori}} &
+\multirow{2}{*}{\textbf{Revistă}} &
+\multirow{2}{*}{\textbf{Volum, nr., pg.}} &
+\multirow{2}{*}{\textbf{An}} &
+\multirow{2}{*}{\textbf{Categorie}} &
+\multirow{2}{*}{\textbf{Nr. autori}} &
+\multirow{2}{*}{\textbf{Punctaj P}} &
+\multicolumn{2}{c|}{\textbf{Citări}} &
+\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{10-11}
+& & & & & & & & &
+\textbf{Nr.} & \textbf{Punctaj} &
+\\\hline
+\endhead
+
+% footer on other pages
+\hline
+\multicolumn{12}{r}{\textit{Continuat pe pagina următoare}} \\
+\endfoot
+
+% footer on the last page
+\hline
+\endlastfoot
+
+% rows
+\TplBlock{for pub in summary.publications}
+\TplVar{loop.index} &
+\TplVar{pub.title | latex_encode} &
+\TplVar{pub | format_authors} &
+\TplVar{pub.journal.name | latex_encode} &
+\TplVar{pub | format_volume} &
+\TplVar{pub.year} &
+&
+\TplVar{pub.authors | length} &
+\cellcolor{TableGray} &
+\cellcolor{TableLightGreen} &
+\cellcolor{TableLightGreen} &
+\cellcolor{TableGray} \\\hline
+\TplBlock{endfor}
+\end{longtable}
+
+\begin{center}
+\begin{tabular}{
+    |>{\centering}m{0.04\tablewidth}
+    |m{0.22\tablewidth}
+    |m{0.155\tablewidth}
+    |m{0.125\tablewidth}
+    |m{0.095\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{TOTAL criteriu reviste}} &
+\cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\end{tabular}
+\end{center}
+}
 
 % }}} END
 \end{document}

@@ -59,6 +59,44 @@ def filter_csv_format_volume(pub: Publication) -> str:
     return ", ".join(parts)
 
 
+def filter_latex_encode(text: str) -> str:
+    from pylatexenc.latexencode import UnicodeToLatexEncoder
+
+    return UnicodeToLatexEncoder(
+        unknown_char_policy="ignore",
+        unknown_char_warning=False,
+    ).unicode_to_latex(text)
+
+
+def filter_latex_format_authors(pub: Publication, last_name: str) -> str:
+    return ", ".join(
+        (
+            rf"\textbf{{{filter_latex_encode(_format_author(au))}}}"
+            if au.last_name == last_name
+            else filter_latex_encode(_format_author(au))
+        )
+        for au in pub.authors
+    )
+
+
+def filter_latex_format_volume(pub: Publication) -> str:
+    parts = []
+    if pub.volume:
+        parts.append(rf"vol.\ {pub.volume}")
+
+    if pub.issue:
+        parts.append(rf"nr.\ {pub.issue}")
+
+    pages = pub.pages
+    if pages.start:
+        if pages.end:
+            parts.append(rf"pp.\ {pages.start}--{pages.end}")
+        else:
+            parts.append(rf"art.\ no.\ {pages.start}")
+
+    return ", ".join(parts)
+
+
 # }}}
 
 
@@ -565,7 +603,13 @@ def export_publications_latex(
 
     from uvt_scholarly.export.common import get_jinja2_environment
 
-    env = get_jinja2_environment({})
+    env = get_jinja2_environment({
+        "latex_encode": filter_latex_encode,
+        "format_authors": lambda pub: filter_latex_format_authors(
+            pub, candidate.last_name
+        ),
+        "format_volume": filter_latex_format_volume,
+    })
 
     # }}}
 
