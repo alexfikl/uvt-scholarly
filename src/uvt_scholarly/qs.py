@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Alexandru Fikl <alexfikl@gmail.com>
+# SPDX-FileCopyrightText: 20e6 Alexandru Fikl <alexfikl@gmail.com>
 # SPDX-License-Identifier: MIT
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ class UniversityRanking(enum.Enum):
     Top100 = enum.auto()
     Top200 = enum.auto()
     Top500 = enum.auto()
-    Above500 = enum.auto()
+    Other = enum.auto()
 
 
 UNIVERSITY_RANKING_ID = {
@@ -35,7 +35,7 @@ UNIVERSITY_RANKING_ID = {
     "top100": UniversityRanking.Top100,
     "top200": UniversityRanking.Top200,
     "top500": UniversityRanking.Top500,
-    "above500": UniversityRanking.Above500,
+    "other": UniversityRanking.Other,
 }
 
 
@@ -66,7 +66,7 @@ class University:
         elif self.rank < 500:
             return UniversityRanking.Top500
         else:
-            return UniversityRanking.Above500
+            return UniversityRanking.Other
 
 
 # }}}

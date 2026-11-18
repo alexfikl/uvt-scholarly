@@ -10,7 +10,6 @@ from importlib import metadata
 import click
 
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.metadata import ID_TO_POSITION
 from uvt_scholarly.utils import PROJECT_NAME
 
 log = make_logger(__name__)
@@ -275,22 +274,9 @@ def cs(ctx: click.Context) -> None:
 
 @cs.command("generate")
 @click.help_option("-h", "--help")
-@click.option(
-    "--source",
-    type=click.Choice(sorted(SUPPORTED_SOURCES)),
-    required=True,
-    help="The source format of the publications and citations",
-)
-@click.option(
-    "--candidate",
-    required=True,
-    help="Full name of the candidate for which to generate the list",
-)
-@click.option(
-    "--position",
-    type=click.Choice(list(ID_TO_POSITION)),
-    required=True,
-    help="The position for which the candidate is applying",
+@click.argument(
+    "filename",
+    type=click.Path(exists=True, dir_okay=False, path_type=pathlib.Path),
 )
 @click.option(
     "--outfile",
@@ -299,16 +285,10 @@ def cs(ctx: click.Context) -> None:
     help="The file name for the generated documents",
 )
 @click.option(
-    "--pub-file",
-    type=click.Path(exists=True, dir_okay=False, path_type=pathlib.Path),
-    default=None,
-    help="A list of publications",
-)
-@click.option(
-    "--cite-file",
-    type=click.Path(exists=True, dir_okay=False, path_type=pathlib.Path),
-    default=None,
-    help="A list of citations for the given publications",
+    "--exclude-mdpi",
+    is_flag=True,
+    default=False,
+    help="Exclude MDPI journals from the publications and citations",
 )
 @click.option(
     "-f",
@@ -320,12 +300,9 @@ def cs(ctx: click.Context) -> None:
 @click.pass_context
 def cs_generate(
     ctx: click.Context,
-    source: str,
-    candidate: str,
-    position: str,
+    filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    pub_file: pathlib.Path,
-    cite_file: pathlib.Path,
+    exclude_mdpi: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
     force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
 ) -> None:
     """Generate citation data for the Computer Science Department."""
@@ -338,39 +315,54 @@ def cs_generate(
         log.info("Run 'uvtscholarly download' to generate the database.")
         ctx.exit(1)
 
+    from uvt_scholarly.metadata import POSITION_TO_ID, read_candidate
+
+    candidate = read_candidate(filename)
+
     if outfile is None:
-        basename = candidate.lower().replace(" ", "-").replace(".", "")
+        basename = f"cs-{candidate.last_name}-{POSITION_TO_ID[candidate.target]}.tex"
         outfile = pathlib.Path(f"cs-{basename}.csv")
 
     if not force and outfile.exists():
         log.error("File already exists (use --force to overwrite): '%s'.", outfile)
         ctx.exit(1)
 
+    from uvt_scholarly.predatory import (
+        MDPI_DB_FILE,
+        remove_mdpi_publications,
+        store_mdpi_journals,
+    )
+
+    if exclude_mdpi and not MDPI_DB_FILE.exists():
+        store_mdpi_journals(MDPI_DB_FILE)
+
     from uvt_scholarly.enrich import add_categories, add_cited_by
 
-    if source == "wos":
-        from uvt_scholarly.wos import read_pubs
+    # clean up publications
+    pubs = candidate.publications
+    if exclude_mdpi:
+        pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-        cites = read_pubs(cite_file, include_citations=True)
+    pubs = add_categories(pubs, UEFISCDI_DB_FILE, year=2023, scores=ScoreType.AIS)
+
+    # add citations
+    cites = candidate.citations
+    if cites:
+        if exclude_mdpi:
+            cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+
         cites = add_categories(cites, UEFISCDI_DB_FILE, year=2023, scores=ScoreType.AIS)
 
-        pubs = read_pubs(pub_file)
         pubs = add_cited_by(pubs, cites)
-        pubs = add_categories(pubs, UEFISCDI_DB_FILE, year=2023, scores=ScoreType.AIS)
-    else:
-        log.error("Unknown source format: '%s'", source)
-        ctx.exit(1)
 
     if outfile.suffix == ".csv":
         from uvt_scholarly.export.cs import export_publications_csv
 
-        export_publications_csv(
-            outfile,
-            candidate,
-            pubs,
-            position=ID_TO_POSITION[position],
-            overwrite=force,
-        )
+        export_publications_csv(outfile, candidate, overwrite=force)
+    elif outfile.suffix == ".tex":
+        from uvt_scholarly.export.cs import export_publications_latex
+
+        export_publications_latex(outfile, candidate, overwrite=force)
     else:
         log.error("Unsupported file format '%s'.", outfile)
         ctx.exit(1)

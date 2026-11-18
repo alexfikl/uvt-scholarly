@@ -40,7 +40,7 @@ def _format_author(au: Author) -> str:
         return f"{au.last_name}"
 
 
-def filter_latex_format_pub(pub: Publication, candidate: str) -> str:
+def filter_latex_format_pub(pub: Publication, last_name: str) -> str:
     from pylatexenc.latexencode import UnicodeToLatexEncoder
 
     u2l = UnicodeToLatexEncoder(
@@ -56,7 +56,7 @@ def filter_latex_format_pub(pub: Publication, candidate: str) -> str:
         (
             rf"\textbf{{{_format_author(au)}}}"
             # FIXME: this isn't a great check. It already failed once
-            if au.last_name == candidate
+            if au.last_name == last_name
             else _format_author(au)
         )
         for au in pub.authors
@@ -91,7 +91,7 @@ def filter_latex_format_pub(pub: Publication, candidate: str) -> str:
     return ", ".join(parts)
 
 
-def filter_latex_format_book(pub: Publication, candidate: str) -> str:
+def filter_latex_format_book(pub: Publication, last_name: str) -> str:
     from pylatexenc.latexencode import UnicodeToLatexEncoder
 
     u2l = UnicodeToLatexEncoder(
@@ -107,7 +107,7 @@ def filter_latex_format_book(pub: Publication, candidate: str) -> str:
         (
             rf"\textbf{{{_format_author(au)}}}"
             # FIXME: this isn't a great check. It already failed once
-            if au.last_name == candidate
+            if au.last_name == last_name
             else _format_author(au)
         )
         for au in pub.authors
@@ -277,7 +277,7 @@ MIN_CRITERIA_FOR_POSITION = {
 # }}}
 
 
-# {{{ candidate
+# {{{ ScoreSummary
 
 AVERAGED_AIS_POSITIONS = {
     Position.Professor,
@@ -334,9 +334,7 @@ def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     )
 
 
-def make_score_summary(
-    candidate: Candidate,
-) -> ScoreSummary:
+def make_score_summary(candidate: Candidate) -> ScoreSummary:
     from datetime import datetime
 
     # TODO: will need to implement this
@@ -547,31 +545,18 @@ def export_publications_latex(
 
     # {{{ set up jinja environment
 
-    import jinja2
+    from uvt_scholarly.export.common import get_jinja2_environment
 
-    env = jinja2.Environment(  # ruff:ignore[jinja2-autoescape-false]
-        block_start_string=r"\TplBlock{",
-        block_end_string="}",
-        variable_start_string=r"\TplVar{",
-        variable_end_string="}",
-        comment_start_string="((=",
-        comment_end_string="=))",
-    )
-
-    env.filters["format_pub"] = lambda pub: filter_latex_format_pub(
-        pub, candidate.last_name
-    )
-    env.filters["format_book"] = lambda pub: filter_latex_format_book(
-        pub, candidate.last_name
-    )
-    env.filters["format_grant"] = filter_latex_format_grant
-    env.filters["is_recent"] = filter_latex_is_recent
-    env.filters["get_score"] = filter_get_score
-
-    if candidate.target in AVERAGED_AIS_POSITIONS:
-        env.filters["get_average_score"] = filter_get_average_score
-    else:
-        env.filters["get_average_score"] = filter_get_score
+    env = get_jinja2_environment({  # ty: ignore[invalid-argument-type]
+        "filter_pub": lambda pub: filter_latex_format_pub(pub, candidate.last_name),
+        "format_book": lambda pub: filter_latex_format_book(pub, candidate.last_name),
+        "format_grant": filter_latex_format_grant,
+        "is_recent": filter_latex_is_recent,
+        "get_score": filter_get_score,
+        "get_average_score": filter_get_average_score
+        if candidate.target in AVERAGED_AIS_POSITIONS
+        else filter_get_score,
+    })
 
     # }}}
 

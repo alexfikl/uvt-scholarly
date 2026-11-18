@@ -7,7 +7,14 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.metadata import POSITION_NAME, Position
+from uvt_scholarly.metadata import (
+    POSITION_NAME,
+    Candidate,
+    DoctoralRole,
+    EventRole,
+    Position,
+    Scope,
+)
 from uvt_scholarly.publication import (
     Author,
     Category,
@@ -15,6 +22,8 @@ from uvt_scholarly.publication import (
     Publication,
     ScoreType,
 )
+from uvt_scholarly.qs import UniversityRanking
+from uvt_scholarly.sense import PublisherCategory
 
 if TYPE_CHECKING:
     import pathlib
@@ -23,9 +32,6 @@ if TYPE_CHECKING:
 log = make_logger(__name__)
 
 # {{{ utils
-
-RECENT_YEAR_CUTOFF = 5
-"""The span over which the publication is considered."""
 
 
 def _format_author(au: Author) -> str:
@@ -59,6 +65,10 @@ def filter_csv_format_volume(pub: Publication) -> str:
 # {{{ criteria
 
 
+RECENT_YEAR_CUTOFF = 5
+"""The span over which the publication is considered."""
+
+
 CATEGORY_POINTS = {
     Category.AA: 12,
     Category.A: 8,
@@ -66,6 +76,141 @@ CATEGORY_POINTS = {
     Category.C: 2,
     Category.D: 1,
 }
+
+CONFERENCE_CATEGORY_POINTS = CATEGORY_POINTS
+
+# i)
+PUBLISHER_CATEGORY_BOOKS_POINTS = {
+    PublisherCategory.A: 12,
+    PublisherCategory.B: 8,
+    PublisherCategory.C: 4,
+    PublisherCategory.D: 2,
+    PublisherCategory.E: 2,
+    PublisherCategory.Z: 2,
+    PublisherCategory.Unlisted: 2,
+}
+
+PUBLISHER_CATEGORY_CHAPTER_POINTS = {
+    PublisherCategory.A: 8,
+    PublisherCategory.B: 4,
+    PublisherCategory.C: 2,
+    PublisherCategory.D: 1,
+    PublisherCategory.E: 1,
+    PublisherCategory.Z: 1,
+    PublisherCategory.Unlisted: 1,
+}
+
+# ii)
+PROCEEDINGS_CATEGORY_POINTS = {
+    Category.AA: 12,
+    Category.A: 8,
+    Category.B: 4,
+    Category.C: 2,
+    Category.D: 1,
+}
+
+# iii)
+COURSE_POINTS = 2
+
+# iv)
+JOURNAL_EDITOR_POINTS = {
+    Category.AA: 36,
+    Category.A: 24,
+    Category.B: 12,
+    Category.C: 6,
+    Category.D: 3,
+}
+
+JOURNAL_GUEST_EDITOR_POINTS = {
+    Category.AA: 9,
+    Category.A: 6,
+    Category.B: 3,
+    Category.C: 2,
+    Category.D: 1,
+}
+
+# v)
+GRANT_DIRECTOR_POINTS = {
+    Category.AA: 10,
+    Category.A: 8,
+    Category.B: 6,
+    Category.C: 4,
+    Category.D: 2,
+}
+
+GRANT_MEMBER_POINTS = {
+    Category.AA: 5,
+    Category.A: 4,
+    Category.B: 3,
+    Category.C: 2,
+    Category.D: 1,
+}
+
+# vi)
+CONFERENCE_COMMITTEE_POINTS = {
+    Category.AA: 6,
+    Category.A: 4,
+    Category.B: 2,
+    Category.C: 1,
+    Category.D: 0.5,
+}
+
+# vii)
+EVENT_POINTS = {EventRole.Director: 2, EventRole.OrganizingCommittee: 1}
+
+# viii)
+KEYNOTE_POINTS = {
+    Category.AA: 12,
+    UniversityRanking.Top20: 12,
+    Category.A: 8,
+    UniversityRanking.Top100: 8,
+    Category.B: 4,
+    UniversityRanking.Top200: 4,
+    Category.C: 2,
+    UniversityRanking.Top500: 2,
+    Category.D: 1,
+    UniversityRanking.Other: 1,
+}
+
+# ix)
+VISITING_POINTS = {
+    UniversityRanking.Top20: 12,
+    UniversityRanking.Top100: 8,
+    UniversityRanking.Top200: 4,
+    UniversityRanking.Top500: 2,
+    UniversityRanking.Other: 1,
+}
+
+# x)
+TEAMS_POINTS = {Scope.International: 4, Scope.National: 2, Scope.Local: 1}
+
+# xi)
+PHD_EVALUATION_POINTS = {
+    UniversityRanking.Top20: 6,
+    UniversityRanking.Top100: 4,
+    UniversityRanking.Top200: 2,
+    UniversityRanking.Top500: 1,
+    UniversityRanking.Other: 0.5,
+}
+
+# xii)
+PHD_COMMITTEE_POINTS = {DoctoralRole.Supervisor: 3, DoctoralRole.Member: 1}
+
+# xiii)
+PATENT_POINTS = 12
+
+# xiv)
+SOFTWARE_POINTS = 2
+
+# xv)
+LEADERSHIP_POINTS = {
+    Scope.International: 4,
+    Scope.National: 2,
+    Scope.Local: 2,
+}
+
+# xvi)
+AWARDS_POINTS = 1
 
 
 @dataclass(frozen=True)
@@ -137,31 +282,25 @@ MIN_CRITERIA_FOR_POSITION = {
 
 # }}}
 
-# {{{ Candidate
+
+# {{{ ScoreSummary
 
 
 @dataclass(frozen=True)
-class Candidate:
-    qualname: str
+class ScoreSummary:
     publications: Sequence[Publication]
     conferences: Sequence[Publication]
     books: Sequence[Publication]
     score_b: dict[Category, float]
     score_c: dict[Category, float]
     score_d: dict[Category, float]
-    hirsch: dict[str, int]
 
 
 def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     return tuple(sorted(pubs, key=lambda p: p.year, reverse=True))
 
 
-def make_candidate(
-    name: str,
-    pubs: Sequence[Publication],
-    *,
-    position: Position = Position.Professor,
-) -> Candidate:
+def make_score_summary(candidate: Candidate) -> ScoreSummary:
     from datetime import datetime
 
     most_recent_year = datetime.now().year - RECENT_YEAR_CUTOFF
@@ -184,7 +323,7 @@ def make_candidate(
             cited_by_count=len(cited_by),
         )
 
-    for pub in pubs:
+    for pub in candidate.publications:
         pub = update_citations(pub)  # ruff:ignore[redefined-loop-name]
         if pub.dtype in {DocumentType.Book, DocumentType.BookChapter}:
             books.append(pub)
@@ -197,15 +336,13 @@ def make_candidate(
                 "Publication has unknown type '%s': '%s'", pub.dtype.name, pub.title
             )
 
-    return Candidate(
-        qualname=name,
+    return ScoreSummary(
         publications=sortedpubs(publications),
         conferences=sortedpubs(conferences),
         books=sortedpubs(books),
         score_b={},
         score_c={},
         score_d={},
-        hirsch={},
     )
 
 
@@ -259,10 +396,8 @@ CITATION_FIELD_NAMES = (
 
 def export_publications_csv(
     filename: pathlib.Path,
-    candidate_name: str,
-    pubs: Sequence[Publication],
+    candidate: Candidate,
     *,
-    position: Position = Position.Professor,
     encoding: str = "utf-8",
     dialect: str = "excel",
     overwrite: bool = False,
@@ -274,7 +409,7 @@ def export_publications_csv(
     from datetime import datetime
 
     most_recent_year = datetime.now().year - RECENT_YEAR_CUTOFF
-    candidate = make_candidate(candidate_name, pubs, position=position)
+    scores = make_score_summary(candidate)
 
     with open(filename, "w", encoding=encoding) as f:
         writer = csv.DictWriter(
@@ -285,7 +420,7 @@ def export_publications_csv(
         )
         writer.writeheader()
 
-        for i, pub in enumerate(candidate.publications):
+        for i, pub in enumerate(scores.publications):
             if pub.year < most_recent_year:
                 continue
 
@@ -325,7 +460,7 @@ def export_publications_csv(
         )
         writer.writeheader()
 
-        for i, pub in enumerate(candidate.conferences):
+        for i, pub in enumerate(scores.conferences):
             if pub.year < most_recent_year:
                 continue
 
@@ -363,7 +498,7 @@ def export_publications_csv(
         )
         writer.writeheader()
 
-        for i, pub in enumerate(candidate.publications):
+        for i, pub in enumerate(scores.publications):
             if not pub.cited_by:
                 continue
 
@@ -409,6 +544,51 @@ def export_publications_csv(
                         )
                     )
                 )
+
+
+# }}}
+
+
+# {{{ export_publications_latex
+
+
+def export_publications_latex(
+    outfile: pathlib.Path,
+    candidate: Candidate,
+    *,
+    overwrite: bool = False,
+) -> None:
+    if not overwrite and outfile.exists():
+        raise FileExistsError(outfile)
+
+    # {{{ set up jinja environment
+
+    from uvt_scholarly.export.common import get_jinja2_environment
+
+    env = get_jinja2_environment({})
+
+    # }}}
+
+    # {{{ render the template
+
+    from importlib.resources import files
+
+    criteria = MIN_CRITERIA_FOR_POSITION[candidate.target]
+    summary = make_score_summary(candidate)
+
+    template_file = files("uvt_scholarly.resources").joinpath("cs.tpl.tex")
+    with template_file.open(encoding="utf-8") as f:
+        tex = (
+            env
+            .from_string(f.read())
+            .render(summary=summary, candidate=candidate, criteria=criteria)
+            .strip()
+        )
+
+    with open(outfile, "w", encoding="utf-8") as f:
+        f.write(tex)
+
+    # }}}
 
 
 # }}}
