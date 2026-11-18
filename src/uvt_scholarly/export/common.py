@@ -32,7 +32,7 @@ def get_jinja2_environment(
         comment_end_string="=))",
     )
 
-    for name, func in filters:
+    for name, func in filters.items():
         env.filters[name] = func
 
     return env

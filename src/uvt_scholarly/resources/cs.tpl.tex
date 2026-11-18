@@ -1,0 +1,222 @@
+% SPDX-FileCopyrightText: 2026 Alexandru Fikl <alexfikl@gmail.com>
+% SPDX-License-Identifier: CC-BY-SA-4.0
+
+\documentclass[10pt, a4paper]{article}
+
+% {{{ BEGIN packages
+
+% NOTE: toggle the following lines to switch to Romanian
+\usepackage[romanian]{babel}
+\selectlanguage{romanian}
+
+\usepackage{geometry}
+\geometry{landscape, top=2cm, left=1cm, right=1cm, bottom=2cm}
+
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{hhline}
+
+\definecolor{UrlColor}{HTML}{0072BD}
+\usepackage[hypertexnames=false,breaklinks=true]{hyperref}
+\hypersetup{%
+    colorlinks=true,
+    urlcolor=UrlColor,
+    citecolor=UrlColor,
+    linkcolor=UrlColor
+}
+\renewcommand{\UrlFont}{\bfseries\ttfamily}
+
+\usepackage{csquotes}
+\usepackage{longtable}
+\usepackage[shortlabels]{enumitem}
+
+% }}} END
+
+% {{{ BEGIN formatting
+
+% set font
+\ifpdftex
+    \usepackage{newtxtext}
+    \usepackage{newtxmath}
+\else
+    % NOTE: use a more old timey Times New Roman lookalike
+    \usepackage{unicode-math}
+    \setmainfont{TeX Gyre Termes}[FakeBold=1]
+    \setmathfont{Stix Two Math}[FakeBold=1]
+    \setmonofont{Inconsolata}[Scale=MatchLowercase]
+\fi
+
+% remove paragraph indentation
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3pt}
+
+% remove page numbers
+\pagestyle{empty}
+
+% define some standard colors used in the official templates
+\definecolor{TableLightGreen}{RGB}{234, 240, 221}
+\definecolor{TableGray}{RGB}{242, 242, 242}
+\definecolor{TableBlue}{RGB}{218, 229, 241}
+\definecolor{TableGreen}{RGB}{220, 215, 193}
+\definecolor{TableYellow}{RGB}{255, 255, 153}
+\definecolor{TableOrange}{RGB}{255, 95, 5}
+\definecolor{HighlightColor}{RGB}{228, 172, 36}
+
+% }}} END
+
+% {{{ BEGIN commands
+
+\NewDocumentCommand \TplBlock {+m} {}
+\NewDocumentCommand \TplVar {+m} {}
+
+\newlength{\tablewidth}
+\NewDocumentCommand \TplTableWidth {m} {%
+    \setlength{\tablewidth}{\dimexpr\textwidth
+        - \numexpr 2*#1\relax\tabcolsep
+        - \numexpr #1+1\relax\arrayrulewidth\relax}%
+}
+
+\NewDocumentCommand \titleheader {} {%
+\begin{center}
+    \large
+    \textbf{Fișă de verificare a criteriilor CNATDCU -- Informatică}
+\end{center}
+
+\begin{center}
+\begin{tabular}{llr}
+\textbf{Numele și Prenumele}: &
+    \TplVar{candidate.full_name} &
+    \hspace{2cm}\textbf{Semnătura}: \\
+\textbf{Funcția didactică}: &
+    \TplVar{criteria.position_name} & \\
+\textbf{Departamentul}: &
+    Informatică & \\
+\end{tabular}
+\end{center}
+}
+
+% }}} END
+
+\begin{document}
+
+% {{{ BEGIN: Centralizator
+
+\titleheader
+
+\small
+\renewcommand{\arraystretch}{1.3}
+\TplTableWidth{4}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.15\tablewidth}
+        |m{0.59\tablewidth}
+        |>{\centering\columncolor{TableGray}}m{0.10\tablewidth}
+        |>{\centering\arraybackslash\columncolor{TableGray}}m{0.11\tablewidth}|}
+\hline
+\textbf{Criteriu} &
+\centering \textbf{Praguri} &
+\cellcolor{white}\textbf{Realizat} &
+\cellcolor{white}\parbox{0.10\tablewidth}{\centering \textbf{Criteriu îndeplinit (DA/NU)}} \\\hline
+\multirow{4}{*}{\textbf{Perspectiva B}} &
+Asistent: 2 (oricare dintre categorii) &
+& \\\hhline{|~|-|~|-|}
+& Lector: 12 (oricare dintre categorii) &
+& \\\hhline{|~|-|~|-|}
+& Conferențiar: 32 (din care 16 categoria A\textsuperscript{*}, A sau B) &
+& \\\hhline{|~|-|~|-|}
+& Profesor: 56 (din care 24 categoria A\textsuperscript{*} sau A
+    și 40 de categoria A\textsuperscript{*}, A sau B) &
+\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{4}{*}{\textbf{Perspectiva C}} &
+Asistent: nu se impune prag &
+& \\\hhline{|~|-|~|-|}
+& Lector: 10 (oricare dintre categorii) &
+& \\\hhline{|~|-|~|-|}
+& Conferențiar: 48 (din care 12 categoria A\textsuperscript{*}, A sau B) &
+& \\\hhline{|~|-|~|-|}
+& Profesor: 120 (din care 40 de categoria A\textsuperscript{*}, A sau B) &
+\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{4}{*}{\textbf{Perspectiva D}} &
+Asistent: nu se impune prag &
+& \\\hhline{|~|-|~|-|}
+& Lector: 4 (oricare dintre categorii) &
+& \\\hhline{|~|-|~|-|}
+& Conferențiar: 36 (oricare dintre categorii) &
+& \\\hhline{|~|-|~|-|}
+& Profesor: 60 (oricare dintre categorii) &
+\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{4}{*}{\textbf{Total}} &
+Asistent: 2 puncte &
+& \\\hhline{|~|-|~|-|}
+& Lector: 26 puncte &
+& \\\hhline{|~|-|~|-|}
+& Conferențiar: 116 puncte &
+& \\\hhline{|~|-|~|-|}
+& Profesor: 236 puncte &
+\multirow{-4}{*}{\textbf{0}} & \\\hline
+\textbf{Publicații A\textsuperscript{*}+A} &
+Conferențiar/profesor: 24 (categoria A\textsuperscript{*} sau A);
+    abilitare: 12 & \textbf{0}
+& \\\hline
+\textbf{Perspectiva D -- proiect director} &
+{Minim un proiect de cercetare-dezvoltare-inovare ca director,
+prin competiție, \newline
+$\ge 50.000$ EUR (echipă $\ge 2$ + director)} & \textbf{0}
+& \\\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+{\small
+\begin{tabular}{
+        |>{\centering}m{0.15\tablewidth}
+        |m{0.59\tablewidth}
+        |>{\centering}m{0.10\tablewidth}
+        |>{\columncolor{TableGreen}\centering\arraybackslash}m{0.11\tablewidth}|}
+\hline
+\multirow{3}{*}{\textbf{Indicele h (Hirsch)}} &
+ISI WoS &
+\TplVar{candidate.hirsch.wos} &
+\\\cline{2-4}
+& Scopus &
+\TplVar{candidate.hirsch.scopus} &
+\\\cline{2-4}
+& Google Scholar &
+\TplVar{candidate.hirsch.google_scholar} &
+\\\hline
+\end{tabular}
+}
+\end{center}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.15\tablewidth}
+        |m{0.59\tablewidth}
+        |>{\centering\columncolor{TableGray}}m{0.10\tablewidth}
+        |>{\centering\arraybackslash\columncolor{TableGray}}m{0.11\tablewidth}|}
+\hline
+\multirow{4}{*}{\textbf{Abilitare}} &
+\textbf{Praguri pentru abilitare} &
+\cellcolor{white} &
+\cellcolor{white} \\\hhline{|~|-|-|-|}
+& Perspectiva B: 44 (din care 28 de categ A\textsuperscript{*}+A+B
+    și 12 de categ A\textsuperscript{*} sau A) & \textbf{0}
+& \\\hhline{|~|-|-|-|}
+& Perspectiva C: 84 (din care 26 de categ A\textsuperscript{*}, A sau B) & \textbf{0}
+& \\\hhline{|~|-|-|-|}
+& Perspectiva D: 48 & \textbf{0}
+& \\\hline
+\textbf{Total} &
+Toate cele trei perspective îndeplinite &
+\multicolumn{2}{c|}{\cellcolor{TableGray}} \\\hline
+\end{tabular}
+\end{center}
+
+% }}} END
+\end{document}
+
+% vim:foldmarker=<<<,>>>:foldmethod=marker:spell spelllang=ro
+% kate: default-dictionary ro_RO;
