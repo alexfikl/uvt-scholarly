@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
+from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
 
 if TYPE_CHECKING:
     import pathlib
@@ -18,6 +19,9 @@ if TYPE_CHECKING:
 log = make_logger(__name__)
 
 SENSE_URL = "https://sense.nl/wp-content/uploads/2021/03/WASS-SENSE_book_publishers_list_2020.xlsx"
+
+SENSE_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "sense.json"
+SENSE_CACHE_DIRNAME = "sense-cache"
 
 
 # {{{ parse_sense_classification
@@ -115,6 +119,35 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
         )
 
     return tuple(sorted(result.values(), key=lambda v: v.category))
+
+
+# }}}
+
+
+# {{{ store_sense_classification
+
+
+def store_sense_classification(
+    filename: pathlib.Path,
+    *,
+    force: bool = False,
+) -> None:
+    from uvt_scholarly.utils import download_file
+
+    dirname = filename.parent / SENSE_CACHE_DIRNAME
+    if not dirname.exists():
+        dirname.mkdir(parents=True)
+
+    xlsxfile = dirname / "sense.xlsx"
+    download_file(SENSE_URL, xlsxfile, force=force)
+
+    log.info("Processing SENSE publisher classifications: %s.", xlsxfile)
+    publishers = parse_sense_classification(xlsxfile)
+
+    import json
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(publishers, f, sort_keys=True, indent=2, default=asdict)
 
 
 # }}}

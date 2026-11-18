@@ -4,16 +4,19 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from dataclasses import asdict, dataclass
+from typing import TYPE_CHECKING, Any
 
 from uvt_scholarly.logging import make_logger
+from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
 
 if TYPE_CHECKING:
     import pathlib
     from collections.abc import Sequence
 
 log = make_logger(__name__)
+
+QS_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "qs.json"
 
 
 # {{{ University
@@ -135,6 +138,38 @@ def parse_qs_ranking(filename: pathlib.Path) -> Sequence[University]:
         print(result[-1].name, result[-1].score)
 
     return tuple(result)
+
+
+# }}}
+
+
+# {{{ store_qs_ranking
+
+
+def _json_default(obj: Any) -> Any:
+    if isinstance(obj, enum.Enum):
+        return obj.value
+
+    return asdict(obj)
+
+
+def store_qs_ranking(
+    filename: pathlib.Path,
+    outfile: pathlib.Path,
+    *,
+    force: bool = False,
+) -> None:
+    if not force and outfile.exists():
+        log.warning("File already exists: '%s'.", outfile)
+        return
+
+    log.info("Processing QS rankings: %s.", filename)
+    universities = parse_qs_ranking(filename)
+
+    import json
+
+    with open(outfile, "w", encoding="utf-8") as f:
+        json.dump(universities, f, sort_keys=True, indent=2, default=_json_default)
 
 
 # }}}

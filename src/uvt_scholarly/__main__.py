@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 from dataclasses import replace
 from importlib import metadata
@@ -122,6 +123,30 @@ def download(
 
         MDPI_DB_FILE.unlink()
         ctx.exit(1)
+
+    from uvt_scholarly.sense import SENSE_DB_FILE, store_sense_classification
+
+    try:
+        store_sense_classification(SENSE_DB_FILE, force=force)
+    except ScholarlyError as exc:
+        log.error("Failed to download SENSE classifications.", exc_info=exc)
+        ctx.exit(1)
+
+    qs_xlsx = os.environ.get("UVT_SCHOLARLY_QS_XLSX")
+    if qs_xlsx is not None:
+        qs_file = pathlib.Path(qs_xlsx)
+        if qs_file.is_file():
+            from uvt_scholarly.qs import QS_DB_FILE, store_qs_ranking
+
+            try:
+                store_qs_ranking(qs_file, QS_DB_FILE, force=force)
+            except (ScholarlyError, ValueError) as exc:
+                log.error("Failed to process QS rankings.", exc_info=exc)
+                ctx.exit(1)
+        else:
+            log.warning(
+                "'UVT_SCHOLARLY_QS_XLSX' does not point to a file: '%s'.", qs_xlsx
+            )
 
 
 # }}}
