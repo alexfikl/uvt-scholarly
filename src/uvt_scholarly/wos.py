@@ -11,6 +11,7 @@ from uvt_scholarly.identifiers import DOI, ISBN10, ISBN13, ISSN, ORCiD, Research
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import (
     Author,
+    Category,
     CitedPublication,
     DocumentType,
     JournalCategory,
@@ -596,6 +597,10 @@ def read_from_bib(
     that all the required fields are available. However, this function only
     uses the fields required to fill out a [uvt_scholarly.publication.Publication][].
 
+    The optional ``UVT-CS-Category`` field can be used to override the forum
+    category for a publication. Accepted values are ``A*``, ``AA``, ``A``,
+    ``B``, ``C`` and ``D``.
+
     !!! info
 
         This function requires the `bibtexparser` library to read the BibTeX file.
@@ -649,6 +654,18 @@ def read_from_bib(
         issue = get(fields, "number", get(fields, "issue"))
         journal = clean(get(fields, "journal", get(fields, "booktitle")))
 
+        quartile = {}
+        category = get(fields, "uvt-cs-category")
+        if category:
+            try:
+                quartile[ScoreType.AIS] = Category.from_string(category)
+            except ValueError:
+                log.warning(
+                    "Entry '%s' has an unknown category: '%s'.",
+                    entry.key,
+                    category,
+                )
+
         try:
             pub = Publication(
                 authors=authors,
@@ -658,6 +675,7 @@ def read_from_bib(
                     issn=parse_issn(get(fields, "issn")),
                     eissn=parse_issn(get(fields, "eissn")),
                     publisher=None,
+                    quartile=quartile,
                     categories=parse_wos_categories(
                         clean(get(fields, "web-of-science-categories"))
                     ),

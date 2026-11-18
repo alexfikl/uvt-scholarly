@@ -107,6 +107,18 @@ class Category(enum.IntEnum):
     C = 1
     D = 0
 
+    @classmethod
+    def from_string(cls, value: str) -> Category:
+        """Parse a category from a human-readable string."""
+        value = value.strip().upper()
+        if value == "A*":
+            return cls.AA
+
+        try:
+            return cls[value]
+        except KeyError:
+            raise ValueError(f"unknown category: {value!r}") from None
+
 
 @dataclass(frozen=True, slots=True)
 class JournalCategory:
