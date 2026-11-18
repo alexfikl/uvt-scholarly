@@ -126,23 +126,28 @@
 \cellcolor{white}\parbox{0.10\tablewidth}{\centering \textbf{Criteriu îndeplinit (DA/NU)}} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva B}} &
 Asistent: 2 (oricare dintre categorii) &
-& \\\hhline{|~|-|~|-|}
+\TplVar{summary.score_b | category_value('D') | format_score} &
+\TplVar{summary | perspective_b_ok('Assistant')} \\\hhline{|~|-|~|-|}
 & Lector (CS III): 12 (oricare dintre categorii) &
-& \\\hhline{|~|-|~|-|}
+\TplVar{summary.score_b | category_value('D') | format_score} &
+\TplVar{summary | perspective_b_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
 & Conferențiar (CS II): 32 (din care 16 categoria A\textsuperscript{*}, A sau B) &
-& \\\hhline{|~|-|~|-|}
+\TplVar{summary.score_b | category_value('C') | format_score} &
+\TplVar{summary | perspective_b_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS I): 56 (din care 24 categoria A\textsuperscript{*} sau A
     și 40 de categoria A\textsuperscript{*}, A sau B) &
-\multirow{-4}{*}{\textbf{0}} & \\\hline
+\TplVar{summary.score_b | category_value('C') | format_score} &
+\TplVar{summary | perspective_b_ok('Professor')} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva C}} &
 Asistent: nu se impune prag &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_c_ok('Assistant')} \\\hhline{|~|-|~|-|}
 & Lector (CS III): 10 (oricare dintre categorii) &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_c_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
 & Conferențiar (CS II): 48 (din care 12 categoria A\textsuperscript{*}, A sau B) &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_c_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS I): 120 (din care 40 de categoria A\textsuperscript{*}, A sau B) &
-\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{-4}{*}{\TplVar{summary.score_c | category_value('D') | format_score}} &
+\TplVar{summary | perspective_c_ok('Professor')} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva D}} &
 Asistent: nu se impune prag &
 & \\\hhline{|~|-|~|-|}
@@ -292,18 +297,19 @@ Toate cele trei perspective îndeplinite &
 
 % rows
 \TplBlock{for pub in summary.publications}
+\TplBlock{-set score = summary.publication_scores[pub.identifier]}
 \TplVar{loop.index} &
 \TplVar{pub.title | latex_encode} &
 \TplVar{pub | format_authors} &
 \TplVar{pub.journal.name | latex_encode} &
 \TplVar{pub | format_volume} &
 \TplVar{pub.year} &
-&
+\TplVar{pub | category} &
 \TplVar{pub.authors | length} &
-\cellcolor{TableGray} &
-\cellcolor{TableLightGreen} &
-\cellcolor{TableLightGreen} &
-\cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.points | format_score} &
+\cellcolor{TableLightGreen} \TplVar{score.citation_count} &
+\cellcolor{TableLightGreen} \TplVar{score.citation_points | format_score} &
+\cellcolor{TableGray} \TplVar{score.citation_points | format_score} \\\hline
 \TplBlock{endfor}
 \end{longtable}
 
@@ -323,19 +329,40 @@ Toate cele trei perspective îndeplinite &
     |>{\centering\arraybackslash}m{0.07\tablewidth}|}
 \hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_value('AA') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('AA')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('AA') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('AA') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_value('A') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('A')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('A') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('A') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_value('B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('B')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('B') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_value('C') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('C')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('C') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('C') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_value('D') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('D')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('D') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('D') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_sum('AA', 'A', 'B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_sum('AA', 'A', 'B')} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B') | format_score} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total criteriu reviste}} &
-\cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{summary.publication_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
+\cellcolor{TableGray} \TplVar{summary.publication_citation_counts | category_sum('AA', 'A', 'B', 'C', 'D')} &
+\cellcolor{TableGray} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
+\cellcolor{TableGray} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} \\\hline
 \end{tabular}
 \end{center}
 }
@@ -420,19 +447,20 @@ Toate cele trei perspective îndeplinite &
 
 % rows
 \TplBlock{for pub in summary.conferences}
+\TplBlock{-set score = summary.conference_scores[pub.identifier]}
 \TplVar{loop.index} &
 \TplVar{pub.title | latex_encode} &
 \TplVar{pub | format_authors} &
 \TplVar{pub.journal.name | latex_encode} &
 \TplVar{pub | format_volume} &
 \TplVar{pub.year} &
-&
+\TplVar{pub | category} &
 \TplVar{pub.authors | length} &
-&
-\cellcolor{TableGray} &
-\cellcolor{TableLightGreen} &
-\cellcolor{TableLightGreen} &
-\cellcolor{TableGray} \\\hline
+NU &
+\cellcolor{TableGray} \TplVar{score.points | format_score} &
+\cellcolor{TableLightGreen} \TplVar{score.citation_count} &
+\cellcolor{TableLightGreen} \TplVar{score.citation_points | format_score} &
+\cellcolor{TableGray} \TplVar{score.citation_points | format_score} \\\hline
 \TplBlock{endfor}
 \end{longtable}
 
@@ -453,19 +481,40 @@ Toate cele trei perspective îndeplinite &
     |>{\centering\arraybackslash}m{0.07\tablewidth}|}
 \hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_value('AA') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_value('AA')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('AA') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('AA') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_value('A') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_value('A')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('A') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('A') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_value('B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_value('B')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('B') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_value('C') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_value('C')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('C') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('C') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_value('D') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_value('D')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('D') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_value('D') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
-\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_sum('AA', 'A', 'B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_counts | category_sum('AA', 'A', 'B')} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_sum('AA', 'A', 'B') | format_score} &
+\cellcolor{TableGreen} \TplVar{summary.conference_citation_points | category_sum('AA', 'A', 'B') | format_score} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total criteriu conferințe}} &
-\cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{summary.conference_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
+\cellcolor{TableGray} \TplVar{summary.conference_citation_counts | category_sum('AA', 'A', 'B', 'C', 'D')} &
+\cellcolor{TableGray} \TplVar{summary.conference_citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
+\cellcolor{TableGray} \TplVar{summary.conference_citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} \\\hline
 \end{tabular}
 \end{center}
 }
@@ -494,19 +543,26 @@ Toate cele trei perspective îndeplinite &
 \hline
 & \textbf{Număr citări} & \textbf{Punctaj} \\\hline
 \textbf{Total citări forumuri de categoria A\textsuperscript{*}} &
-\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableBlue} \TplVar{summary.citation_counts | category_value('AA')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_value('AA') | format_score} \\\hline
 \textbf{Total citări forumuri de categoria A} &
-\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableBlue} \TplVar{summary.citation_counts | category_value('A')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_value('A') | format_score} \\\hline
 \textbf{Total citări forumuri de categoria B} &
-\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableBlue} \TplVar{summary.citation_counts | category_value('B')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_value('B') | format_score} \\\hline
 \textbf{Total citări forumuri de categoria C} &
-\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableBlue} \TplVar{summary.citation_counts | category_value('C')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_value('C') | format_score} \\\hline
 \textbf{Total citări forumuri de categoria D} &
-\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableBlue} \TplVar{summary.citation_counts | category_value('D')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_value('D') | format_score} \\\hline
 \textbf{Total citări forumuri de categoria A\textsuperscript{*}+A+B} &
-\cellcolor{TableGreen} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableGreen} \TplVar{summary.citation_counts | category_sum('AA', 'A', 'B')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_sum('AA', 'A', 'B') | format_score} \\\hline
 \textbf{Total} &
-\cellcolor{TableGreen} & \cellcolor{TableBlue} \\\hline
+\cellcolor{TableGreen} \TplVar{summary.citation_counts | category_sum('AA', 'A', 'B', 'C', 'D')} &
+\cellcolor{TableBlue} \TplVar{summary.citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} \\\hline
 \end{tabular}
 \end{center}
 }
@@ -516,6 +572,7 @@ Toate cele trei perspective îndeplinite &
 % {{{ BEGIN: B2-Citari
 
 \TplBlock{macro citation_page(pub, pubtype, number)}
+\TplBlock{-set score = summary | score_for(pub)}
 \clearpage
 
 \titleheader
@@ -560,9 +617,9 @@ Toate cele trei perspective îndeplinite &
 \TplVar{cite.journal.name | latex_encode} &
 \TplVar{cite | format_volume} &
 \TplVar{cite.year} &
-&
-&
-\cellcolor{TableGray} \\\hline
+NU &
+\TplVar{cite | category} &
+\cellcolor{TableGray} \TplVar{cite | citation_points | format_score} \\\hline
 \TplBlock{endfor}
 \end{tabular}
 \end{center}
@@ -580,19 +637,26 @@ Toate cele trei perspective îndeplinite &
 \textbf{Număr autori} &
 \multicolumn{2}{c|}{\TplVar{pub.authors | length}} \\\hline
 \textbf{Total categoria A\textsuperscript{*}} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_value('AA')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_value('AA') | format_score} \\\hline
 \textbf{Total categoria A} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_value('A')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_value('A') | format_score} \\\hline
 \textbf{Total categoria B} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_value('B')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_value('B') | format_score} \\\hline
 \textbf{Total categoria C} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_value('C')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_value('C') | format_score} \\\hline
 \textbf{Total categoria D} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_value('D')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_value('D') | format_score} \\\hline
 \textbf{Total categoria A\textsuperscript{*}+A+B} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_counts | category_sum('AA', 'A', 'B')} &
+\cellcolor{TableGray} \TplVar{score.citation_points_by_category | category_sum('AA', 'A', 'B') | format_score} \\\hline
 \textbf{Total} &
-\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\cellcolor{TableGray} \TplVar{score.citation_count} &
+\cellcolor{TableGray} \TplVar{score.citation_points | format_score} \\\hline
 \end{tabular}
 }
 \end{center}

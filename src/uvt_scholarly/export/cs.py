@@ -27,7 +27,7 @@ from uvt_scholarly.sense import PublisherCategory
 
 if TYPE_CHECKING:
     import pathlib
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 log = make_logger(__name__)
 
@@ -95,6 +95,68 @@ def filter_latex_format_volume(pub: Publication) -> str:
             parts.append(rf"art.\ no.\ {pages.start}")
 
     return ", ".join(parts)
+
+
+CATEGORY_LATEX = {
+    Category.AA: r"A\textsuperscript{*}",
+    Category.A: "A",
+    Category.B: "B",
+    Category.C: "C",
+    Category.D: "D",
+}
+
+
+def filter_category_name(category: Category) -> str:
+    return CATEGORY_LATEX[category]
+
+
+def filter_category(pub: Publication) -> str:
+    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
+    return filter_category_name(category)
+
+
+def filter_format_score(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def filter_category_value(values: Mapping[Category, float], name: str) -> float:
+    return values.get(Category[name], 0)
+
+
+def filter_category_sum(values: Mapping[Category, float], *names: str) -> float:
+    return sum(values.get(Category[name], 0) for name in names)
+
+
+def filter_citation_points(pub: Publication) -> float:
+    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
+    return CATEGORY_POINTS[category]
+
+
+def filter_score_for(summary: ScoreSummary, pub: Publication) -> PublicationScore:
+    if pub.identifier in summary.publication_scores:
+        return summary.publication_scores[pub.identifier]
+
+    return summary.conference_scores[pub.identifier]
+
+
+def filter_perspective_b_ok(summary: ScoreSummary, position: str) -> str:
+    criteria = MIN_CRITERIA_FOR_POSITION[Position[position]]
+    ok = all(
+        summary.score_b.get(category, 0.0) >= threshold
+        for category, threshold in criteria.min_perspective_b.items()
+    )
+
+    return r"\textbf{DA}" if ok else r"\textit{NU}"
+
+
+def filter_perspective_c_ok(summary: ScoreSummary, position: str) -> str:
+    criteria = MIN_CRITERIA_FOR_POSITION[Position[position]]
+    ok = all(
+        summary.score_c.get(category, 0.0) >= threshold
+        for category, threshold in criteria.min_perspective_c.items()
+    )
+
+    return r"\textbf{DA}" if ok else r"\textit{NU}"
 
 
 # }}}
@@ -268,14 +330,14 @@ MIN_CRITERIA_FOR_POSITION = {
     # academic
     Position.Professor: Criteria(
         Position.Professor,
-        {Category.A: 24, Category.B: 40, Category.D: 56},
+        {Category.A: 24, Category.B: 40, Category.C: 56},
         {Category.B: 40, Category.D: 120},
         60,
         236,
     ),
     Position.AssociateProfessor: Criteria(
         Position.AssociateProfessor,
-        {Category.B: 16, Category.D: 32},
+        {Category.B: 16, Category.C: 32},
         {Category.B: 12, Category.D: 48},
         36,
         116,
@@ -297,14 +359,14 @@ MIN_CRITERIA_FOR_POSITION = {
     # research
     Position.SeniorResearcher: Criteria(
         Position.SeniorResearcher,
-        {Category.A: 24, Category.B: 40, Category.D: 56},
+        {Category.A: 24, Category.B: 40, Category.C: 56},
         {Category.B: 40, Category.D: 120},
         60,
         236,
     ),
     Position.Researcher: Criteria(
         Position.Researcher,
-        {Category.B: 16, Category.D: 32},
+        {Category.B: 16, Category.C: 32},
         {Category.B: 12, Category.D: 48},
         36,
         116,
@@ -325,35 +387,127 @@ MIN_CRITERIA_FOR_POSITION = {
 
 
 @dataclass(frozen=True)
+class PublicationScore:
+    """Computed CS scoring values for a single publication."""
+
+    category: Category
+    points: float
+    citation_count: int
+    citation_points: float
+    citation_counts: Mapping[Category, int]
+    citation_points_by_category: Mapping[Category, float]
+
+
+@dataclass(frozen=True)
 class ScoreSummary:
     publications: Sequence[Publication]
     conferences: Sequence[Publication]
     books: Sequence[Publication]
-    score_b: dict[Category, float]
-    score_c: dict[Category, float]
-    score_d: dict[Category, float]
+
+    publication_scores: Mapping[str, PublicationScore]
+    conference_scores: Mapping[str, PublicationScore]
+
+    publication_points: Mapping[Category, float]
+    conference_points: Mapping[Category, float]
+
+    citation_counts: Mapping[Category, int]
+    citation_points: Mapping[Category, float]
+
+    publication_citation_counts: Mapping[Category, int]
+    publication_citation_points: Mapping[Category, float]
+    conference_citation_counts: Mapping[Category, int]
+    conference_citation_points: Mapping[Category, float]
+
+    publication_citation_total: int
+    publication_citation_points_total: float
+    conference_citation_total: int
+    conference_citation_points_total: float
+
+    score_b: Mapping[Category, float]
+    score_c: Mapping[Category, float]
+    score_d: Mapping[Category, float]
 
 
 def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     return tuple(sorted(pubs, key=lambda p: p.year, reverse=True))
 
 
+def _cumulative_points(points: Mapping[Category, float]) -> dict[Category, float]:
+    result = {}
+    total = 0.0
+    for category in Category:
+        total += points.get(category, 0.0)
+        result[category] = total
+
+    return result
+
+
+def _sum_points(scores: Mapping[str, PublicationScore]) -> dict[Category, float]:
+    result: dict[Category, float] = {}
+    for score in scores.values():
+        result[score.category] = result.get(score.category, 0.0) + score.points
+
+    return result
+
+
+def _sum_citations(
+    scores: Mapping[str, PublicationScore],
+) -> tuple[dict[Category, int], dict[Category, float]]:
+    counts: dict[Category, int] = {}
+    points: dict[Category, float] = {}
+
+    for score in scores.values():
+        for category, count in score.citation_counts.items():
+            counts[category] = counts.get(category, 0) + count
+
+        for category, value in score.citation_points_by_category.items():
+            points[category] = points.get(category, 0.0) + value
+
+    return counts, points
+
+
+def _make_publication_score(pub: Publication) -> PublicationScore:
+    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
+    nauthors = max(1, len(pub.authors) - 2)
+    points = CATEGORY_POINTS[category] / nauthors
+
+    citation_counts: dict[Category, int] = {}
+    citation_points: dict[Category, float] = {}
+    for cite in pub.cited_by:
+        cite_category = cite.journal.quartile.get(ScoreType.AIS, Category.D)
+        citation_counts[cite_category] = citation_counts.get(cite_category, 0) + 1
+        citation_points[cite_category] = (
+            citation_points.get(cite_category, 0.0) + CATEGORY_POINTS[cite_category]
+        )
+
+    citation_points = {
+        category: value / nauthors for category, value in citation_points.items()
+    }
+
+    return PublicationScore(
+        category=category,
+        points=points,
+        citation_count=sum(citation_counts.values()),
+        citation_points=sum(citation_points.values()),
+        citation_counts=citation_counts,
+        citation_points_by_category=citation_points,
+    )
+
+
 def make_score_summary(candidate: Candidate) -> ScoreSummary:
-    from datetime import datetime
-
-    most_recent_year = datetime.now().year - RECENT_YEAR_CUTOFF
-
     publications = []
     conferences = []
     books = []
 
     def update_citations(pub: Publication) -> Publication:
-        cited_by = []
-        for cite in pub.cited_by:
-            if cite.year < most_recent_year:
-                continue
-
-            cited_by.append(cite)
+        cited_by = [
+            cite
+            for cite in pub.cited_by
+            if not any(
+                author.last_name.casefold() == candidate.last_name.casefold()
+                for author in cite.authors
+            )
+        ]
 
         return replace(
             pub,
@@ -374,12 +528,67 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
                 "Publication has unknown type '%s': '%s'", pub.dtype.name, pub.title
             )
 
+    publications = sortedpubs(publications)
+    conferences = sortedpubs(conferences)
+    books = sortedpubs(books)
+
+    publication_scores = {
+        pub.identifier: _make_publication_score(pub) for pub in publications
+    }
+    conference_scores = {
+        pub.identifier: _make_publication_score(pub) for pub in conferences
+    }
+
+    publication_points = _sum_points(publication_scores)
+    conference_points = _sum_points(conference_scores)
+
+    score_points = dict(publication_points)
+    for category, value in conference_points.items():
+        score_points[category] = score_points.get(category, 0.0) + value
+
+    publication_citation_counts, publication_citation_points = _sum_citations(
+        publication_scores
+    )
+    conference_citation_counts, conference_citation_points = _sum_citations(
+        conference_scores
+    )
+
+    citation_counts = dict(publication_citation_counts)
+    for category, count in conference_citation_counts.items():
+        citation_counts[category] = citation_counts.get(category, 0) + count
+
+    citation_points = dict(publication_citation_points)
+    for category, value in conference_citation_points.items():
+        citation_points[category] = citation_points.get(category, 0.0) + value
+
     return ScoreSummary(
-        publications=sortedpubs(publications),
-        conferences=sortedpubs(conferences),
-        books=sortedpubs(books),
-        score_b={},
-        score_c={},
+        publications=publications,
+        conferences=conferences,
+        books=books,
+        publication_scores=publication_scores,
+        conference_scores=conference_scores,
+        publication_points=publication_points,
+        conference_points=conference_points,
+        citation_counts=citation_counts,
+        citation_points=citation_points,
+        publication_citation_counts=publication_citation_counts,
+        publication_citation_points=publication_citation_points,
+        conference_citation_counts=conference_citation_counts,
+        conference_citation_points=conference_citation_points,
+        publication_citation_total=sum(
+            score.citation_count for score in publication_scores.values()
+        ),
+        publication_citation_points_total=sum(
+            score.citation_points for score in publication_scores.values()
+        ),
+        conference_citation_total=sum(
+            score.citation_count for score in conference_scores.values()
+        ),
+        conference_citation_points_total=sum(
+            score.citation_points for score in conference_scores.values()
+        ),
+        score_b=_cumulative_points(score_points),
+        score_c=_cumulative_points(citation_points),
         score_d={},
     )
 
@@ -603,12 +812,21 @@ def export_publications_latex(
 
     from uvt_scholarly.export.common import get_jinja2_environment
 
-    env = get_jinja2_environment({
+    env = get_jinja2_environment({  # ty: ignore[invalid-argument-type]
         "latex_encode": filter_latex_encode,
         "format_authors": lambda pub: filter_latex_format_authors(
             pub, candidate.last_name
         ),
         "format_volume": filter_latex_format_volume,
+        "category": filter_category,
+        "category_name": filter_category_name,
+        "category_value": filter_category_value,
+        "category_sum": filter_category_sum,
+        "format_score": filter_format_score,
+        "citation_points": filter_citation_points,
+        "score_for": filter_score_for,
+        "perspective_b_ok": filter_perspective_b_ok,
+        "perspective_c_ok": filter_perspective_c_ok,
     })
 
     # }}}
