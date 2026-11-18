@@ -139,6 +139,22 @@ def filter_score_for(summary: ScoreSummary, pub: Publication) -> PublicationScor
     return summary.conference_scores[pub.identifier]
 
 
+def filter_perspective_score(
+    summary: ScoreSummary, criteria: Criteria, perspective: str
+) -> float:
+    if perspective == "b":
+        values = criteria.min_perspective_b
+        scores = summary.score_b
+    elif perspective == "c":
+        values = criteria.min_perspective_c
+        scores = summary.score_c
+    else:
+        raise ValueError(f"unknown perspective: {perspective!r}")
+
+    # NOTE: the smallest category is the cumulative total, e.g. C = A*+A+B+C
+    return scores.get(min(values), 0.0)
+
+
 def filter_perspective_b_ok(summary: ScoreSummary, position: str) -> str:
     criteria = MIN_CRITERIA_FOR_POSITION[Position[position]]
     ok = all(
@@ -825,6 +841,7 @@ def export_publications_latex(
         "format_score": filter_format_score,
         "citation_points": filter_citation_points,
         "score_for": filter_score_for,
+        "perspective_score": filter_perspective_score,
         "perspective_b_ok": filter_perspective_b_ok,
         "perspective_c_ok": filter_perspective_c_ok,
     })

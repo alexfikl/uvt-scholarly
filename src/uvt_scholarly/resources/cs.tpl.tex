@@ -92,7 +92,7 @@
 \textbf{Numele și Prenumele}: &
     \TplVar{candidate.full_name} &
     \hspace{2cm}\textbf{Semnătura}: \\
-\textbf{Funcția didactică}: &
+\textbf{Funcția}: &
     \TplVar{criteria.position_name} & \\
 \textbf{Departamentul}: &
     Informatică & \\
@@ -126,17 +126,14 @@
 \cellcolor{white}\parbox{0.10\tablewidth}{\centering \textbf{Criteriu îndeplinit (DA/NU)}} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva B}} &
 Asistent: 2 (oricare dintre categorii) &
-\TplVar{summary.score_b | category_value('D') | format_score} &
-\TplVar{summary | perspective_b_ok('Assistant')} \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_b_ok('Assistant')} \\\hhline{|~|-|~|-|}
 & Lector (CS III): 12 (oricare dintre categorii) &
-\TplVar{summary.score_b | category_value('D') | format_score} &
-\TplVar{summary | perspective_b_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_b_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
 & Conferențiar (CS II): 32 (din care 16 categoria A\textsuperscript{*}, A sau B) &
-\TplVar{summary.score_b | category_value('C') | format_score} &
-\TplVar{summary | perspective_b_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_b_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS I): 56 (din care 24 categoria A\textsuperscript{*} sau A
     și 40 de categoria A\textsuperscript{*}, A sau B) &
-\TplVar{summary.score_b | category_value('C') | format_score} &
+\multirow{-4}{*}{\TplVar{summary | perspective_score(criteria, 'b') | format_score}} &
 \TplVar{summary | perspective_b_ok('Professor')} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva C}} &
 Asistent: nu se impune prag &
@@ -146,7 +143,7 @@ Asistent: nu se impune prag &
 & Conferențiar (CS II): 48 (din care 12 categoria A\textsuperscript{*}, A sau B) &
 & \TplVar{summary | perspective_c_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS I): 120 (din care 40 de categoria A\textsuperscript{*}, A sau B) &
-\multirow{-4}{*}{\TplVar{summary.score_c | category_value('D') | format_score}} &
+\multirow{-4}{*}{\TplVar{summary | perspective_score(criteria, 'c') | format_score}} &
 \TplVar{summary | perspective_c_ok('Professor')} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva D}} &
 Asistent: nu se impune prag &
