@@ -81,6 +81,9 @@
         - \numexpr #1+1\relax\arrayrulewidth\relax}%
 }
 
+% left-aligned column without hyphenation
+\newcolumntype{L}[1]{>{\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright\arraybackslash}m{#1}}
+
 \NewDocumentCommand \titleheader {} {%
 \begin{center}
     \large
@@ -236,14 +239,14 @@ Toate cele trei perspective îndeplinite &
 
 \begin{longtable}{
     |>{\centering}m{0.04\tablewidth}
-    |m{0.22\tablewidth}
-    |m{0.155\tablewidth}
-    |m{0.125\tablewidth}
-    |m{0.095\tablewidth}
+    |m{0.21\tablewidth}
+    |L{0.125\tablewidth}
+    |L{0.20\tablewidth}
+    |m{0.075\tablewidth}
     |>{\centering}m{0.04\tablewidth}
     |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
     |>{\centering}m{0.045\tablewidth}
     |>{\centering}m{0.045\tablewidth}
     |>{\centering\arraybackslash}m{0.07\tablewidth}|}
@@ -256,10 +259,10 @@ Toate cele trei perspective îndeplinite &
 \multirow{2}{*}{\textbf{Volum, nr., pg.}} &
 \multirow{2}{*}{\textbf{An}} &
 \multirow{2}{*}{\textbf{Categorie}} &
-\multirow{2}{*}{\textbf{Nr. autori}} &
-\multirow{2}{*}{\textbf{Punctaj P}} &
+\multirow{2}{*}{\textbf{\shortstack{Nr.\\autori}}} &
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\P}}} &
 \multicolumn{2}{c|}{\textbf{Citări}} &
-\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{10-11}
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\citări}}} \\\cline{10-11}
 & & & & & & & & &
 \textbf{Nr.} & \textbf{Punctaj} &
 \\\hline
@@ -274,10 +277,10 @@ Toate cele trei perspective îndeplinite &
 \multirow{2}{*}{\textbf{Volum, nr., pg.}} &
 \multirow{2}{*}{\textbf{An}} &
 \multirow{2}{*}{\textbf{Categorie}} &
-\multirow{2}{*}{\textbf{Nr. autori}} &
-\multirow{2}{*}{\textbf{Punctaj P}} &
+\multirow{2}{*}{\textbf{\shortstack{Nr.\\autori}}} &
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\P}}} &
 \multicolumn{2}{c|}{\textbf{Citări}} &
-\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{10-11}
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\citări}}} \\\cline{10-11}
 & & & & & & & & &
 \textbf{Nr.} & \textbf{Punctaj} &
 \\\hline
@@ -313,49 +316,49 @@ Toate cele trei perspective îndeplinite &
 \begin{center}
 \begin{tabular}{
     |>{\centering}m{0.04\tablewidth}
-    |m{0.22\tablewidth}
-    |m{0.155\tablewidth}
-    |m{0.125\tablewidth}
-    |m{0.095\tablewidth}
+    |m{0.21\tablewidth}
+    |L{0.125\tablewidth}
+    |L{0.20\tablewidth}
+    |m{0.075\tablewidth}
     |>{\centering}m{0.04\tablewidth}
     |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
     |>{\centering}m{0.045\tablewidth}
     |>{\centering}m{0.045\tablewidth}
     |>{\centering\arraybackslash}m{0.07\tablewidth}|}
 \hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_value('AA') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('AA')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('AA') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('AA') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_value('A') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('A')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('A') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('A') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_value('B') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('B')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('B') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('B') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_value('C') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('C')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('C') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('C') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_value('D') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_value('D')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('D') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_value('D') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_sum('AA', 'A', 'B') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_counts | category_sum('AA', 'A', 'B')} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B') | format_score} &
 \cellcolor{TableGreen} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B') | format_score} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total criteriu reviste}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total criteriu reviste}} &
 \cellcolor{TableGray} \TplVar{summary.publication_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
 \cellcolor{TableGray} \TplVar{summary.publication_citation_counts | category_sum('AA', 'A', 'B', 'C', 'D')} &
 \cellcolor{TableGray} \TplVar{summary.publication_citation_points | category_sum('AA', 'A', 'B', 'C', 'D') | format_score} &
@@ -383,18 +386,18 @@ Toate cele trei perspective îndeplinite &
 
 \begin{longtable}{
     |>{\centering}m{0.04\tablewidth}
-    |m{0.155\tablewidth}
-    |m{0.15\tablewidth}
-    |m{0.105\tablewidth}
-    |m{0.115\tablewidth}
+    |m{0.18\tablewidth}
+    |L{0.16\tablewidth}
+    |L{0.145\tablewidth}
+    |m{0.08\tablewidth}
     |>{\centering}m{0.035\tablewidth}
     |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.085\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.04\tablewidth}
-    |>{\centering}m{0.04\tablewidth}
-    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering\arraybackslash}m{0.065\tablewidth}|}
 % header on first page
 \hline
 \multirow{2}{*}{\textbf{Nr. crt.}} &
@@ -404,11 +407,11 @@ Toate cele trei perspective îndeplinite &
 \multirow{2}{*}{\textbf{Volum, nr., pg.}} &
 \multirow{2}{*}{\textbf{An}} &
 \multirow{2}{*}{\textbf{Categorie}} &
-\multirow{2}{*}{\textbf{Nr. autori}} &
-\multirow{2}{*}{\textbf{Volum Workshop}} &
-\multirow{2}{*}{\textbf{Punctaj P}} &
+\multirow{2}{*}{\textbf{\shortstack{Nr.\\autori}}} &
+\multirow{2}{*}{\textbf{\shortstack{Volum\\Workshop}}} &
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\P}}} &
 \multicolumn{2}{c|}{\textbf{Citări}} &
-\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{11-12}
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\citări}}} \\\cline{11-12}
 & & & & & & & & & &
 \textbf{Nr.} & \textbf{Punctaj} &
 \\\hline
@@ -423,11 +426,11 @@ Toate cele trei perspective îndeplinite &
 \multirow{2}{*}{\textbf{Volum, nr., pg.}} &
 \multirow{2}{*}{\textbf{An}} &
 \multirow{2}{*}{\textbf{Categorie}} &
-\multirow{2}{*}{\textbf{Nr. autori}} &
-\multirow{2}{*}{\textbf{Volum Workshop}} &
-\multirow{2}{*}{\textbf{Punctaj P}} &
+\multirow{2}{*}{\textbf{\shortstack{Nr.\\autori}}} &
+\multirow{2}{*}{\textbf{\shortstack{Volum\\Workshop}}} &
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\P}}} &
 \multicolumn{2}{c|}{\textbf{Citări}} &
-\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{11-12}
+\multirow{2}{*}{\textbf{\shortstack{Punctaj\\citări}}} \\\cline{11-12}
 & & & & & & & & & &
 \textbf{Nr.} & \textbf{Punctaj} &
 \\\hline
@@ -464,18 +467,18 @@ NU &
 \begin{center}
 \begin{tabular}{
     |>{\centering}m{0.04\tablewidth}
-    |m{0.155\tablewidth}
-    |m{0.15\tablewidth}
-    |m{0.105\tablewidth}
-    |m{0.115\tablewidth}
+    |m{0.18\tablewidth}
+    |L{0.16\tablewidth}
+    |L{0.145\tablewidth}
+    |m{0.08\tablewidth}
     |>{\centering}m{0.035\tablewidth}
     |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.085\tablewidth}
-    |>{\centering}m{0.055\tablewidth}
-    |>{\centering}m{0.04\tablewidth}
-    |>{\centering}m{0.04\tablewidth}
-    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.05\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering}m{0.045\tablewidth}
+    |>{\centering\arraybackslash}m{0.065\tablewidth}|}
 \hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
 \cellcolor{TableGray} \TplVar{summary.conference_points | category_value('AA') | format_score} &
@@ -590,8 +593,8 @@ NU &
 \begin{tabular}{
     |>{\centering}m{0.04\tablewidth}
     |m{0.29\tablewidth}
-    |m{0.15\tablewidth}
-    |m{0.16\tablewidth}
+    |L{0.15\tablewidth}
+    |L{0.16\tablewidth}
     |m{0.11\tablewidth}
     |>{\centering}m{0.04\tablewidth}
     |>{\centering}m{0.085\tablewidth}
