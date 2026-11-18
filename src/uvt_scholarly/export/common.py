@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any
 
 from uvt_scholarly.logging import make_logger
@@ -13,6 +14,36 @@ if TYPE_CHECKING:
     import jinja2
 
 log = make_logger(__name__)
+
+# NOTE: pylatexenc does not know the Romanian comma-below letters (U+0218-021B)
+# and silently drops them with 'unknown_char_policy="ignore"'.
+COMMA_BELOW_TO_LATEX = {
+    "\u0218": r"\textcommabelow{S}",
+    "\u0219": r"\textcommabelow{s}",
+    "\u021a": r"\textcommabelow{T}",
+    "\u021b": r"\textcommabelow{t}",
+}
+
+COMMA_BELOW_RE = re.compile("([\u0218\u0219\u021a\u021b])")
+
+
+def unicode_to_latex(text: str) -> str:
+    """Encode unicode text to LaTeX, including Romanian comma-below letters."""
+    from pylatexenc.latexencode import UnicodeToLatexEncoder
+
+    encoder = UnicodeToLatexEncoder(
+        unknown_char_policy="ignore",
+        unknown_char_warning=False,
+    )
+
+    parts = []
+    for part in COMMA_BELOW_RE.split(text):
+        if part in COMMA_BELOW_TO_LATEX:
+            parts.append(COMMA_BELOW_TO_LATEX[part])
+        elif part:
+            parts.append(encoder.unicode_to_latex(part))
+
+    return "".join(parts)
 
 
 def get_jinja2_environment(

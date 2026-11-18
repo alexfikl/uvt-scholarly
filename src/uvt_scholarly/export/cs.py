@@ -8,12 +8,20 @@ from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.metadata import (
+    GRANT_ROLE_NAME,
     POSITION_NAME,
     Candidate,
+    DoctoralCommittee,
     DoctoralRole,
     EventRole,
+    Grant,
+    GrantRole,
     Position,
+    Role,
+    RoleKind,
     Scope,
+    Software,
+    SoftwareKind,
 )
 from uvt_scholarly.publication import (
     Author,
@@ -60,12 +68,9 @@ def filter_csv_format_volume(pub: Publication) -> str:
 
 
 def filter_latex_encode(text: str) -> str:
-    from pylatexenc.latexencode import UnicodeToLatexEncoder
+    from uvt_scholarly.export.common import unicode_to_latex
 
-    return UnicodeToLatexEncoder(
-        unknown_char_policy="ignore",
-        unknown_char_warning=False,
-    ).unicode_to_latex(text)
+    return unicode_to_latex(text)
 
 
 def filter_latex_format_authors(pub: Publication, last_name: str) -> str:
@@ -113,6 +118,44 @@ def filter_category_name(category: Category) -> str:
 def filter_category(pub: Publication) -> str:
     category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
     return filter_category_name(category)
+
+
+UNIVERSITY_RANKING_NAME = {
+    UniversityRanking.Top20: "top 20",
+    UniversityRanking.Top100: "top 100",
+    UniversityRanking.Top200: "top 200",
+    UniversityRanking.Top500: "top 500",
+    UniversityRanking.Other: "> 500",
+}
+
+DOCTORAL_ROLE_NAME = {
+    DoctoralRole.Supervisor: "Conducător",
+    DoctoralRole.Member: "Membru",
+    DoctoralRole.Evaluator: "Evaluator",
+}
+
+SOFTWARE_KIND_NAME = {
+    SoftwareKind.Package: "Pachet",
+    SoftwareKind.Tool: "Instrument",
+    SoftwareKind.Resource: "Resursă",
+    SoftwareKind.Dataset: "Set de date",
+    SoftwareKind.Other: "Altele",
+}
+
+
+def filter_ranking_name(role: Role) -> str:
+    if role.ranking is None:
+        return ""
+
+    return UNIVERSITY_RANKING_NAME[role.ranking]
+
+
+def filter_doctoral_role_name(committee: DoctoralCommittee) -> str:
+    return DOCTORAL_ROLE_NAME[committee.role]
+
+
+def filter_software_kind_name(software: Software) -> str:
+    return SOFTWARE_KIND_NAME[software.kind]
 
 
 def filter_format_score(value: float) -> str:
@@ -173,6 +216,111 @@ def filter_perspective_c_ok(summary: ScoreSummary, position: str) -> str:
     )
 
     return r"\textbf{DA}" if ok else r"\textit{NU}"
+
+
+def filter_perspective_d_ok(summary: ScoreSummary, position: str) -> str:
+    criteria = MIN_CRITERIA_FOR_POSITION[Position[position]]
+    ok = summary.score_d >= criteria.min_perspective_d
+
+    return r"\textbf{DA}" if ok else r"\textit{NU}"
+
+
+def filter_perspective_total(summary: ScoreSummary) -> float:
+    # NOTE: match the official sheet, which uses the A*+A+B+C total for B
+    b = summary.score_b.get(Category.C, 0.0)
+    c = summary.score_c.get(Category.D, 0.0)
+
+    return b + c + summary.score_d
+
+
+def filter_perspective_total_ok(summary: ScoreSummary, position: str) -> str:
+    criteria = MIN_CRITERIA_FOR_POSITION[Position[position]]
+    total = (
+        summary.score_b.get(min(criteria.min_perspective_b), 0.0)
+        + summary.score_c.get(min(criteria.min_perspective_c), 0.0)
+        + summary.score_d
+    )
+    ok = total >= criteria.min_total
+
+    return r"\textbf{DA}" if ok else r"\textit{NU}"
+
+
+def _format_period(period: tuple[int, int]) -> str:
+    start, end = period
+    if start == end:
+        return str(start)
+
+    return f"{start}--{end}"
+
+
+def filter_grant_explanation(score: GrantScore) -> str:
+    grant = score.grant
+    parts = [filter_latex_encode(grant.title)]
+    if grant.identifier:
+        parts.append(f"Contract: {filter_latex_encode(grant.identifier)}")
+
+    parts.append(f"finanțat de {filter_latex_encode(grant.funder.name)}")
+    parts.append(_format_period(grant.period))
+    parts.append(GRANT_ROLE_NAME[grant.role])
+
+    if grant.amount is not None:
+        parts.append(
+            f"Buget: aproximativ {grant.amount.value:,.0f} "  # spell: disable
+            f"{grant.amount.currency}"
+        )
+
+    text = ", ".join(parts)
+    if grant.url:
+        text = rf"{text}. \url{{{grant.url}}}"
+
+    return text
+
+
+def filter_visiting_explanation(score: VisitingScore) -> str:
+    role = score.role
+    parts = [filter_latex_encode(role.name)]
+    if role.country:
+        parts.append(filter_latex_encode(role.country))
+
+    parts.append(filter_latex_encode(role.role.capitalize()))
+    if role.period:
+        parts.append(_format_period(role.period))
+
+    if (months := _visiting_months(role)) is not None:
+        parts.append(f"{months:g} luni")
+
+    text = ", ".join(parts)
+    if role.url:
+        text = rf"{text}. \url{{{role.url}}}"
+
+    return text
+
+
+def filter_doctoral_committee_explanation(score: DoctoralCommitteeScore) -> str:
+    committee = score.committee
+    parts = [
+        filter_latex_encode(committee.student),
+        filter_latex_encode(committee.university),
+        str(committee.year),
+    ]
+    if committee.thesis:
+        parts.append(f"Teză: {filter_latex_encode(committee.thesis)}")
+
+    if committee.doctoral_school_decision:
+        parts.append(filter_latex_encode(committee.doctoral_school_decision))
+
+    return ", ".join(parts)
+
+
+def filter_software_explanation(score: SoftwareScore) -> str:
+    software = score.software
+    text = filter_latex_encode(software.name)
+    if software.doi:
+        text = rf"{text}. \url{{https://doi.org/{software.doi}}}"
+    elif software.url:
+        text = rf"{text}. \url{{{software.url}}}"
+
+    return text
 
 
 # }}}
@@ -328,6 +476,92 @@ LEADERSHIP_POINTS = {
 # xvi)
 AWARDS_POINTS = 1
 
+PERSPECTIVE_D_SOFTWARE_CAP = 0.10
+"""Maximum share of the other perspective D indicators that software can add."""
+
+VISITING_MAX_POINTS = 24
+"""Maximum points for a single university visit."""
+
+GRANT_AMOUNT_CATEGORIES = (
+    (500_000, Category.AA),
+    (200_000, Category.A),
+    (100_000, Category.B),
+    (50_000, Category.C),
+)
+
+
+def _grant_points(grant: Grant) -> float:
+    if grant.competition not in {Scope.International, Scope.National}:
+        log.warning(
+            "Grant '%s' was not obtained through a national or international "
+            "competition. Skipping.",
+            grant.title,
+        )
+        return 0.0
+
+    if grant.amount is None:
+        log.warning("Grant '%s' has no amount. Skipping.", grant.title)
+        return 0.0
+
+    if grant.amount.currency != "EUR":
+        log.warning(
+            "Grant '%s' is in '%s', assuming the value is in EUR.",
+            grant.title,
+            grant.amount.currency,
+        )
+
+    if grant.role is GrantRole.Director:
+        points = GRANT_DIRECTOR_POINTS
+    else:
+        points = GRANT_MEMBER_POINTS
+
+    for threshold, category in GRANT_AMOUNT_CATEGORIES:
+        if grant.amount.value >= threshold:
+            return points[category]
+
+    return points[Category.D]
+
+
+def _visiting_months(role: Role) -> float | None:
+    if role.duration_months is not None:
+        return role.duration_months
+
+    if role.teaching_hours is not None:
+        return role.teaching_hours / 16
+
+    return None
+
+
+def _visiting_points(role: Role) -> float:
+    if role.kind is not RoleKind.Visit:
+        log.warning("Role '%s' is not a university visit. Skipping.", role.name)
+        return 0.0
+
+    if role.ranking is None:
+        log.warning("Visit to '%s' has no university ranking. Skipping.", role.name)
+        return 0.0
+
+    months = _visiting_months(role)
+    if months is None:
+        log.warning("Visit to '%s' has no duration. Skipping.", role.name)
+        return 0.0
+
+    return min(VISITING_POINTS[role.ranking] * months, VISITING_MAX_POINTS)
+
+
+def _doctoral_committee_points(committee: DoctoralCommittee) -> float:
+    if committee.doctoral_school_decision is None:
+        log.warning(
+            "Doctoral committee for '%s' has no doctoral school decision.",
+            committee.student,
+        )
+
+    return PHD_COMMITTEE_POINTS.get(committee.role, 0.0)
+
+
+def _software_points(software: Software) -> float:
+    return SOFTWARE_POINTS / max(1, len(software.authors) - 2)
+
 
 @dataclass(frozen=True)
 class Criteria:
@@ -415,6 +649,62 @@ class PublicationScore:
 
 
 @dataclass(frozen=True)
+class GrantScore:
+    """Computed points for a single grant."""
+
+    grant: Grant
+    points: float
+
+
+@dataclass(frozen=True)
+class VisitingScore:
+    """Computed points for a single university visit."""
+
+    role: Role
+    points: float
+
+
+@dataclass(frozen=True)
+class DoctoralCommitteeScore:
+    """Computed points for a single doctoral committee."""
+
+    committee: DoctoralCommittee
+    points: float
+
+
+@dataclass(frozen=True)
+class SoftwareScore:
+    """Computed points for a single software package."""
+
+    software: Software
+    points: float
+
+
+@dataclass(frozen=True)
+class PerspectiveDScore:
+    """Computed values for the perspective D indicators."""
+
+    grant_scores: Sequence[GrantScore]
+    visiting_scores: Sequence[VisitingScore]
+    doctoral_committee_scores: Sequence[DoctoralCommitteeScore]
+    software_scores: Sequence[SoftwareScore]
+
+    grant_points: float
+    visiting_points: float
+    doctoral_committee_points: float
+    software_points: float
+
+    @property
+    def total(self) -> float:
+        return (
+            self.grant_points
+            + self.visiting_points
+            + self.doctoral_committee_points
+            + self.software_points
+        )
+
+
+@dataclass(frozen=True)
 class ScoreSummary:
     publications: Sequence[Publication]
     conferences: Sequence[Publication]
@@ -441,7 +731,11 @@ class ScoreSummary:
 
     score_b: Mapping[Category, float]
     score_c: Mapping[Category, float]
-    score_d: Mapping[Category, float]
+    perspective_d: PerspectiveDScore
+
+    @property
+    def score_d(self) -> float:
+        return self.perspective_d.total
 
 
 def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
@@ -507,6 +801,55 @@ def _make_publication_score(pub: Publication) -> PublicationScore:
         citation_points=sum(citation_points.values()),
         citation_counts=citation_counts,
         citation_points_by_category=citation_points,
+    )
+
+
+def _make_perspective_d_score(candidate: Candidate) -> PerspectiveDScore:
+    grant_scores = tuple(
+        GrantScore(grant, _grant_points(grant)) for grant in candidate.grants
+    )
+    visiting_scores = tuple(
+        VisitingScore(role, _visiting_points(role)) for role in candidate.visiting
+    )
+    doctoral_committee_scores = tuple(
+        DoctoralCommitteeScore(committee, _doctoral_committee_points(committee))
+        for committee in candidate.phd_committee
+    )
+    software_scores = tuple(
+        SoftwareScore(software, _software_points(software))
+        for software in candidate.software
+    )
+
+    grant_points = sum(score.points for score in grant_scores)
+    visiting_points = sum(score.points for score in visiting_scores)
+    doctoral_committee_points = sum(score.points for score in doctoral_committee_scores)
+
+    software_points = sum(score.points for score in software_scores)
+    software_cap = PERSPECTIVE_D_SOFTWARE_CAP * (
+        grant_points + visiting_points + doctoral_committee_points
+    )
+    if software_points > software_cap and software_points > 0.0:
+        scale = software_cap / software_points
+        software_scores = tuple(
+            replace(score, points=score.points * scale) for score in software_scores
+        )
+        software_points = software_cap
+        log.info(
+            "Software points are capped at %.2f (%.0f%% of the other "
+            "perspective D indicators).",
+            software_cap,
+            100 * PERSPECTIVE_D_SOFTWARE_CAP,
+        )
+
+    return PerspectiveDScore(
+        grant_scores=grant_scores,
+        visiting_scores=visiting_scores,
+        doctoral_committee_scores=doctoral_committee_scores,
+        software_scores=software_scores,
+        grant_points=grant_points,
+        visiting_points=visiting_points,
+        doctoral_committee_points=doctoral_committee_points,
+        software_points=software_points,
     )
 
 
@@ -605,7 +948,7 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
         ),
         score_b=_cumulative_points(score_points),
         score_c=_cumulative_points(citation_points),
-        score_d={},
+        perspective_d=_make_perspective_d_score(candidate),
     )
 
 
@@ -844,6 +1187,16 @@ def export_publications_latex(
         "perspective_score": filter_perspective_score,
         "perspective_b_ok": filter_perspective_b_ok,
         "perspective_c_ok": filter_perspective_c_ok,
+        "perspective_d_ok": filter_perspective_d_ok,
+        "perspective_total": filter_perspective_total,
+        "perspective_total_ok": filter_perspective_total_ok,
+        "grant_explanation": filter_grant_explanation,
+        "visiting_explanation": filter_visiting_explanation,
+        "doctoral_committee_explanation": filter_doctoral_committee_explanation,
+        "software_explanation": filter_software_explanation,
+        "ranking_name": filter_ranking_name,
+        "doctoral_role_name": filter_doctoral_role_name,
+        "software_kind_name": filter_software_kind_name,
     })
 
     # }}}

@@ -41,13 +41,9 @@ def _format_author(au: Author) -> str:
 
 
 def filter_latex_format_pub(pub: Publication, last_name: str) -> str:
-    from pylatexenc.latexencode import UnicodeToLatexEncoder
+    from uvt_scholarly.export.common import unicode_to_latex
 
-    u2l = UnicodeToLatexEncoder(
-        unknown_char_policy="ignore",
-        unknown_char_warning=False,
-    )
-    encode = u2l.unicode_to_latex
+    encode = unicode_to_latex
 
     parts: list[str] = []
 
@@ -92,13 +88,9 @@ def filter_latex_format_pub(pub: Publication, last_name: str) -> str:
 
 
 def filter_latex_format_book(pub: Publication, last_name: str) -> str:
-    from pylatexenc.latexencode import UnicodeToLatexEncoder
+    from uvt_scholarly.export.common import unicode_to_latex
 
-    u2l = UnicodeToLatexEncoder(
-        unknown_char_policy="ignore",
-        unknown_char_warning=False,
-    )
-    encode = u2l.unicode_to_latex
+    encode = unicode_to_latex
 
     parts: list[str] = []
 

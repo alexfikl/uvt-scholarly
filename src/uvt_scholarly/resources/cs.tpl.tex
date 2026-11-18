@@ -150,26 +150,28 @@ Asistent: nu se impune prag &
 \TplVar{summary | perspective_c_ok('Professor')} \\\hline
 \multirow{4}{*}{\textbf{Perspectiva D}} &
 Asistent: nu se impune prag &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_d_ok('Assistant')} \\\hhline{|~|-|~|-|}
 & Lector (CS III): 4 (oricare dintre categorii) &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_d_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
 & Conferențiar (CS II): 36 (oricare dintre categorii) &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_d_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS I): 60 (oricare dintre categorii) &
-\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{-4}{*}{\TplVar{summary.score_d | format_score}} &
+\TplVar{summary | perspective_d_ok('Professor')} \\\hline
 \textbf{Perspectiva D -- Profesor (CS I)} &
 {Minim un proiect de cercetare-dezvoltare-inovare ca director,
 prin competiție, $\ge 50.000$ EUR (echipă $\ge 2$ + director)} & \textbf{0}
 & \\\hline
 \multirow{4}{*}{\textbf{Total}} &
 Asistent: 2 puncte &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_total_ok('Assistant')} \\\hhline{|~|-|~|-|}
 & Lector (CS III): 26 puncte &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_total_ok('AssistantProfessor')} \\\hhline{|~|-|~|-|}
 & Conferențiar (CS II): 116 puncte &
-& \\\hhline{|~|-|~|-|}
+& \TplVar{summary | perspective_total_ok('AssociateProfessor')} \\\hhline{|~|-|~|-|}
 & Profesor (CS III): 236 puncte &
-\multirow{-4}{*}{\textbf{0}} & \\\hline
+\multirow{-4}{*}{\TplVar{summary | perspective_total | format_score}} &
+\TplVar{summary | perspective_total_ok('Professor')} \\\hline
 \end{tabular}
 \end{center}
 
@@ -675,6 +677,234 @@ NU &
 \TplVar{citation_page(pub, 'Articol Conferință', loop.index)}
 \TplBlock{endif}
 \TplBlock{endfor}
+
+% }}} END
+
+% {{{ BEGIN: Perspectiva D
+
+\clearpage
+
+\titleheader
+
+\bigskip
+\begin{center}
+{\Large \textbf{C. PERSPECTIVA D}}
+\end{center}
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{3}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.08\tablewidth}
+        |m{0.80\tablewidth}
+        |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Indicator} &
+\textbf{Punctaj}
+\\\hline
+1. & Cărți / capitole &
+\cellcolor{TableGray} 0.00 \\\hline
+2. & Editor proceedings &
+\cellcolor{TableGray} 0.00 \\\hline
+3. & Curs în format electronic &
+\cellcolor{TableGray} 0.00 \\\hline
+4. & Director / editor revistă &
+\cellcolor{TableGray} 0.00 \\\hline
+5. & Granturi &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.grant_points | format_score} \\\hline
+6. & Membru comitet științific &
+\cellcolor{TableGray} 0.00 \\\hline
+7. & Organizare evenimente &
+\cellcolor{TableGray} 0.00 \\\hline
+8. & Keynote / invited speaker &
+\cellcolor{TableGray} 0.00 \\\hline
+9. & Vizită universitară &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.visiting_points | format_score} \\\hline
+10. & Consolidare de echipe &
+\cellcolor{TableGray} 0.00 \\\hline
+11. & Comisii doctorat &
+\cellcolor{TableGray} 0.00 \\\hline
+12. & Comisii de îndrumare doctoranzi &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.doctoral_committee_points | format_score} \\\hline
+13. & Brevete și invenții &
+\cellcolor{TableGray} 0.00 \\\hline
+14. & Pachete și instrumente software &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.software_points | format_score} \\\hline
+15. & Poziții de conducere &
+\cellcolor{TableGray} 0.00 \\\hline
+16. & Premii &
+\cellcolor{TableGray} 0.00 \\\hline
+\multicolumn{1}{c|}{} &
+\textbf{Total} &
+\cellcolor{TableGray} \TplVar{summary.score_d | format_score} \\\cline{2-3}
+\end{tabular}
+\end{center}
+}
+
+\bigskip
+
+\clearpage
+
+% {{{ BEGIN: C1 Granturi
+
+\begin{center}
+\textbf{C1. Justificări pentru indicatorul
+\textcolor{HighlightColor}{GRANTURI} (Perspectiva D)}
+\end{center}
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{4}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.08\tablewidth}
+        |m{0.70\tablewidth}
+        |>{\centering}m{0.10\tablewidth}
+        |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Explicație / referințe} &
+\textbf{Categorie} &
+\textbf{Punctaj}
+\\\hline
+\TplBlock{for score in summary.perspective_d.grant_scores}
+\TplVar{loop.index}. &
+\TplVar{score | grant_explanation} &
+&
+\TplVar{score.points | format_score} \\\hline
+\TplBlock{endfor}
+\multicolumn{2}{c|}{} &
+\textbf{Total} &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.grant_points | format_score} \\\cline{3-4}
+\end{tabular}
+\end{center}
+}
+
+% }}} END
+
+% {{{ BEGIN: C2 Vizite universitare
+
+\bigskip
+
+\begin{center}
+\textbf{C2. Justificări pentru indicatorul
+\textcolor{HighlightColor}{VIZITE UNIVERSITARE} (Perspectiva D)}
+\end{center}
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{4}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.08\tablewidth}
+        |m{0.70\tablewidth}
+        |>{\centering}m{0.10\tablewidth}
+        |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Explicație / referințe} &
+\textbf{Categorie} &
+\textbf{Punctaj}
+\\\hline
+\TplBlock{for score in summary.perspective_d.visiting_scores}
+\TplVar{loop.index}. &
+\TplVar{score | visiting_explanation} &
+\TplVar{score.role | ranking_name} &
+\TplVar{score.points | format_score} \\\hline
+\TplBlock{endfor}
+\multicolumn{2}{c|}{} &
+\textbf{Total} &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.visiting_points | format_score} \\\cline{3-4}
+\end{tabular}
+\end{center}
+}
+
+% }}} END
+
+% {{{ BEGIN: C3 Comisii de îndrumare
+
+\bigskip
+
+\begin{center}
+\textbf{C3. Justificări pentru indicatorul
+\textcolor{HighlightColor}{COMISII DE ÎNDRUMARE DOCTORANZI} (Perspectiva D)}
+\end{center}
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{4}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.08\tablewidth}
+        |m{0.70\tablewidth}
+        |>{\centering}m{0.10\tablewidth}
+        |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Explicație / referințe} &
+\textbf{Categorie} &
+\textbf{Punctaj}
+\\\hline
+\TplBlock{for score in summary.perspective_d.doctoral_committee_scores}
+\TplVar{loop.index}. &
+\TplVar{score | doctoral_committee_explanation} &
+\TplVar{score.committee | doctoral_role_name} &
+\TplVar{score.points | format_score} \\\hline
+\TplBlock{endfor}
+\multicolumn{2}{c|}{} &
+\textbf{Total} &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.doctoral_committee_points | format_score} \\\cline{3-4}
+\end{tabular}
+\end{center}
+}
+
+% }}} END
+
+% {{{ BEGIN: C4 Pachete și instrumente software
+
+\bigskip
+
+\begin{center}
+\textbf{C4. Justificări pentru indicatorul
+\textcolor{HighlightColor}{PACHETE ȘI INSTRUMENTE SOFTWARE} (Perspectiva D)}
+\end{center}
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{4}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.08\tablewidth}
+        |m{0.70\tablewidth}
+        |>{\centering}m{0.10\tablewidth}
+        |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Explicație / referințe} &
+\textbf{Categorie} &
+\textbf{Punctaj}
+\\\hline
+\TplBlock{for score in summary.perspective_d.software_scores}
+\TplVar{loop.index}. &
+\TplVar{score | software_explanation} &
+\TplVar{score.software | software_kind_name} &
+\TplVar{score.points | format_score} \\\hline
+\TplBlock{endfor}
+\multicolumn{2}{c|}{} &
+\textbf{Total} &
+\cellcolor{TableGray} \TplVar{summary.perspective_d.software_points | format_score} \\\cline{3-4}
+\end{tabular}
+\end{center}
+}
+
+% }}} END
 
 % }}} END
 \end{document}
