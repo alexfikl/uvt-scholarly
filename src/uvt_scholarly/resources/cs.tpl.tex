@@ -339,7 +339,7 @@ Toate cele trei perspective îndeplinite &
 \cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
 \cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
-\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{TOTAL criteriu reviste}} &
+\multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total criteriu reviste}} &
 \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
 \end{tabular}
 \end{center}
@@ -469,11 +469,153 @@ Toate cele trei perspective îndeplinite &
 \cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
 \multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
 \cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
-\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{TOTAL criteriu conferințe}} &
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total criteriu conferințe}} &
 \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
 \end{tabular}
 \end{center}
 }
+
+% {{{ BEGIN: C-Citari-centralizare
+
+\clearpage
+
+\titleheader
+
+\bigskip
+\begin{center}
+{\Large \textbf{B1. Centralizator citări}}
+\end{center}
+\bigskip
+
+{\small
+\renewcommand{\arraystretch}{1.4}
+\TplTableWidth{3}
+
+\begin{center}
+\begin{tabular}{
+        |>{\centering}m{0.72\tablewidth}
+        |>{\centering}m{0.14\tablewidth}
+        |>{\centering\arraybackslash}m{0.14\tablewidth}|}
+\hline
+& \textbf{Număr citări} & \textbf{Punctaj} \\\hline
+\textbf{Total citări forumuri de categoria A\textsuperscript{*}} &
+\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\textbf{Total citări forumuri de categoria A} &
+\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\textbf{Total citări forumuri de categoria B} &
+\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\textbf{Total citări forumuri de categoria C} &
+\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\textbf{Total citări forumuri de categoria D} &
+\cellcolor{TableBlue} & \cellcolor{TableBlue} \\\hline
+\textbf{Total citări forumuri de categoria A\textsuperscript{*}+A+B} &
+\cellcolor{TableGreen} & \cellcolor{TableBlue} \\\hline
+\textbf{Total} &
+\cellcolor{TableGreen} & \cellcolor{TableBlue} \\\hline
+\end{tabular}
+\end{center}
+}
+
+% }}} END
+
+% {{{ BEGIN: B2-Citari
+
+\TplBlock{macro citation_page(pub, pubtype, number)}
+\clearpage
+
+\titleheader
+
+\bigskip
+\begin{center}
+{\large \textbf{B2. CITĂRI PENTRU LUCRAREA:
+    \textcolor{HighlightColor}{\TplVar{pubtype} \TplVar{number}
+    (\TplVar{pub.journal.name | latex_encode}, \TplVar{pub.year})}}}
+\end{center}
+\bigskip
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{9}
+
+\begin{center}
+\begin{tabular}{
+    |>{\centering}m{0.04\tablewidth}
+    |m{0.29\tablewidth}
+    |m{0.15\tablewidth}
+    |m{0.16\tablewidth}
+    |m{0.11\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering}m{0.085\tablewidth}
+    |>{\centering}m{0.065\tablewidth}
+    |>{\centering\arraybackslash}m{0.06\tablewidth}|}
+\hline
+\textbf{Nr. crt.} &
+\textbf{Titlu} &
+\textbf{Autori} &
+\textbf{Forum (Revistă, Conferință)} &
+\textbf{Volum, nr., pg.} &
+\textbf{An} &
+\textbf{Volum Workshop} &
+\textbf{Categorie} &
+\textbf{Punctaj} \\\hline
+\TplBlock{for cite in pub.cited_by}
+\TplVar{loop.index} &
+\TplVar{cite.title | latex_encode} &
+\TplVar{cite | format_authors} &
+\TplVar{cite.journal.name | latex_encode} &
+\TplVar{cite | format_volume} &
+\TplVar{cite.year} &
+&
+&
+\cellcolor{TableGray} \\\hline
+\TplBlock{endfor}
+\end{tabular}
+\end{center}
+
+\bigskip
+
+\begin{center}
+{\small
+\TplTableWidth{3}
+\begin{tabular}{
+    |>{\centering}m{0.80\tablewidth}
+    |>{\centering}m{0.10\tablewidth}
+    |>{\centering\arraybackslash}m{0.10\tablewidth}|}
+\hline
+\textbf{Număr autori} &
+\multicolumn{2}{c|}{\TplVar{pub.authors | length}} \\\hline
+\textbf{Total categoria A\textsuperscript{*}} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total categoria A} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total categoria B} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total categoria C} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total categoria D} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total categoria A\textsuperscript{*}+A+B} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\textbf{Total} &
+\cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\end{tabular}
+}
+\end{center}
+}
+
+\TplBlock{endmacro}
+
+\TplBlock{for pub in summary.publications}
+\TplBlock{-if pub.cited_by}
+\TplVar{citation_page(pub, 'Articol Revistă', loop.index)}
+\TplBlock{endif}
+\TplBlock{endfor}
+
+\TplBlock{for pub in summary.conferences}
+\TplBlock{-if pub.cited_by}
+\TplVar{citation_page(pub, 'Articol Conferință', loop.index)}
+\TplBlock{endif}
+\TplBlock{endfor}
 
 % }}} END
 \end{document}
