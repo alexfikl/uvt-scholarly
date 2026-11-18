@@ -64,6 +64,9 @@
 \definecolor{TableOrange}{RGB}{255, 95, 5}
 \definecolor{HighlightColor}{RGB}{228, 172, 36}
 
+% make rules a bit thicker
+\setlength{\arrayrulewidth}{0.8pt}
+
 % }}} END
 
 % {{{ BEGIN commands
@@ -337,6 +340,136 @@ Toate cele trei perspective îndeplinite &
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
 \cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
 \multicolumn{8}{|>{\centering\arraybackslash}m{\dimexpr 0.785\tablewidth + 14\tabcolsep + 7\arrayrulewidth\relax}|}{\textbf{TOTAL criteriu reviste}} &
+\cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
+\end{tabular}
+\end{center}
+}
+
+% {{{ BEGIN: B-Conferinte
+
+\clearpage
+
+\titleheader
+
+\bigskip
+\begin{center}
+{\Large \textbf{B. LUCRĂRI PUBLICATE ÎN VOLUME (PROCEEDINGS)
+    ALE CONFERINȚELOR}}
+\end{center}
+\bigskip
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\TplTableWidth{13}
+
+\begin{longtable}{
+    |>{\centering}m{0.04\tablewidth}
+    |m{0.155\tablewidth}
+    |m{0.15\tablewidth}
+    |m{0.105\tablewidth}
+    |m{0.115\tablewidth}
+    |>{\centering}m{0.035\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.085\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+% header on first page
+\hline
+\multirow{2}{*}{\textbf{Nr. crt.}} &
+\multirow{2}{*}{\textbf{Titlu}} &
+\multirow{2}{*}{\textbf{Autori}} &
+\multirow{2}{*}{\textbf{Conferință}} &
+\multirow{2}{*}{\textbf{Volum, nr., pg.}} &
+\multirow{2}{*}{\textbf{An}} &
+\multirow{2}{*}{\textbf{Categorie}} &
+\multirow{2}{*}{\textbf{Nr. autori}} &
+\multirow{2}{*}{\textbf{Volum Workshop}} &
+\multirow{2}{*}{\textbf{Punctaj P}} &
+\multicolumn{2}{c|}{\textbf{Citări}} &
+\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{11-12}
+& & & & & & & & & &
+\textbf{Nr.} & \textbf{Punctaj} &
+\\\hline
+\endfirsthead
+
+% header on the following pages
+\hline
+\multirow{2}{*}{\textbf{Nr. crt.}} &
+\multirow{2}{*}{\textbf{Titlu}} &
+\multirow{2}{*}{\textbf{Autori}} &
+\multirow{2}{*}{\textbf{Conferință}} &
+\multirow{2}{*}{\textbf{Volum, nr., pg.}} &
+\multirow{2}{*}{\textbf{An}} &
+\multirow{2}{*}{\textbf{Categorie}} &
+\multirow{2}{*}{\textbf{Nr. autori}} &
+\multirow{2}{*}{\textbf{Volum Workshop}} &
+\multirow{2}{*}{\textbf{Punctaj P}} &
+\multicolumn{2}{c|}{\textbf{Citări}} &
+\multirow{2}{*}{\textbf{Punctaj citări}} \\\cline{11-12}
+& & & & & & & & & &
+\textbf{Nr.} & \textbf{Punctaj} &
+\\\hline
+\endhead
+
+% footer on other pages
+\hline
+\multicolumn{13}{r}{\textit{Continuat pe pagina următoare}} \\
+\endfoot
+
+% footer on the last page
+\hline
+\endlastfoot
+
+% rows
+\TplBlock{for pub in summary.conferences}
+\TplVar{loop.index} &
+\TplVar{pub.title | latex_encode} &
+\TplVar{pub | format_authors} &
+\TplVar{pub.journal.name | latex_encode} &
+\TplVar{pub | format_volume} &
+\TplVar{pub.year} &
+&
+\TplVar{pub.authors | length} &
+&
+\cellcolor{TableGray} &
+\cellcolor{TableLightGreen} &
+\cellcolor{TableLightGreen} &
+\cellcolor{TableGray} \\\hline
+\TplBlock{endfor}
+\end{longtable}
+
+\begin{center}
+\begin{tabular}{
+    |>{\centering}m{0.04\tablewidth}
+    |m{0.155\tablewidth}
+    |m{0.15\tablewidth}
+    |m{0.105\tablewidth}
+    |m{0.115\tablewidth}
+    |>{\centering}m{0.035\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.085\tablewidth}
+    |>{\centering}m{0.055\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering}m{0.04\tablewidth}
+    |>{\centering\arraybackslash}m{0.07\tablewidth}|}
+\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria B}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria C}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria D}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{Total categoria A\textsuperscript{*}+A+B}} &
+\cellcolor{TableGray} & \cellcolor{TableGreen} & \cellcolor{TableGreen} & \cellcolor{TableGreen} \\\hline
+\multicolumn{9}{|>{\centering\arraybackslash}m{\dimexpr 0.795\tablewidth + 16\tabcolsep + 8\arrayrulewidth\relax}|}{\textbf{TOTAL criteriu conferințe}} &
 \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} & \cellcolor{TableGray} \\\hline
 \end{tabular}
 \end{center}
