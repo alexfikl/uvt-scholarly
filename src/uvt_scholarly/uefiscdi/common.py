@@ -494,7 +494,7 @@ class Database(Generic[ScoreT]):
         )
 
         row = result.fetchone()
-        return Category(int(row[0])) if row[0] else None
+        return Category(int(row[0])) if row[0] is not None else None
 
     def find_by_issn_impl(self, text: ISSN, year: int) -> ScoreT | None:
         raise NotImplementedError(f"{type(self)} does not implement 'find_by_issn'")

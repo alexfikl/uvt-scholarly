@@ -143,9 +143,15 @@ def add_categories(
     pubs: tuple[Publication, ...],
     dbfile: pathlib.Path,
     *,
-    year: int = 2023,
     scores: ScoreType | set[ScoreType] | None = None,
+    force: bool = False,
 ) -> tuple[Publication, ...]:
+    """Fill in the category of each journal from the closest AIS database.
+
+    The category is determined using the UEFISCDI AIS list corresponding to
+    the publication year, following the methodology. If that list is not
+    available, the closest available list is used.
+    """
     if not dbfile.exists():
         raise FileNotFoundError(dbfile)
 
@@ -155,44 +161,59 @@ def add_categories(
     if isinstance(scores, ScoreType):
         scores = {scores}
 
-    for score in scores:
-        if score == ScoreType.AIS:
-            from uvt_scholarly.uefiscdi.ais import (
-                ArticleInfluenceScoreDatabase as Database,
-            )
-        else:
-            raise ValueError(f"unsupported score type: {score}")
+    if scores != {ScoreType.AIS}:
+        raise ValueError(f"unsupported score types: {scores}")
 
-        from uvt_scholarly.export.cs import Category
+    from uvt_scholarly.publication import Category
+    from uvt_scholarly.uefiscdi.ais import (
+        ArticleInfluenceScoreDatabase as Database,
+    )
+    from uvt_scholarly.uefiscdi.common import UEFISCDI_DATABASE_URL
 
-        with Database(dbfile) as db:
-            result = []
-            for pub in pubs:
-                if score in pub.journal.quartile:
-                    result.append(pub)
-                    continue
+    score = ScoreType.AIS
+    database_years = sorted(UEFISCDI_DATABASE_URL)
 
-                issn = pub.journal.issn or pub.journal.eissn
-                if issn is None:
-                    log.error(
-                        "Publication has no ISSN: '%s'.",
-                        pub.doi if pub.doi else pub.title,
+    with Database(dbfile) as db:
+        result = []
+        for pub in pubs:
+            # NOTE: do not overwrite existing quartiles
+            if not force and score in pub.journal.quartile:
+                result.append(pub)
+                continue
+
+            issn = pub.journal.issn or pub.journal.eissn
+            if issn is None:
+                log.error(
+                    "Publication has no ISSN: '%s'.",
+                    pub.doi if pub.doi else pub.title,
+                )
+                category = Category.D
+            else:
+                # NOTE: older papers and things are published before these
+                # databases -- use the closest available year.
+                target = pub.year + 1
+                year = min(database_years, key=lambda year: abs(year - target))
+
+                category = db.find_category(issn, year=year)
+                if category is None:
+                    log.warning(
+                        "Cannot find category for journal '%s' (ISSN '%s') "
+                        "published in %d.",
+                        pub.journal.name,
+                        issn,
+                        pub.year,
                     )
                     category = Category.D
-                else:
-                    category = db.find_category(issn, year=year)
-                    if category is None:
-                        category = Category.D
 
-                result.append(
-                    replace(
-                        pub,
-                        journal=replace(
-                            pub.journal,
-                            quartile={**pub.journal.quartile, score: category},
-                        ),
-                    )
+            result.append(
+                replace(
+                    pub,
+                    journal=replace(
+                        pub.journal,
+                        quartile={**pub.journal.quartile, score: category},
+                    ),
                 )
+            )
 
     return tuple(result)
 

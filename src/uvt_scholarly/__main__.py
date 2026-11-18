@@ -368,7 +368,7 @@ def cs_generate(
     if exclude_mdpi:
         pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-    pubs = add_categories(pubs, UEFISCDI_DB_FILE, year=2023, scores=ScoreType.AIS)
+    pubs = add_categories(pubs, UEFISCDI_DB_FILE, scores=ScoreType.AIS)
 
     # add citations
     cites = candidate.citations
@@ -376,7 +376,7 @@ def cs_generate(
         if exclude_mdpi:
             cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
 
-        cites = add_categories(cites, UEFISCDI_DB_FILE, year=2023, scores=ScoreType.AIS)
+        cites = add_categories(cites, UEFISCDI_DB_FILE, scores=ScoreType.AIS)
 
         pubs = add_cited_by(pubs, cites)
 

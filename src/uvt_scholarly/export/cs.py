@@ -463,7 +463,7 @@ def export_publications_csv(
                 continue
 
             nauthors = len(pub.authors)
-            category = Category[pub.journal.quartile[ScoreType.AIS].name]
+            category = pub.journal.quartile[ScoreType.AIS]
             pub_score = CATEGORY_POINTS[category] / max(1, nauthors - 2)
             writer.writerow(
                 dict(
@@ -561,7 +561,7 @@ def export_publications_csv(
 
             for j, cited_by in enumerate(pub.cited_by):
                 nauthors = len(cited_by.authors)
-                category = Category[cited_by.journal.quartile[ScoreType.AIS].name]
+                category = cited_by.journal.quartile[ScoreType.AIS]
                 pub_score = CATEGORY_POINTS[category] / max(1, nauthors - 2)
 
                 writer.writerow(
