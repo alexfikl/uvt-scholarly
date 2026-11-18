@@ -36,6 +36,11 @@ log = make_logger(__name__)
 # {{{ parse_article_influence_score
 
 KNOWN_YEARS_WITH_QUARTILES = frozenset({2020, 2021, 2022, 2023})
+"""Years whose AIS files contain official quartiles.
+
+Starting with the 2024 edition, the UEFISCDI AIS files no longer include a
+quartile column, so it is computed from the AIS values instead.
+"""
 
 # NOTE: these seem to be the same across all the UEFISCDI databases?
 AIS_INCORRECT_ISSN = {
@@ -342,6 +347,71 @@ def _decrypt_file(filename: pathlib.Path, password: str) -> pathlib.Path:
         return filename
 
 
+def compute_article_influence_quartiles(
+    scores: Sequence[ArticleInfluenceScore],
+) -> tuple[ArticleInfluenceScore, ...]:
+    """Compute missing quartiles and positions from the AIS values.
+
+    The newer UEFISCDI AIS files no longer contain a quartile column. The
+    quartiles are provided separately in harder to parser PDF files.
+
+    We recover quartiles by ranking journals by their AIS value within each Web
+    of Science category, which is how the JCR quartiles are defined. The
+    position is the rank inside the quartile and is required by
+    [recategorize_article_influence_score][] to determine its categories.
+
+    Note that this does not match the official lists 100%, since some of the
+    boundary entries are not always normalized the same and end up in a different
+    quartile.
+    """
+    groups: dict[JournalCategory, list[ArticleInfluenceScore]] = {}
+    for score in scores:
+        groups.setdefault(score.journal_category, []).append(score)
+
+    result: list[ArticleInfluenceScore] = []
+    for group in groups.values():
+        # NOTE: an AIS of zero means the original column contained "N/A"
+        ranked = sorted(
+            (
+                score
+                for score in group
+                if score.quartile == Quartile.NA and score.score > 0.0
+            ),
+            key=lambda score: score.score,
+            reverse=True,
+        )
+
+        n = len(ranked)
+        position = 0
+        quartile = Quartile.NA
+        for rank, score in enumerate(ranked, start=1):
+            new_quartile = (
+                Quartile.Q1
+                if rank / n <= 0.25
+                else Quartile.Q2
+                if rank / n <= 0.50
+                else Quartile.Q3
+                if rank / n <= 0.75
+                else Quartile.Q4
+            )
+
+            if new_quartile != quartile:
+                quartile = new_quartile
+                position = 0
+
+            position += 1
+            result.append(replace(score, quartile=quartile, position=position))
+
+        # keep the rows that were not ranked: existing quartiles and N/A scores
+        result.extend(
+            score
+            for score in group
+            if score.quartile != Quartile.NA or score.score <= 0.0
+        )
+
+    return tuple(result)
+
+
 def parse_article_influence_score(
     filename: pathlib.Path, version: int
 ) -> tuple[ArticleInfluenceScore, ...]:
@@ -374,7 +444,11 @@ def parse_article_influence_score(
 
     decrypted_filename = _decrypt_file(filename, UEFISCDI_DEFAULT_PASSWORD)
     try:
-        return parser.parse(decrypted_filename)
+        scores = parser.parse(decrypted_filename)
+        if version not in KNOWN_YEARS_WITH_QUARTILES:
+            scores = compute_article_influence_quartiles(scores)
+
+        return scores
     except Exception as exc:
         raise ParsingError() from exc
 
@@ -562,10 +636,9 @@ def store_article_influence_score(
             log.info("Processing AIS scores for %d: '%s'.", year, xlsxfile)
             scores = parse_article_influence_score(xlsxfile, year)
 
-            if year in KNOWN_YEARS_WITH_QUARTILES:
-                scores = recategorize_article_influence_score(
-                    scores, a_star_percentage=a_star_percentage
-                )
+            scores = recategorize_article_influence_score(
+                scores, a_star_percentage=a_star_percentage
+            )
 
             log.info("Inserting %d AIS scores for %d into database.", len(scores), year)
             db.insert(year, scores)
