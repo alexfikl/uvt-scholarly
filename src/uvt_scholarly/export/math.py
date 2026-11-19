@@ -540,7 +540,7 @@ def export_publications_latex(
     from uvt_scholarly.export.common import get_jinja2_environment
 
     env = get_jinja2_environment({  # ty: ignore[invalid-argument-type]
-        "filter_pub": lambda pub: filter_latex_format_pub(pub, candidate.last_name),
+        "format_pub": lambda pub: filter_latex_format_pub(pub, candidate.last_name),
         "format_book": lambda pub: filter_latex_format_book(pub, candidate.last_name),
         "format_grant": filter_latex_format_grant,
         "is_recent": filter_latex_is_recent,
