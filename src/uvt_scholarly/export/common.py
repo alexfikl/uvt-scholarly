@@ -46,6 +46,12 @@ def unicode_to_latex(text: str) -> str:
     return "".join(parts)
 
 
+def format_number_ro(value: float, decimals: int = 0) -> str:
+    """Format a number using Romanian separators (``.`` grouping, ``,`` decimal)."""
+    formatted = f"{value:,.{decimals}f}"
+    return formatted.replace(",", "\0").replace(".", ",").replace("\0", ".")
+
+
 def get_jinja2_environment(
     filters: dict[str, Callable[[Any], str]] | None = None,
 ) -> jinja2.Environment:

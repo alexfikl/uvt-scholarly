@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from uvt_scholarly.export.common import format_number_ro
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.metadata import (
     GRANT_ROLE_NAME,
@@ -135,7 +136,10 @@ def filter_latex_format_grant(grant: Grant) -> str:
     ])
 
     if grant.amount:
-        parts.append(f"Budget: approx. {grant.amount.value:g} {grant.amount.currency}")
+        parts.append(
+            f"Budget: approx. {format_number_ro(grant.amount.value)} "
+            f"{grant.amount.currency}"
+        )
 
     if grant.url:
         parts.append(rf"(\href{{{grant.url}}}{{LINK}})")

@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from uvt_scholarly.export.common import format_number_ro
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.metadata import (
     GRANT_ROLE_NAME,
@@ -264,9 +265,9 @@ def filter_grant_explanation(score: GrantScore) -> str:
     parts.append(GRANT_ROLE_NAME[grant.role])
 
     if grant.amount is not None:
+        amount = format_number_ro(grant.amount.value)
         parts.append(
-            f"Buget: aproximativ {grant.amount.value:,.0f} "  # spell: disable
-            f"{grant.amount.currency}"
+            f"Buget: aproximativ {amount} {grant.amount.currency}"  # spell: disable
         )
 
     text = ", ".join(parts)
