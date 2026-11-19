@@ -32,9 +32,6 @@ def add_cited_by(
     [Publication.citations][uvt_scholarly.publication.Publication.citations]
     field filled in (e.g. by passing in *include_citations* to
     [read_from_csv][uvt_scholarly.wos.read_from_csv]).
-
-    Publications in *pubs* that do not have a DOI are ignored and will not be
-    returned.
     """
     doi_to_pub = {pub.doi: pub for pub in pubs if pub.doi is not None}
 
@@ -44,7 +41,7 @@ def add_cited_by(
             if (pub := doi_to_pub.get(doi)) is not None:
                 doi_to_pub[doi] = replace(pub, cited_by=(*pub.cited_by, cite))
 
-    return tuple(pub for pub in doi_to_pub.values())
+    return tuple(doi_to_pub.get(pub.doi, pub) for pub in pubs)
 
 
 # }}}
