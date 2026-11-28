@@ -552,7 +552,13 @@ class ISBN13:
 
         isbn13 = isbn13.strip().replace("-", "").upper()
         if len(isbn13) == 10:
-            return ISBN10.from_string(isbn13).to_isbn13()
+            isbn10 = ISBN10.from_string(isbn13)
+            if not isbn10.is_valid:
+                raise ValueError(
+                    f"ISBN13 cannot be obtained from invalid ISBN10: {isbn10}"
+                )
+
+            return isbn10.to_isbn13()
 
         if len(isbn13) != 13:
             raise ValueError(f"ISBN13 expected to have 13 characters: {isbn13!r}")
