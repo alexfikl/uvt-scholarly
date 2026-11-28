@@ -887,6 +887,51 @@ class ScopusID:
 # }}}
 
 
+# {{{ ScopusElectronicID
+
+SCOPUS_EID_PREFIX = "2-s2.0"
+
+
+@dataclass(frozen=True, slots=True)
+class ScopusElectronicID:
+    prefix: str
+    identifier: str
+
+    def __str__(self) -> str:
+        return f"{self.prefix}-{self.identifier}"
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}('{self}')"
+
+    @staticmethod
+    def from_string(eid: str) -> ScopusElectronicID:
+        eid = eid.strip().lower()
+
+        if not eid.startswith(f"{SCOPUS_EID_PREFIX}-"):
+            raise ValueError(
+                f"Scopus EIDs must start with '{SCOPUS_EID_PREFIX}': {eid!r}"
+            )
+
+        prefix, identifier = eid.rsplit("-", maxsplit=1)
+        if not isdigit(identifier):
+            raise ValueError(f"Scopus EIDs must be numeric: {eid!r}")
+
+        return ScopusElectronicID(prefix, identifier)
+
+    @property
+    def is_valid(self) -> bool:
+        if self.prefix != SCOPUS_EID_PREFIX:
+            return False
+
+        if not isdigit(self.identifier):  # ruff: ignore[needless-bool]
+            return False
+
+        return True
+
+
+# }}}
+
+
 # {{{ GoogleScholarID
 
 
