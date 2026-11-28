@@ -350,6 +350,24 @@ def test_arxiv(valid_ids: tuple[str, ...], invalid_ids: tuple[str, ...]) -> None
         assert not is_valid, value
 
 
+def test_legacy_arxiv_normalization() -> None:
+    from uvt_scholarly.identifiers import LegacyArXiv, arXiv
+
+    # NOTE: archive names are lowercased whether or not a subject class is present.
+    # NOTE: subject classes are left as given, since their case varies (e.g.
+    # `math.AG` is uppercase, but `cond-mat.str-el` is lowercase).
+    for value, archive, subjectclass in (
+        ("Math/0309136", "math", None),
+        ("MATH.AG/0101001", "math", "AG"),
+        ("cond-mat.str-el/0601001", "cond-mat", "str-el"),
+    ):
+        arxivid = arXiv.from_string(value)
+        assert isinstance(arxivid, LegacyArXiv)
+        assert arxivid.archive == archive, value
+        assert arxivid.subjectclass == subjectclass, value
+        assert arxivid.is_valid, value
+
+
 # }}}
 
 
@@ -465,6 +483,10 @@ def test_isbn13() -> None:
             is_valid = False
 
         assert not is_valid, value
+
+    # NOTE: an invalid ISBN-10 must not be silently repaired into a valid ISBN-13
+    with pytest.raises(ValueError, match="invalid ISBN10"):
+        ISBN13.from_string("0306406153")
 
 
 # }}}

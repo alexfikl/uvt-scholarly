@@ -13,6 +13,10 @@ from uvt_scholarly.logging import make_logger
 log = make_logger(__name__)
 
 
+def isdigit(text: str) -> bool:
+    return text.isascii() and text.isdecimal()
+
+
 # {{{ arXiv
 
 ARXIV_SHORT_MONTH = {
@@ -111,14 +115,13 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
             archive, suffix = arxivid.split("/")
             if "." in archive:
                 archive, subjectclass = archive.split(".", maxsplit=1)
-                subjectclass = subjectclass.upper()
             else:
                 subjectclass = None
             archive = archive.lower()
 
             if "v" in suffix:
                 suffix, version = suffix.split("v", maxsplit=1)
-                if not version.isdigit():
+                if not isdigit(version):
                     raise ValueError(
                         f"arXiv identifier has a dangling version: {arxivid!r}"
                     )
@@ -127,8 +130,8 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
 
             if not (
                 len(suffix) == 7
-                and suffix.isdigit()
-                and (version is None or version.isdigit())
+                and isdigit(suffix)
+                and (version is None or isdigit(version))
             ):
                 raise ValueError(f"arXiv has a form archive.SC/NNNNNNNvN: {arxivid!r}")
 
@@ -151,21 +154,21 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
                 raise ValueError(f"arXiv has a form of 'NNNN.NNNN[N[vN]]': {arxivid!r}")
 
             prefix, suffix = arxivid.split(".", maxsplit=1)
-            if not (len(prefix) == 4 and prefix.isdigit()):
+            if not (len(prefix) == 4 and isdigit(prefix)):
                 raise ValueError(f"arXiv prefix must be numeric: {arxivid!r}")
 
             # TODO: also allow `arXiv [archive.class] <DATE>`. Not clear if this
             # is used anywhere in our imported sources, so we'll see.
             if "v" in suffix:
                 suffix, version = suffix.split("v", maxsplit=1)
-                if not version.isdigit():
+                if not isdigit(version):
                     raise ValueError(
                         f"arXiv identifier has a dangling version: {arxivid!r}"
                     )
             else:
                 version = None
 
-            if not (suffix.isdigit() and (version is None or version.isdigit())):
+            if not (isdigit(suffix) and (version is None or isdigit(version))):
                 raise ValueError(f"arXiv suffix must be numeric: {arxivid!r}")
 
             # NOTE: because this started in 2007, the years span 2007-2106
@@ -216,10 +219,13 @@ class ModernArXiv(arXiv):
         if self.version is not None and self.version <= 0:
             return False
 
+        if not isdigit(self.number):
+            return False
+
         # NOTE: in 2015, the number part was padded to 5 digits
         if (  # ruff:ignore[needless-bool]
-            (self.year < 2015 and len(self.number) != 4 and self.number.isdigit())  # ruff: ignore[too-many-boolean-expressions]
-            or (self.year >= 2015 and len(self.number) != 5 and self.number.isdigit())
+            (self.year < 2015 and len(self.number) != 4)
+            or (self.year >= 2015 and len(self.number) != 5)
         ):
             return False
 
@@ -270,7 +276,7 @@ class LegacyArXiv(arXiv):
         if self.version is not None and self.version <= 0:
             return False
 
-        if len(self.number) != 3 or not self.number.isdigit():  # ruff:ignore[needless-bool]
+        if len(self.number) != 3 or not isdigit(self.number):  # ruff:ignore[needless-bool]
             return False
 
         return True
@@ -371,7 +377,7 @@ class DOI:
 
         namespace, registrant = prefix.split(".", maxsplit=1)
         if not (
-            namespace == "10" and 4 <= len(registrant) <= 9 and registrant.isdigit()
+            namespace == "10" and 4 <= len(registrant) <= 9 and isdigit(registrant)
         ):
             raise ValueError(f"DOI prefix must have a form '10.NNNN[N]': {doi!r}")
 
@@ -392,7 +398,7 @@ class DOI:
         if self.namespace != "10":
             return False
 
-        if len(self.registrant) < 4 or not self.registrant.isdigit():
+        if not (4 <= len(self.registrant) <= 9 and isdigit(self.registrant)):
             return False
 
         if not self.item:
@@ -510,10 +516,10 @@ class ISBN10:
             return False
 
         isbn, check = isbn[:-1], isbn[-1]
-        if not isbn.isdigit():
+        if not isdigit(isbn):
             return False
 
-        if not (check.isdigit() or check == "X"):
+        if not (isdigit(check) or check == "X"):
             return False
 
         checksum = _isbn10_check_digit(isbn)
@@ -565,7 +571,7 @@ class ISBN13:
         if len(isbn13) != 13:
             raise ValueError(f"ISBN13 expected to have 13 characters: {isbn13!r}")
 
-        if not isbn13.isdigit():
+        if not isdigit(isbn13):
             raise ValueError(f"ISBN13 expected to have only numbers: {isbn13!r}")
 
         # TODO: it would be cool to be able to separate these, but it seems like
@@ -583,10 +589,10 @@ class ISBN13:
             return False
 
         isbn, check = isbn[:-1], isbn[-1]
-        if not isbn.isdigit():
+        if not isdigit(isbn):
             return False
 
-        if not check.isdigit():
+        if not isdigit(check):
             return False
 
         checksum = _isbn13_check_digit(isbn)
@@ -665,7 +671,7 @@ class ISSN:
 
         total = 0
         for i in range(7):
-            if not issn[i].isdigit():
+            if not isdigit(issn[i]):
                 return False
 
             total += int(issn[i]) * (8 - i)
@@ -736,15 +742,15 @@ class ORCiD:
             return False
 
         if not (
-            self.parts[0].isdigit()
-            and self.parts[1].isdigit()
-            and self.parts[2].isdigit()
-            and self.parts[3][:-1].isdigit()
+            isdigit(self.parts[0])
+            and isdigit(self.parts[1])
+            and isdigit(self.parts[2])
+            and isdigit(self.parts[3][:-1])
         ):
             return False
 
         check = self.parts[3][-1].upper()
-        if not (check.isdigit() or check == "X"):
+        if not (isdigit(check) or check == "X"):
             return False
 
         total = 0
@@ -833,7 +839,7 @@ class ResearcherID:
         if not all("A" <= ch <= "Z" for ch in self.parts[0]):
             return False
 
-        if not (self.parts[1].isdigit() and self.parts[2].isdigit()):
+        if not (isdigit(self.parts[1]) and isdigit(self.parts[2])):
             return False
 
         from datetime import datetime
@@ -865,7 +871,7 @@ class ScopusID:
     @staticmethod
     def from_string(sid: str) -> ScopusID:
         sid = sid.strip()
-        if not sid.isdigit():
+        if not isdigit(sid):
             raise ValueError(f"Scopus Author IDs are numeric: {sid}")
 
         return ScopusID(sid)
@@ -875,7 +881,7 @@ class ScopusID:
         # NOTE: theres no format to Scopus Author IDs, so we just check that it
         # is numeric and leave it at that. The only way to check would be to
         # query the API, I guess.
-        return self.value.isdigit()
+        return isdigit(self.value)
 
 
 # }}}
@@ -901,17 +907,15 @@ class GoogleScholarID:
         # NOTE: there are no documented rules for a Google Schoar ID, so these
         # are heuristic. If they turn out to be too strict, just remove them.
         gsid = gsid.strip()
-        if len(gsid) != 12:
-            raise ValueError(f"Google Scholar IDs has length 12: {gsid!r}")
-
-        if not gsid.isalnum():
+        if not (gsid.isascii() and gsid.replace("-", "").replace("_", "").isalnum()):
             raise ValueError(f"Google Scholar IDs are alphanumeric: {gsid!r}")
 
         return GoogleScholarID(gsid)
 
     @property
     def is_valid(self) -> bool:
-        return self.value.isalnum()
+        gsid = self.value
+        return gsid.isascii() and gsid.replace("-", "").replace("_", "").isalnum()
 
 
 # }}}
