@@ -361,6 +361,7 @@ class DOI:
         that it can represents a `DOI` (e.g. length of parts).
         """
 
+        doi = doi.strip()
         if "/" not in doi:
             raise ValueError(f"DOI has a form 'prefix/suffix': {doi!r}")
 
@@ -368,7 +369,7 @@ class DOI:
         if "." not in prefix:
             raise ValueError(f"DOI prefix must have a form '10.NNNN[N]': {doi!r}")
 
-        namespace, registrant = prefix.split(".")
+        namespace, registrant = prefix.split(".", maxsplit=1)
         if not (
             namespace == "10" and 4 <= len(registrant) <= 9 and registrant.isdigit()
         ):
@@ -863,6 +864,7 @@ class ScopusID:
 
     @staticmethod
     def from_string(sid: str) -> ScopusID:
+        sid = sid.strip()
         if not sid.isdigit():
             raise ValueError(f"Scopus Author IDs are numeric: {sid}")
 
