@@ -945,7 +945,7 @@ class GoogleScholarID:
     """A parsed Google Scholar ID."""
 
     value: str
-    """The Scopus identifier."""
+    """The Google Scholar identifier."""
 
     def __str__(self) -> str:
         return self.value
@@ -976,6 +976,48 @@ class GoogleScholarID:
             return False
 
         return True
+
+
+# }}}
+
+
+# {{{ PMID
+
+# https://wayback.archive-it.org/org-350/20240220194809/https://www.nlm.nih.gov/bsd/licensee/elements_descriptions.html
+
+
+@dataclass(frozen=True, slots=True)
+class PMID:
+    """A parsed PubMed ID."""
+
+    value: str
+    """The PubMed unique identifier."""
+
+    def __str__(self) -> str:
+        return self.value
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}('{self}')"
+
+    @staticmethod
+    def from_string(pmid: str) -> PMID:
+        pmid = pmid.strip()
+        if 1 <= len(pmid) <= 8:
+            raise ValueError(f"PMID expected to have length <= 8: {pmid!r}")
+
+        if not isdigit(pmid):
+            raise ValueError(f"PMID must be numeric: {pmid!r}")
+
+        if pmid[0] == "0":
+            raise ValueError(f"PMID cannot have a leading zero: {pmid!r}")
+
+        return PMID(pmid)
+
+    @property
+    def is_valid(self) -> bool:
+        return (
+            1 <= len(self.value) <= 8 and isdigit(self.value) and self.value[0] != "0"
+        )
 
 
 # }}}
