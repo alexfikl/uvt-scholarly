@@ -328,6 +328,10 @@ def test_arxiv(valid_ids: tuple[str, ...], invalid_ids: tuple[str, ...]) -> None
         assert arxivid.is_valid, value
         assert str(arxivid) == value
 
+        arxivid = arXiv.from_string(f"arXiv:{value}")
+        assert arxivid.is_valid, value
+        assert str(arxivid) == value
+
         if arxivid.archive is None:
             assert isinstance(arxivid, ModernArXiv)
         else:

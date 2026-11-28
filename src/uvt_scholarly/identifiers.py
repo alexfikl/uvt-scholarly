@@ -36,6 +36,8 @@ ARXIV_BASE_URL = "https://arxiv.org/abs"
 ARXIV_PDF_URL = "https://arxiv.org/pdf"
 """Base URL for arXiv PDF files."""
 
+ARXIV_PREFIX = "arXiv"
+
 
 @dataclass(frozen=True)
 class arXiv(ABC):  # ruff:ignore[invalid-class-name]
@@ -73,7 +75,7 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
     def display(self) -> str:
         """A (versioned) display string for an arXiv identifier."""
         # https://info.arxiv.org/help/arxiv_identifier_for_services.html
-        return f"arXiv:{self}"
+        return f"{ARXIV_PREFIX}:{self}"
 
     def __str__(self) -> str:
         version = f"v{self.version}" if self.version is not None else ""
@@ -100,8 +102,8 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
         For more information see the [official decumentation](https://info.arxiv.org/help/arxiv_identifier.html).
         """
         arxivid = arxivid.strip()
-        if arxivid.lower().startswith("arxiv:"):
-            arxivid = arxivid[8:]
+        if arxivid.lower().startswith(f"{ARXIV_PREFIX}:".lower()):
+            arxivid = arxivid[len(ARXIV_PREFIX) + 1 :]
 
         if "/" in arxivid:
             # NOTE: this is the pre-2007 legacy format:
