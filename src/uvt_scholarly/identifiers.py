@@ -861,6 +861,7 @@ class ScopusID:
     """A parsed Scopus Author ID."""
 
     value: str
+    """The Scopus identifier."""
 
     def __str__(self) -> str:
         return self.value
@@ -894,8 +895,12 @@ SCOPUS_EID_PREFIX = "2-s2.0"
 
 @dataclass(frozen=True, slots=True)
 class ScopusElectronicID:
+    """A parsed Scopus Electronic Identifier (EID) for Scopus records."""
+
     prefix: str
+    """The Scopus EID prefix. This is fixed to :data:`SCOPUS_EID_PREFIX`."""
     identifier: str
+    """The Scopus EID itself."""
 
     def __str__(self) -> str:
         return f"{self.prefix}-{self.identifier}"
@@ -940,6 +945,7 @@ class GoogleScholarID:
     """A parsed Google Scholar ID."""
 
     value: str
+    """The Scopus identifier."""
 
     def __str__(self) -> str:
         return self.value
