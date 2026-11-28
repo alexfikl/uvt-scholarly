@@ -911,13 +911,15 @@ class ScopusElectronicID:
     @staticmethod
     def from_string(eid: str) -> ScopusElectronicID:
         eid = eid.strip().lower()
+        if "-" not in eid:
+            raise ValueError(f"Scopus EID invalid format: {eid!r}")
 
-        if not eid.startswith(f"{SCOPUS_EID_PREFIX}-"):
+        prefix, identifier = eid.rsplit("-", maxsplit=1)
+        if prefix != SCOPUS_EID_PREFIX:
             raise ValueError(
                 f"Scopus EIDs must start with '{SCOPUS_EID_PREFIX}': {eid!r}"
             )
 
-        prefix, identifier = eid.rsplit("-", maxsplit=1)
         if not isdigit(identifier):
             raise ValueError(f"Scopus EIDs must be numeric: {eid!r}")
 

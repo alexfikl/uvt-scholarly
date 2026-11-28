@@ -593,7 +593,7 @@ def test_scopus_eid() -> None:
     assert not ScopusElectronicID("2-s2.0", "85012a45678").is_valid
     assert not ScopusElectronicID("2-s2.1", "85012345678").is_valid
 
-    with pytest.raises(ValueError, match="must start with"):
+    with pytest.raises(ValueError, match="invalid format"):
         ScopusElectronicID.from_string("85012345678")
 
 
