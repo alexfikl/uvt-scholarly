@@ -46,7 +46,7 @@ def test_issn() -> None:
     for value in TEST_ISSN_VALID:
         issn = ISSN.from_string(value)
         assert issn.is_valid
-        assert str(issn) == value
+        assert str(issn) == value.upper()
 
     for value in TEST_ISSN_INVALID:
         try:
