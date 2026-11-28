@@ -728,6 +728,9 @@ them are not valid ORCIDs, even if they have a valid checksum.
 [1]: https://support.orcid.org/hc/en-us/articles/360006897674
 """
 
+ORCID_URL_PREFIXES = ("http://orcid.org/", "https://orcid.org/")
+"""URL prefixes that can be stripped from an ORCID iD."""
+
 
 @dataclass(frozen=True, slots=True)
 class ORCiD:
@@ -751,6 +754,12 @@ class ORCiD:
         Some basic structural checks are performed on the input string to ensure
         that it can represents a `ORCiD` (e.g. length of parts).
         """
+
+        orcid = orcid.strip()
+        for prefix in ORCID_URL_PREFIXES:
+            if orcid.lower().startswith(prefix):
+                orcid = orcid[len(prefix) :]
+                break
 
         if "-" not in orcid:
             raise ValueError(
