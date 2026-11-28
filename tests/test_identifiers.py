@@ -544,6 +544,62 @@ def test_scopusid() -> None:
 # }}}
 
 
+# {{{ test_scopus_eid
+
+TEST_SCOPUS_EID_VALID = (
+    "2-s2.0-85012345678",
+    "2-s2.0-1234567890",
+)
+
+TEST_SCOPUS_EID_INVALID = (
+    "",
+    "85012345678",
+    "2-s2.0-",
+    "2-s2.0-85012a45678",
+    "2-s2.1-85012345678",
+    "2-s2.0-850-123",  # extra dash makes the prefix invalid
+)
+
+
+def test_scopus_eid() -> None:
+    from uvt_scholarly.identifiers import ScopusElectronicID
+
+    for value in TEST_SCOPUS_EID_VALID:
+        eid = ScopusElectronicID.from_string(value)
+        assert eid.is_valid, value
+        assert str(eid) == value
+
+    for value in TEST_SCOPUS_EID_INVALID:
+        try:
+            eid = ScopusElectronicID.from_string(value)
+            is_valid = eid.is_valid
+        except ValueError:
+            is_valid = False
+
+        assert not is_valid, value
+
+    # NOTE: the prefix is normalized to lowercase
+    eid = ScopusElectronicID.from_string("2-S2.0-85012345678")
+    assert str(eid) == "2-s2.0-85012345678"
+    assert eid.is_valid
+
+    # NOTE: surrounding whitespace is stripped
+    eid = ScopusElectronicID.from_string("  2-s2.0-85012345678  ")
+    assert str(eid) == "2-s2.0-85012345678"
+    assert eid.is_valid
+
+    # NOTE: directly constructed values are also validated
+    assert ScopusElectronicID("2-s2.0", "85012345678").is_valid
+    assert not ScopusElectronicID("2-s2.0", "85012a45678").is_valid
+    assert not ScopusElectronicID("2-s2.1", "85012345678").is_valid
+
+    with pytest.raises(ValueError, match="must start with"):
+        ScopusElectronicID.from_string("85012345678")
+
+
+# }}}
+
+
 # {{{ test_googlescholar
 
 TEST_GOOGLESCHOLAR_VALID = (
@@ -592,6 +648,129 @@ def test_googlescholar() -> None:
 
     with pytest.raises(ValueError, match="alphanumeric"):
         GoogleScholarID.from_string("EmD.lTEAAAAJ")
+
+
+# }}}
+
+
+# {{{ test_pmid
+
+TEST_PMID_VALID = (
+    "1",
+    "31452104",
+    "12345678",
+)
+
+TEST_PMID_INVALID = (
+    "",
+    "  ",
+    "0",
+    "01234567",
+    "123456789",
+    "1234a678",
+    "-123",
+)
+
+
+def test_pmid() -> None:
+    from uvt_scholarly.identifiers import PMID
+
+    for value in TEST_PMID_VALID:
+        pmid = PMID.from_string(value)
+        assert pmid.is_valid, value
+        assert str(pmid) == value
+
+    for value in TEST_PMID_INVALID:
+        try:
+            pmid = PMID.from_string(value)
+            is_valid = pmid.is_valid
+        except ValueError:
+            is_valid = False
+
+        assert not is_valid, value
+
+    # NOTE: surrounding whitespace is stripped
+    pmid = PMID.from_string("  31452104  ")
+    assert str(pmid) == "31452104"
+    assert pmid.is_valid
+
+    # NOTE: directly constructed values are also validated
+    assert PMID("31452104").is_valid
+    assert not PMID("01234567").is_valid
+    assert not PMID("123456789").is_valid
+    assert not PMID("").is_valid
+
+    with pytest.raises(ValueError, match="length"):
+        PMID.from_string("123456789")
+
+    with pytest.raises(ValueError, match="leading zero"):
+        PMID.from_string("01234567")
+
+
+# }}}
+
+
+# {{{ test_pmcid
+
+TEST_PMCID_VALID = (
+    "PMC1234567",
+    "1234567",
+    "PMC1234567.1",
+    "1234567.2",
+)
+
+TEST_PMCID_INVALID = (
+    "",
+    "PMC",
+    "PMCabc",
+    "PMC1234567.",
+    "PMC1234567.a",
+    "PMC-1234567",
+    "PMC1234567.1.2",
+)
+
+
+def test_pmcid() -> None:
+    from uvt_scholarly.identifiers import PMCID
+
+    for value in TEST_PMCID_VALID:
+        pmcid = PMCID.from_string(value)
+        assert pmcid.is_valid, value
+
+        # NOTE: the canonical PMC prefix is always added
+        expected = value if value.startswith("PMC") else f"PMC{value}"
+        assert str(pmcid) == expected
+
+    for value in TEST_PMCID_INVALID:
+        try:
+            pmcid = PMCID.from_string(value)
+            is_valid = pmcid.is_valid
+        except ValueError:
+            is_valid = False
+
+        assert not is_valid, value
+
+    # NOTE: surrounding whitespace is stripped
+    pmcid = PMCID.from_string("  PMC1234567.1  ")
+    assert str(pmcid) == "PMC1234567.1"
+    assert pmcid.is_valid
+
+    # NOTE: the version is part of the string representation
+    assert str(PMCID("1234567", None)) == "PMC1234567"
+    assert str(PMCID("1234567", "2")) == "PMC1234567.2"
+
+    # NOTE: directly constructed values are also validated
+    assert PMCID("1234567", None).is_valid
+    assert PMCID("1234567", "2").is_valid
+    assert not PMCID("1234567", "").is_valid
+    assert not PMCID("1234567", "a").is_valid
+    assert not PMCID("", None).is_valid
+
+    with pytest.raises(ValueError, match="numeric"):
+        PMCID.from_string("PMCabc")
+
+    with pytest.raises(ValueError, match="integer version"):
+        PMCID.from_string("PMC1234567.a")
 
 
 # }}}

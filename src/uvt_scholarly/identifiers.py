@@ -1002,8 +1002,8 @@ class PMID:
     @staticmethod
     def from_string(pmid: str) -> PMID:
         pmid = pmid.strip()
-        if 1 <= len(pmid) <= 8:
-            raise ValueError(f"PMID expected to have length <= 8: {pmid!r}")
+        if not (1 <= len(pmid) <= 8):
+            raise ValueError(f"PMID expected to have length 1-8: {pmid!r}")
 
         if not isdigit(pmid):
             raise ValueError(f"PMID must be numeric: {pmid!r}")
@@ -1035,7 +1035,8 @@ class PMCID:
     version: str | None
 
     def __str__(self) -> str:
-        return f"PMC{self.value}"
+        version = f".{self.version}" if self.version is not None else ""
+        return f"PMC{self.value}{version}"
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}('{self}')"
@@ -1062,7 +1063,7 @@ class PMCID:
 
     @property
     def is_valid(self) -> bool:
-        if self.version and not isdigit(self.version):
+        if self.version is not None and not isdigit(self.version):
             return False
 
         if not isdigit(self.value):  # ruff: ignore[needless-bool]
