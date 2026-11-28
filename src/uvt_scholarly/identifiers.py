@@ -421,6 +421,9 @@ class DOI:
             return False
 
         for ch in self.item:
+            # NOTE: the DOI syntax allows spaces, but Crossref only allows
+            # [A-Za-z0-9-._;()/] in newly registered suffixes and no scholarly
+            # registration agency issues identifiers containing spaces.
             if ch.isspace():
                 return False
 
@@ -708,6 +711,19 @@ class ISSN:
 
 # {{{ ORCiD
 
+ORCID_ISNI_RANGES = (
+    (15_000_000, 35_000_000),
+    (900_000_000_000, 900_100_000_000),
+)
+"""Ranges of ISNI numbers from which ORCIDs are assigned.
+
+See the [official documentation][1] for details. Only the ORCID Registry can
+assign ORCIDs and it only does so from these blocks, so ISNIs outside of
+them are not valid ORCIDs, even if they have a valid checksum.
+
+[1]: https://support.orcid.org/hc/en-us/articles/360006897674
+"""
+
 
 @dataclass(frozen=True, slots=True)
 class ORCiD:
@@ -778,7 +794,16 @@ class ORCiD:
         result = (12 - remainder) % 11
         expected = "X" if result == 10 else str(result)
 
-        return check == expected
+        if check != expected:
+            return False
+
+        # NOTE: ORCIDs are a subset of ISNIs, so we also need to check that the
+        # identifier is in one of the ranges reserved for the ORCID Registry.
+        isni = int(digits[:-1])
+        if not any(start <= isni <= end for start, end in ORCID_ISNI_RANGES):  # ruff: ignore[needless-bool]
+            return False
+
+        return True
 
 
 # }}}
