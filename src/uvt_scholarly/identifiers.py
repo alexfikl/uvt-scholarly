@@ -1021,3 +1021,54 @@ class PMID:
 
 
 # }}}
+
+
+# {{{ PMCID
+
+
+@dataclass(frozen=True, slots=True)
+class PMCID:
+    """A parsed PubMed Central article ID."""
+
+    value: str
+    """The PubMed central article identifier."""
+    version: str | None
+
+    def __str__(self) -> str:
+        return f"PMC{self.value}"
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}('{self}')"
+
+    @staticmethod
+    def from_string(text: str) -> PMCID:
+        pmcid = text.strip()
+        if pmcid.startswith("PMC"):
+            pmcid = pmcid[3:]
+
+        if "." in pmcid:
+            pmcid, version = pmcid.split(".", maxsplit=1)
+            if not isdigit(version):
+                raise ValueError(
+                    f"versioned PMCID should have integer version: {text!r}"
+                )
+        else:
+            version = None
+
+        if not isdigit(pmcid):
+            raise ValueError(f"PMCID must be numeric: {text!r}")
+
+        return PMCID(pmcid, version)
+
+    @property
+    def is_valid(self) -> bool:
+        if self.version and not isdigit(self.version):
+            return False
+
+        if not isdigit(self.value):  # ruff: ignore[needless-bool]
+            return False
+
+        return True
+
+
+# }}}
