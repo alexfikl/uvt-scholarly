@@ -522,7 +522,7 @@ class ISBN10:
     def from_string(isbn10: str) -> ISBN10:
         """Convert some text into an [ISBN10][] instance."""
 
-        isbn10 = isbn10.strip().replace("-", "").upper()
+        isbn10 = "".join(isbn10.split()).replace("-", "").upper()
         if len(isbn10) != 10:
             raise ValueError(f"ISBN10 expected to have 10 characters: {isbn10!r}")
 
@@ -581,7 +581,7 @@ class ISBN13:
         to ISBN-13 using [ISBN10.to_isbn13][].
         """
 
-        isbn13 = isbn13.strip().replace("-", "").upper()
+        isbn13 = "".join(isbn13.split()).replace("-", "").upper()
         if len(isbn13) == 10:
             isbn10 = ISBN10.from_string(isbn13)
             if not isbn10.is_valid:
