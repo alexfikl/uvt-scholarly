@@ -636,6 +636,7 @@ class ISSN:
         that it can represents a `ISSN` (e.g. length of parts).
         """
 
+        issn = issn.strip().upper()
         if "-" not in issn:
             raise ValueError(f"ISSN missing dash (expected NNNN-NNNC): {issn!r}")
 
