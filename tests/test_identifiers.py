@@ -202,11 +202,12 @@ TEST_ORCID_VALID = (
     "0000-0002-1694-233X",
     "0000-0003-1419-2405",
     "0000-0002-9079-593X",
-    "0000-0001-0000-0007",
-    "0000-0001-2345-6789",
+    "0000-0001-5000-0007",  # lower bound of the first ISNI range
     "0000-0002-0000-0015",
     "0000-0003-0000-0006",
     "0000-0001-9999-9991",
+    "0000-0003-5000-0001",  # upper bound of the first ISNI range
+    "0009-0000-0000-0009",  # in the second ISNI range
 )
 
 TEST_ORCID_INVALID = (
@@ -217,6 +218,10 @@ TEST_ORCID_INVALID = (
     "0000-0003-1419-2400",
     "0000-0001-0000-0000",
     "0000-0002-1825-009x",
+    # valid checksums, but outside of the ISNI ranges assigned to ORCID
+    "0000-0000-0000-0001",
+    "0000-0001-0000-0007",
+    "0000-0001-2345-6789",
     # invalid format
     "0000-0002-1825-009",
     "0000-0002-1825-00977",
@@ -264,6 +269,7 @@ TEST_MODERN_ARXIV_VALID = (
     "0704.0001",  # First ever new-style ID (April 2007)
     "0709.4123",  # 4-digit sequence
     "1001.4538",  # 4-digit sequence
+    "1501.00001",  # First 5-digit sequence (January 2015)
     "1507.04356",  # 5-digit sequence
     "2301.00001",  # Leading zeros in sequence
     "2312.99999",  # Max month, large sequence
@@ -275,6 +281,8 @@ TEST_MODERN_ARXIV_VALID = (
 
 TEST_MODERN_ARXIV_INVALID = (
     "0701.1234",  # Modern IDs start from 0704
+    "0704.0000",  # Sequence numbers start at 0001
+    "1501.00000",  # Sequence numbers start at 00001
     "2300.1234",  # Month 00 is not valid
     "2313.1234",  # Month 13 is not valid
     "1001.45381",  # 5-digit sequence in a 4-digit year
@@ -290,6 +298,7 @@ TEST_MODERN_ARXIV_INVALID = (
 )
 
 TEST_LEGACY_ARXIV_VALID = (
+    "hep-th/9107001",  # First valid month (July 1991)
     "hep-th/9210001",  # Early hep-th paper, 3-digit sequence
     "math/0309136",  # Math archive, no subcategory
     "cond-mat/9901001",  # Condensed matter
@@ -303,7 +312,9 @@ TEST_LEGACY_ARXIV_VALID = (
 )
 
 TEST_LEGACY_ARXIV_INVALID = (
+    "hep-th/9106001",  # Scheme starts in July 1991
     "hep-th/9200001",  # Month 00 is not valid
+    "hep-th/9210000",  # Sequence numbers start at 001
     "hep-th/9213001",  # Month 13 is not valid
     # "hep/9210001",  # hep alone is not a valid archive name
     "hep-th/921001",  # Sequence number too short (2 digits after YYMM)
