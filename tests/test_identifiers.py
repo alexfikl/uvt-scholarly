@@ -96,6 +96,8 @@ TEST_DOI_INVALID = (
     "10.1000/",
     "10./12345",
     "10.1000/white space",
+    "10.1000/a\x81b",  # C1 control character
+    "10.1000/a\x9fb",  # C1 control character
     "10.1234567890/abc",  # registrant is too long
 )
 
@@ -132,6 +134,23 @@ def test_doi() -> None:
 
     doi = DOI.from_string("10.1000/<>?")
     assert doi.url == "https://doi.org/10.1000/%3C%3E%3F"
+
+
+def test_doi_url() -> None:
+    from uvt_scholarly.identifiers import DOI
+
+    # NOTE: forward slashes are allowed in the suffix and are not encoded
+    doi = DOI.from_string("10.1000/foo/bar")
+    assert doi.url == "https://doi.org/10.1000/foo/bar"
+
+    # NOTE: a literal percent sign is encoded again, so this is a different
+    # DOI name from `10.1000/a b`, which is not accepted
+    doi = DOI.from_string("10.1000/a%20b")
+    assert doi.url == "https://doi.org/10.1000/a%2520b"
+
+    # NOTE: non-ASCII characters are percent-encoded as UTF-8
+    doi = DOI.from_string("10.1000/é")
+    assert doi.url == "https://doi.org/10.1000/%C3%A9"
 
 
 # }}}
@@ -257,6 +276,23 @@ def test_orcid() -> None:
     # check case insensitive
     orcid = ORCiD.from_string("0000-0002-1694-233x")
     assert orcid.is_valid
+
+
+def test_orcid_url() -> None:
+    from uvt_scholarly.identifiers import ORCiD
+
+    for value in (
+        "https://orcid.org/0000-0002-1825-0097",
+        "http://orcid.org/0000-0002-1825-0097",
+        "HTTPS://ORCID.ORG/0000-0002-1825-0097",
+        "  https://orcid.org/0000-0002-1825-0097  ",
+    ):
+        orcid = ORCiD.from_string(value)
+        assert str(orcid) == "0000-0002-1825-0097", value
+        assert orcid.is_valid, value
+
+    with pytest.raises(ValueError, match="incorrect part sizes"):
+        ORCiD.from_string("https://example.com/0000-0002-1825-0097")
 
 
 # }}}
@@ -497,6 +533,36 @@ def test_isbn13() -> None:
     # NOTE: an invalid ISBN-10 must not be silently repaired into a valid ISBN-13
     with pytest.raises(ValueError, match="invalid ISBN10"):
         ISBN13.from_string("0306406153")
+
+
+# }}}
+
+
+# {{{ test_isbn_normalization
+
+
+def test_isbn_normalization() -> None:
+    from uvt_scholarly.identifiers import ISBN10, ISBN13
+
+    # NOTE: ISBNs are commonly presented with spaces and hyphens (e.g. as
+    # printed on the book), which are ignored during parsing
+    for value in (
+        "0 306 40615 2",
+        " 0-306-40615-2 ",
+        "0306406152",
+    ):
+        isbn10 = ISBN10.from_string(value)
+        assert isbn10.is_valid, value
+        assert str(isbn10) == "0306406152", value
+
+    for value in (
+        "978 0 306 40615 7",
+        "978-0-306-40615-7",
+        " 9780306406157 ",
+    ):
+        isbn13 = ISBN13.from_string(value)
+        assert isbn13.is_valid, value
+        assert str(isbn13) == "9780306406157", value
 
 
 # }}}

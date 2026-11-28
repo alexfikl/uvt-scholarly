@@ -53,6 +53,32 @@ def test_read_from_bib(filename: str) -> None:
 # }}}
 
 
+# {{{ test_parse_isbn
+
+
+def test_parse_isbn() -> None:
+    from uvt_scholarly.identifiers import ISBN13
+    from uvt_scholarly.wos import parse_isbn
+
+    assert parse_isbn("") is None
+    assert parse_isbn("   ") is None
+
+    # NOTE: valid ISBN-10 identifiers are converted to ISBN-13
+    for value in ("0306406152", "0-306-40615-2", "0 306 40615 2"):
+        isbn = parse_isbn(value)
+        assert isbn is not None
+        assert isinstance(isbn, ISBN13)
+        assert isbn.is_valid
+        assert str(isbn) == "9780306406157"
+
+    for value in ("0306406153", "not-an-isbn", "9781000000008"):
+        with pytest.raises(ValueError, match="ISBN is not valid"):
+            parse_isbn(value)
+
+
+# }}}
+
+
 if __name__ == "__main__":
     import sys
 
