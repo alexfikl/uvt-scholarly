@@ -223,10 +223,13 @@ class ModernArXiv(arXiv):
             return False
 
         # NOTE: in 2015, the number part was padded to 5 digits
-        if (  # ruff:ignore[needless-bool]
-            (self.year < 2015 and len(self.number) != 4)
-            or (self.year >= 2015 and len(self.number) != 5)
+        if (self.year < 2015 and len(self.number) != 4) or (
+            self.year >= 2015 and len(self.number) != 5
         ):
+            return False
+
+        # NOTE: sequence numbers start at 0001 (or 00001 from 2015 onwards),
+        if int(self.number) == 0:  # ruff: ignore[needless-bool]
             return False
 
         return True
@@ -266,6 +269,10 @@ class LegacyArXiv(arXiv):
         if not 1991 <= self.year <= 2007:
             return False
 
+        # NOTE: the scheme starts with 9107 (July 1991)
+        if self.year == 1991 and self.month < 7:
+            return False
+
         # NOTE: first valid identifiers ended in March 2007
         if self.year == 2007 and self.month > 3:
             return False
@@ -276,7 +283,11 @@ class LegacyArXiv(arXiv):
         if self.version is not None and self.version <= 0:
             return False
 
-        if len(self.number) != 3 or not isdigit(self.number):  # ruff:ignore[needless-bool]
+        if len(self.number) != 3 or not isdigit(self.number):
+            return False
+
+        # NOTE: sequence numbers start at 001
+        if int(self.number) == 0:  # ruff:ignore[needless-bool]
             return False
 
         return True
