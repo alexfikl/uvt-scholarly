@@ -491,6 +491,111 @@ def test_isbn13() -> None:
 
 # }}}
 
+
+# {{{ test_scopusid
+
+TEST_SCOPUSID_VALID = (
+    "7004212771",
+    "6602195159",
+    "57195564482",
+)
+
+TEST_SCOPUSID_INVALID = (
+    "",
+    "abc",
+    "12a34",
+    "12 34",
+    "-123",
+    "12.34",
+    "\u0661\u0662\u0663",  # non-ASCII digits
+)
+
+
+def test_scopusid() -> None:
+    from uvt_scholarly.identifiers import ScopusID
+
+    for value in TEST_SCOPUSID_VALID:
+        sid = ScopusID.from_string(value)
+        assert sid.is_valid, value
+        assert str(sid) == value
+
+    for value in TEST_SCOPUSID_INVALID:
+        try:
+            sid = ScopusID.from_string(value)
+            is_valid = sid.is_valid
+        except ValueError:
+            is_valid = False
+
+        assert not is_valid, value
+
+    # NOTE: surrounding whitespace is stripped
+    sid = ScopusID.from_string("  7004212771  ")
+    assert str(sid) == "7004212771"
+    assert sid.is_valid
+
+    # NOTE: directly constructed values are also validated
+    assert ScopusID("7004212771").is_valid
+    assert not ScopusID("12a34").is_valid
+
+    with pytest.raises(ValueError, match="numeric"):
+        ScopusID.from_string("abc")
+
+
+# }}}
+
+
+# {{{ test_googlescholar
+
+TEST_GOOGLESCHOLAR_VALID = (
+    "EmD_lTEAAAAJ",
+    "_cMw1IUAAAAJ",
+    "Smr99uEAAAAJ",
+    "jN9Y3q0AAAAJ",
+    "abc-def-1234",
+)
+
+TEST_GOOGLESCHOLAR_INVALID = (
+    "",
+    "EmD lTEAAAAJ",
+    "EmD.lTEAAAAJ",
+    "EmD/lTEAAAAJ",
+    "EmD*lTEAAAAJ",
+    "EmD_lTEAAAAJ\u00e9",  # non-ASCII
+)
+
+
+def test_googlescholar() -> None:
+    from uvt_scholarly.identifiers import GoogleScholarID
+
+    for value in TEST_GOOGLESCHOLAR_VALID:
+        gsid = GoogleScholarID.from_string(value)
+        assert gsid.is_valid, value
+        assert str(gsid) == value
+
+    for value in TEST_GOOGLESCHOLAR_INVALID:
+        try:
+            gsid = GoogleScholarID.from_string(value)
+            is_valid = gsid.is_valid
+        except ValueError:
+            is_valid = False
+
+        assert not is_valid, value
+
+    # NOTE: surrounding whitespace is stripped
+    gsid = GoogleScholarID.from_string("  EmD_lTEAAAAJ  ")
+    assert str(gsid) == "EmD_lTEAAAAJ"
+    assert gsid.is_valid
+
+    # NOTE: directly constructed values are also validated
+    assert GoogleScholarID("EmD_lTEAAAAJ").is_valid
+    assert not GoogleScholarID("EmD.lTEAAAAJ").is_valid
+
+    with pytest.raises(ValueError, match="alphanumeric"):
+        GoogleScholarID.from_string("EmD.lTEAAAAJ")
+
+
+# }}}
+
 if __name__ == "__main__":
     import sys
 
