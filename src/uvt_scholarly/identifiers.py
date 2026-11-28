@@ -367,7 +367,12 @@ class DOI:
         that it can represents a `DOI` (e.g. length of parts).
         """
 
+        # TODO: maybe also support doi.org URLs
+
         doi = doi.strip()
+        if doi.startswith("doi:") or doi.startswith("DOI:"):
+            doi = doi[4:]
+
         if "/" not in doi:
             raise ValueError(f"DOI has a form 'prefix/suffix': {doi!r}")
 
