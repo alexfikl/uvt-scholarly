@@ -111,9 +111,10 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
             archive, suffix = arxivid.split("/")
             if "." in archive:
                 archive, subjectclass = archive.split(".", maxsplit=1)
-                archive = archive.lower()
+                subjectclass = subjectclass.upper()
             else:
                 subjectclass = None
+            archive = archive.lower()
 
             if "v" in suffix:
                 suffix, version = suffix.split("v", maxsplit=1)
