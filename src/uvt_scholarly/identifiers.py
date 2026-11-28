@@ -907,6 +907,9 @@ class GoogleScholarID:
         # NOTE: there are no documented rules for a Google Schoar ID, so these
         # are heuristic. If they turn out to be too strict, just remove them.
         gsid = gsid.strip()
+        if len(gsid) != 12:
+            raise ValueError(f"Google Scholar IDs has length 12: {gsid!r}")
+
         if not (gsid.isascii() and gsid.replace("-", "").replace("_", "").isalnum()):
             raise ValueError(f"Google Scholar IDs are alphanumeric: {gsid!r}")
 
@@ -915,7 +918,13 @@ class GoogleScholarID:
     @property
     def is_valid(self) -> bool:
         gsid = self.value
-        return gsid.isascii() and gsid.replace("-", "").replace("_", "").isalnum()
+        if len(gsid) != 12:
+            return False
+
+        if not (gsid.isascii() and gsid.replace("-", "").replace("_", "").isalnum()):  # ruff: ignore[needless-bool]
+            return False
+
+        return True
 
 
 # }}}
