@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -348,7 +349,9 @@ class DOI:
         """A URL for the DOI using a supported resolver."""
         from urllib.parse import quote
 
-        suffix = quote(self.item, safe="")
+        # NOTE: forward slashes are allowed in the suffix and Crossref recommends
+        # leaving them as is, so we only encode the remaining reserved characters.
+        suffix = quote(self.item, safe="/")
         return f"{DOI_RESOLVER}/{self.namespace}.{self.registrant}/{suffix}"
 
     def __hash__(self) -> int:
@@ -427,8 +430,9 @@ class DOI:
             if ch.isspace():
                 return False
 
-            # also reject ASCII control sequences
-            if ord(ch) < 32 or ord(ch) == 127:
+            # NOTE: DOI names are made of Unicode graphic characters, which
+            # excludes all control code points, not just the ASCII ones.
+            if unicodedata.category(ch) == "Cc":
                 return False
 
         # NOTE: this just validates the form of the DOI. To truly know if a DOI
