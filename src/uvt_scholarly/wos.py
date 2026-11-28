@@ -7,7 +7,7 @@ import enum
 import re
 from typing import TYPE_CHECKING
 
-from uvt_scholarly.identifiers import DOI, ISBN10, ISBN13, ISSN, ORCiD, ResearcherID
+from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import (
     Author,
@@ -251,23 +251,19 @@ def parse_issn(text: str) -> ISSN | None:
     return issn
 
 
-def parse_isbn(text: str) -> ISBN10 | ISBN13 | None:
+def parse_isbn(text: str) -> ISBN13 | None:
     text = text.strip()
     if not text:
         return None
 
+    # NOTE: this also converts ISBN-10 identifiers to ISBN-13
     try:
         isbn = ISBN13.from_string(text)
-        if isbn.is_valid:
-            return isbn
-    except ValueError:
-        try:
-            isbn = ISBN10.from_string(text)
-        except ValueError:
-            raise ValueError(f"ISBN is not valid: '{isbn}'") from None
+    except ValueError as exc:
+        raise ValueError(f"ISBN is not valid: {text!r}") from exc
 
     if not isbn.is_valid:
-        raise ValueError(f"ISBN is not valid: '{isbn}'")
+        raise ValueError(f"ISBN is not valid: {text!r}")
 
     return isbn
 

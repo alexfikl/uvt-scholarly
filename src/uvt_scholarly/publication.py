@@ -12,7 +12,7 @@ from uvt_scholarly.logging import make_logger
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from uvt_scholarly.identifiers import DOI, ISBN10, ISBN13, ISSN, ORCiD, ResearcherID
+    from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
 
 log = make_logger(__name__)
 
@@ -255,7 +255,7 @@ class Publication:
     """Page range in the issue."""
     doi: DOI | None
     """A Digital Object Identifier (DOI) for the publication."""
-    isbn: ISBN10 | ISBN13 | None
+    isbn: ISBN13 | None
     """An International Standard Book Number (ISBN) for the publication."""
     dtype: DocumentType
     """A generic document type for the publication."""
