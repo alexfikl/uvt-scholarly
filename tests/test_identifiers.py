@@ -281,7 +281,7 @@ TEST_MODERN_ARXIV_INVALID = (
     "2301.123456",  # Sequence number too long (6 digits; maximum is 5)
     "230112345",  # Missing the . separator
     "2301.1234v0",  # Version 0 is not valid (must be >= 1)
-    "2301.1234v",  # Version suffix has no number
+    "2301.12345v",  # Version suffix has no number
     "2301.1234v1.5",  # Version is not an integer
     "abcd.1234",  # Non-numeric YYMM field
     "2301.abcd",  # Non-numeric sequence field
@@ -310,6 +310,7 @@ TEST_LEGACY_ARXIV_INVALID = (
     "hep-th/9210001v0",  # Version 0 is not valid (must be >= 1)
     "math.123/0101001",  # Subcategory must not be numeric
     "hep_th/9210001",  # Underscore instead of hyphen in archive name
+    "hep-th/9210001v",  # version suffix has no number
 )
 
 

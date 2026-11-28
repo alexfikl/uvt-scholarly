@@ -117,6 +117,10 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
 
             if "v" in suffix:
                 suffix, version = suffix.split("v", maxsplit=1)
+                if not version.isdigit():
+                    raise ValueError(
+                        f"arXiv identifier has a dangling version: {arxivid!r}"
+                    )
             else:
                 version = None
 
@@ -153,6 +157,10 @@ class arXiv(ABC):  # ruff:ignore[invalid-class-name]
             # is used anywhere in our imported sources, so we'll see.
             if "v" in suffix:
                 suffix, version = suffix.split("v", maxsplit=1)
+                if not version.isdigit():
+                    raise ValueError(
+                        f"arXiv identifier has a dangling version: {arxivid!r}"
+                    )
             else:
                 version = None
 
