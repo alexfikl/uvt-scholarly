@@ -96,6 +96,7 @@ TEST_DOI_INVALID = (
     "10./12345",
     "doi:10.1000/182",
     "10.1000/white space",
+    "10.1234567890/abc",  # registrant is too long
 )
 
 

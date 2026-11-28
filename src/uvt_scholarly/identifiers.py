@@ -368,7 +368,9 @@ class DOI:
             raise ValueError(f"DOI prefix must have a form '10.NNNN[N]': {doi!r}")
 
         namespace, registrant = prefix.split(".")
-        if not (namespace == "10" and len(registrant) >= 4 and registrant.isdigit()):
+        if not (
+            namespace == "10" and 4 <= len(registrant) <= 9 and registrant.isdigit()
+        ):
             raise ValueError(f"DOI prefix must have a form '10.NNNN[N]': {doi!r}")
 
         # NOTE: according to the DOI Handbook, ASCII letters are case-insensitive
