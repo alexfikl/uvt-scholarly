@@ -217,8 +217,8 @@ class ModernArXiv(arXiv):
 
         # NOTE: in 2025, the number part was padded to 5 digits
         if (  # ruff:ignore[needless-bool]
-            (self.year < 2015 and len(self.number) != 4)
-            or (self.year >= 2015 and len(self.number) != 5)
+            (self.year < 2015 and len(self.number) != 4 and self.number.isdigit())  # ruff: ignore[too-many-boolean-expressions]
+            or (self.year >= 2015 and len(self.number) != 5 and self.number.isdigit())
         ):
             return False
 
@@ -269,7 +269,7 @@ class LegacyArXiv(arXiv):
         if self.version is not None and self.version <= 0:
             return False
 
-        if len(self.number) != 3:  # ruff:ignore[needless-bool]
+        if len(self.number) != 3 or not self.number.isdigit():  # ruff:ignore[needless-bool]
             return False
 
         return True
