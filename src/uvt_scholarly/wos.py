@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import enum
 import re
 from typing import TYPE_CHECKING
 
@@ -102,41 +101,6 @@ WOS_FIELD_TAGS = {
 }
 """A list of fields present in the *Tab delimited files* exported by Web of
 Science (see the [official list of field tags](https://support.clarivate.com/ScientificandAcademicResearch/s/article/Web-of-Science-Core-Collection-List-of-field-tags-in-output)).
-"""
-
-# }}}
-
-# {{{ publication type
-
-
-@enum.unique
-class PublicationType(enum.Enum):
-    """Supported types of publications for the Web of Science exports."""
-
-    Book = enum.auto()
-    """A standard book type."""
-    Conference = enum.auto()
-    """A conference proceeding publication type."""
-    Journal = enum.auto()
-    """A standard journal article type."""
-    Patent = enum.auto()
-    """A publication of type patent."""
-    Preprint = enum.auto()
-    """A preprint of a journal publication."""
-    Series = enum.auto()
-    """A series of publications, e.g. book series or proceedings."""
-
-
-PUBLICATION_TYPE = {
-    "B": PublicationType.Book,
-    "J": PublicationType.Journal,
-    "P": PublicationType.Patent,
-    "S": PublicationType.Series,
-    # NOTE: Not mentioned in documentation?
-    "C": PublicationType.Conference,
-}
-"""Initial of the publication type (as used in the Web of Science exported files)
-to a [PublicationType][].
 """
 
 # }}}
@@ -849,20 +813,21 @@ def filter_csv_publications(
 
     1. Both the ISSN and eISSN need to be valid (or *None*).
     2. The DOI should be valid.
-    3. If *dbfile* is given, the journals for each publication are searched
-       in an UEFISCDI [Database][uvt_scholarly.uefiscdi.Database] for
-       the chosen *score*. If it is not in the database, the publication will be
-       removed.
+    3. If *db* is given, the journal for each publication is looked up in an
+       UEFISCDI [Database][uvt_scholarly.uefiscdi.Database]. Publications whose
+       journal is not found are removed.
 
     Parameters:
-        filename: An inputs CSV file to filter publications from.
+        filename: An input CSV file to filter publications from.
         outfile: The output CSV file to write the results to.
-        dbfile: If given, the path to an `sqlite3` database for UEFISCDI
-            journal scores (e.g. see
-            [store_article_influence_score][uvt_scholarly.uefiscdi.ais.store_article_influence_score]).
+        db: If given, an UEFISCDI [Database][uvt_scholarly.uefiscdi.Database]
+            used to check that each journal has a score.
+        overwrite: If *False*, raise if *outfile* already exists.
 
     Raises:
-        ValueError: if the database for *score* does not exist.
+        FileNotFoundError: if *filename* does not exist.
+        FileExistsError: if *outfile* exists and *overwrite* is *False*.
+        ValueError: if the input file does not have column names.
     """
     if not filename.exists():
         raise FileNotFoundError(filename)
