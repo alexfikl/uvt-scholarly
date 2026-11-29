@@ -57,7 +57,7 @@ def test_parse_relative_influence_score(year: int) -> None:
 def test_ris_database() -> None:
     pytest.importorskip("openpyxl")
 
-    from uvt_scholarly.publication import JournalScore
+    from uvt_scholarly.scores import JournalScore
 
     year = 2025
     url = UEFISCDI_DATABASE_URL[year][JournalScore.RIS]
@@ -137,7 +137,7 @@ EXPECTED_RIF_ENTRIES_PER_YEAR = {
 def test_parse_relative_impact_factor(year: int) -> None:
     pytest.importorskip("openpyxl")
 
-    from uvt_scholarly.publication import JournalScore
+    from uvt_scholarly.scores import JournalScore
     from uvt_scholarly.uefiscdi.rif import parse_relative_impact_factor
 
     url = UEFISCDI_DATABASE_URL[year][JournalScore.RIF]
@@ -174,7 +174,7 @@ EXPECTED_AIS_ENTRIES_PER_YEAR = {
 def test_parse_article_influence_score(year: int) -> None:
     pytest.importorskip("openpyxl")
 
-    from uvt_scholarly.publication import JournalScore
+    from uvt_scholarly.scores import JournalScore
     from uvt_scholarly.uefiscdi.ais import (
         KNOWN_YEARS_WITH_QUARTILES,
         parse_article_influence_score,
