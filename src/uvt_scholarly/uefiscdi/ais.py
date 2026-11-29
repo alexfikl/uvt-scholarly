@@ -557,7 +557,7 @@ class ArticleInfluenceScoreDatabase(Database):
             citation_index TEXT NOT NULL,
             subject TEXT NOT NULL,
             score REAL NOT NULL,
-            quartile INTEGER NOT NULL,
+            quartile TEXT NOT NULL,
             position INTEGER NOT NULL,
             category INTEGER NULL,
             UNIQUE(year, issn, eissn, citation_index, subject)
@@ -573,10 +573,11 @@ class ArticleInfluenceScoreDatabase(Database):
         assert self.conn is not None
         result = self.conn.execute(
             f"""
-            SELECT journal, issn, eissn, subject, citation_index, score, quartile, position
+            SELECT journal, issn, eissn, subject, citation_index,
+                score, quartile, position, category
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year = ?
-            """,  # ruff:ignore[line-too-long, hardcoded-sql-expression]
+            """,  # ruff:ignore[hardcoded-sql-expression]
             (str(text), str(text), year),
         )
 
@@ -600,9 +601,11 @@ class ArticleInfluenceScoreDatabase(Database):
                 citation_index=CitationIndex[citation_index],
                 subject=parse_wos_categories(subject)[0],
                 score=score,
-                quartile=Quartile[quartile],
+                quartile=to_quartile(quartile),
                 position=position,
-                category=JournalCategory[category],
+                category=(
+                    JournalCategory(int(category)) if category is not None else None
+                ),
             )
 
         return None

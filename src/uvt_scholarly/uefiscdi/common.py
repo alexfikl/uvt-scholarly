@@ -390,12 +390,20 @@ class XLSXParser(Generic[ScoreT], ABC):
 # {{{ Database
 
 
-def astuple(score: Score) -> tuple[str | None, ...]:
+def astuple(score: Score) -> tuple[object, ...]:
     result = []
     for f in fields(score):
         field = getattr(score, f.name)
 
-        result.append(str(field) if field is not None else None)
+        if isinstance(field, JournalCategory):
+            # NOTE: keep the numeric value for the SQL `max(category)` query
+            field = field.value
+        elif isinstance(field, enum.Enum):
+            field = field.name
+        elif field is not None and not isinstance(field, (str, int, float)):
+            field = str(field)
+
+        result.append(field)
 
     return tuple(result)
 
