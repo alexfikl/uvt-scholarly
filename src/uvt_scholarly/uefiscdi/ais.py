@@ -133,6 +133,7 @@ class ArticleInfluenceScore(Score):
         score: str,
         quartile: int | str | Quartile,
         position: int | str,
+        category: JournalCategory | None = None,
     ) -> ArticleInfluenceScore:
         """Convert the given data into an [ArticleInfluenceScore][].
 
@@ -166,7 +167,7 @@ class ArticleInfluenceScore(Score):
             subject=parse_wos_categories(subject)[0],
             quartile=to_quartile(quartile),
             position=to_int(position),
-            category=None,
+            category=category,
         )
 
 

@@ -201,6 +201,226 @@ def test_parse_article_influence_score(year: int) -> None:
 # }}}
 
 
+# {{{ test_article_influence_score_positions
+
+
+def test_article_influence_score_positions(tmp_path: pathlib.Path) -> None:
+    openpyxl = pytest.importorskip("openpyxl")
+
+    from uvt_scholarly.uefiscdi.ais import parse_article_influence_score
+
+    issns_and_quartiles = [
+        ("0960-7692", "Q1"),
+        ("0210-3702", "Q1"),
+        ("1578-4126", "Q2"),
+        ("2054-4251", "Q2"),
+        ("0378-5955", "Q1"),
+    ]
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["header"] * 7)
+    for k, (issn, quartile) in enumerate(issns_and_quartiles):
+        ws.append([
+            f"Journal {k}",
+            issn,
+            "N/A",
+            "1.0",
+            "SCIE",
+            "Mathematics",
+            quartile,
+        ])
+
+    filename = tmp_path / "uvt-scholarly-AIS-2021.xlsx"
+    wb.save(filename)
+
+    scores = parse_article_influence_score(filename, 2021)
+    assert [s.quartile.name for s in scores] == [
+        quartile for _, quartile in issns_and_quartiles
+    ]
+    assert [s.position for s in scores] == [1, 2, 1, 2, 1]
+
+
+# }}}
+
+
+# {{{ test_article_influence_score_database
+
+
+def test_article_influence_score_database(tmp_path: pathlib.Path) -> None:
+    from uvt_scholarly.identifiers import ISSN
+    from uvt_scholarly.scores import JournalCategory, Quartile
+    from uvt_scholarly.uefiscdi.ais import (
+        ArticleInfluenceScore,
+        ArticleInfluenceScoreDatabase,
+    )
+    from uvt_scholarly.uefiscdi.common import CitationIndex
+
+    year = 2025
+    dbfile = tmp_path / "uvt-scholarly-AIS.sqlite"
+
+    scores = (
+        # Q1, ISSN only, highest category
+        ArticleInfluenceScore.from_strings(
+            "Journal A",
+            "0960-7692",
+            "N/A",
+            "Mathematics",
+            "SCIE",
+            "2.207",
+            "Q1",
+            1,
+            category=JournalCategory.S,
+        ),
+        # Q4, both ISSN and eISSN
+        ArticleInfluenceScore.from_strings(
+            "Journal B",
+            "0210-3702",
+            "1578-4126",
+            "Psychology, Developmental",
+            "SSCI",
+            "0.375",
+            "Q4",
+            5,
+            category=JournalCategory.C,
+        ),
+        # eISSN only; the same journal in two subjects with categories A and C,
+        # so `max(category)` has to be numeric (A), not lexicographic (C)
+        ArticleInfluenceScore.from_strings(
+            "Journal C",
+            "N/A",
+            "2054-4251",
+            "Mathematics",
+            "SCIE",
+            "0.5",
+            "Q2",
+            2,
+            category=JournalCategory.A,
+        ),
+        ArticleInfluenceScore.from_strings(
+            "Journal C",
+            "N/A",
+            "2054-4251",
+            "Physics",
+            "SCIE",
+            "0.4",
+            "Q2",
+            3,
+            category=JournalCategory.C,
+        ),
+        # no category and no quartile
+        ArticleInfluenceScore.from_strings(
+            "Journal D",
+            "1234-5679",
+            "N/A",
+            "Mathematics",
+            "SCIE",
+            "0.25",
+            "NA",
+            0,
+            category=None,
+        ),
+    )
+
+    with ArticleInfluenceScoreDatabase(dbfile) as db:
+        db.insert(year, scores)
+
+    with ArticleInfluenceScoreDatabase(dbfile) as db:
+        # lookup by ISSN
+        result = db.find_by_issn("0960-7692", year)
+        assert result is not None
+        assert result.issn == ISSN.from_string("0960-7692")
+        assert result.eissn is None
+        assert result.citation_index == CitationIndex.SCIE
+        assert result.quartile is Quartile.Q1
+        assert result.position == 1
+        assert result.category is JournalCategory.S
+        assert result.score == pytest.approx(2.207)
+
+        # lookup by eISSN
+        result = db.find_by_issn("1578-4126", year)
+        assert result is not None
+        assert result.issn == ISSN.from_string("0210-3702")
+        assert result.eissn == ISSN.from_string("1578-4126")
+        assert result.category is JournalCategory.C
+
+        result = db.find_by_issn("1234-5679", year)
+        assert result is not None
+        assert result.quartile is Quartile.NA
+        assert result.category is None
+
+        assert db.find_category("2054-4251", year) is JournalCategory.A
+        assert db.max_score_by_issn("0960-7692") == pytest.approx(2.207)
+        assert db.find_by_issn("9999-9994", year) is None
+
+        with pytest.raises(ValueError, match="valid ISSN"):
+            db.find_by_issn("1234-567X", year)
+
+        # NOTE: enum names are stored as text, category as an integer
+        assert db.conn is not None
+        row = db.conn.execute(
+            "SELECT quartile, category FROM article_influence_scores "
+            "WHERE issn = ? AND year = ?",
+            ("0960-7692", year),
+        ).fetchone()
+        assert row == ("Q1", 4)
+
+
+# }}}
+
+
+# {{{ test_missing_issn
+
+
+def test_missing_issn() -> None:
+    from uvt_scholarly.identifiers import ISSN
+    from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScore
+    from uvt_scholarly.uefiscdi.rif import RelativeImpactFactor
+
+    # NOTE: this is one of the [AIS|RIS|RIF]_MISSING_ISSN journals
+    journal = "Infancia y Aprendizaje"
+    want_issn = ISSN.from_string("0210-3702")
+    want_eissn = ISSN.from_string("1578-4126")
+
+    for issn, eissn in (
+        ("N/A", "N/A"),
+        ("0210-3702", "N/A"),
+        ("N/A", "1578-4126"),
+    ):
+        ais = ArticleInfluenceScore.from_strings(
+            journal,
+            issn,
+            eissn,
+            "Psychology, Developmental",
+            "SSCI",
+            "0.375",
+            "Q4",
+            1,
+        )
+        assert ais.issn == want_issn
+        assert ais.eissn == want_eissn
+
+        rif = RelativeImpactFactor.from_strings(journal, issn, eissn, "0.375")
+        assert rif.issn == want_issn
+        assert rif.eissn == want_eissn
+
+    unknown = ArticleInfluenceScore.from_strings(
+        "Unknown Journal",
+        "N/A",
+        "N/A",
+        "Mathematics",
+        "SCIE",
+        "1.0",
+        "Q1",
+        1,
+    )
+    assert unknown.issn is None
+    assert unknown.eissn is None
+
+
+# }}}
+
+
 if __name__ == "__main__":
     import sys
 
