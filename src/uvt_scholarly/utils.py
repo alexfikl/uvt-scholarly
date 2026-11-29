@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
+import enum
+import functools
+import json
 import pathlib
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from dataclasses import asdict, dataclass, field
+from typing import TYPE_CHECKING, Any
 
 import platformdirs
 
@@ -43,6 +46,49 @@ class ParsingError(ScholarlyError):
 
 class DownloadError(ScholarlyError):
     """Exception raised when failing a download."""
+
+
+# }}}
+
+# {{{ OrderedEnum
+
+
+@functools.total_ordering
+class OrderedEnum(enum.Enum):
+    """An [enum.Enum][] whose members can be ordered by their values.
+
+    Unlike [enum.IntEnum][], the members are not integers and do not compare
+    equal to their underlying values or to members of other enumerations.
+    """
+
+    def __lt__(self, other: object) -> bool:
+        if type(self) is not type(other):
+            return NotImplemented
+
+        return self.value < other.value
+
+
+# }}}
+
+# {{{ json_dump
+
+
+def json_dump(obj: object, filename: pathlib.Path) -> None:
+    """Write *obj* to *filename* as JSON.
+
+    This has support for a few custom types:
+    * [enum.Enum][] are written as their values.
+    * dataclasses are converted using [dataclasses.asdict][].
+    """
+
+    def _json_default(obj: Any) -> Any:
+        if isinstance(obj, enum.Enum):
+            return obj.value
+
+        return asdict(obj)
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(obj, f, sort_keys=True, indent=2, default=_json_default)
 
 
 # }}}

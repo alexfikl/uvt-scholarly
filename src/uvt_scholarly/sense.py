@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
+from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR, OrderedEnum, json_dump
 
 if TYPE_CHECKING:
     import pathlib
@@ -144,10 +144,7 @@ def store_sense_classification(
     log.info("Processing SENSE publisher classifications: %s.", xlsxfile)
     publishers = parse_sense_classification(xlsxfile)
 
-    import json
-
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(publishers, f, sort_keys=True, indent=2, default=asdict)
+    json_dump(publishers, filename)
 
 
 # }}}

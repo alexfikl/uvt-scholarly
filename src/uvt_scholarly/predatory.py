@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Any
 
@@ -11,7 +11,7 @@ import httpx2
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
+from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR, json_dump
 
 if TYPE_CHECKING:
     import pathlib
@@ -211,10 +211,7 @@ def store_mdpi_journals(filename: pathlib.Path, *, force: bool = False) -> None:
     log.info("Processing MDPI journals: %s.", xlsxfile)
     journals = parse_mdpi_journals(xlsxfile, version=MDPI_LATEST_VERSION)
 
-    import json
-
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(journals, f, sort_keys=True, indent=2, default=asdict)
+    json_dump(journals, filename)
 
 
 def _load_journal(obj: dict[str, Any]) -> Journal | dict[str, Any]:

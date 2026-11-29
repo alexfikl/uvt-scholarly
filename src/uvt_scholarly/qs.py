@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import asdict, dataclass
-from typing import TYPE_CHECKING, Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
+from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR, json_dump
 
 if TYPE_CHECKING:
     import pathlib
@@ -146,13 +146,6 @@ def parse_qs_ranking(filename: pathlib.Path) -> Sequence[University]:
 # {{{ store_qs_ranking
 
 
-def _json_default(obj: Any) -> Any:
-    if isinstance(obj, enum.Enum):
-        return obj.value
-
-    return asdict(obj)
-
-
 def store_qs_ranking(
     filename: pathlib.Path,
     outfile: pathlib.Path,
@@ -166,10 +159,7 @@ def store_qs_ranking(
     log.info("Processing QS rankings: %s.", filename)
     universities = parse_qs_ranking(filename)
 
-    import json
-
-    with open(outfile, "w", encoding="utf-8") as f:
-        json.dump(universities, f, sort_keys=True, indent=2, default=_json_default)
+    json_dump(universities, outfile)
 
 
 # }}}
