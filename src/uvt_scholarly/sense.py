@@ -22,6 +22,8 @@ SENSE_URL = "https://sense.nl/wp-content/uploads/2021/03/WASS-SENSE_book_publish
 
 SENSE_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "sense.json"
 SENSE_CACHE_DIRNAME = "sense-cache"
+SENSE_SCHEMA_VERSION = 1
+"""Version of the JSON schema used by [SENSE_DB_FILE][]."""
 
 
 # {{{ parse_sense_classification
@@ -144,7 +146,56 @@ def store_sense_classification(
     log.info("Processing SENSE publisher classifications: %s.", xlsxfile)
     publishers = parse_sense_classification(xlsxfile)
 
-    json_dump(publishers, filename)
+    payload = {
+        "schema": SENSE_SCHEMA_VERSION,
+        "source": {"url": SENSE_URL},
+        "publishers": [
+            {
+                "code": publisher.code,
+                "name": publisher.name,
+                "location": publisher.location,
+                "year": publisher.year,
+                "category": publisher.category.name,
+            }
+            for publisher in publishers
+        ],
+    }
+
+    json_dump(payload, filename)
+
+
+def load_sense_classification(filename: pathlib.Path) -> tuple[Publisher, ...]:
+    """Load the SENSE publisher classifications written by
+    [store_sense_classification][].
+    """
+    if not filename.exists():
+        raise FileNotFoundError(filename)
+
+    import json
+
+    with open(filename, encoding="utf-8") as f:
+        payload = json.load(f)
+
+    schema = payload.get("schema") if isinstance(payload, dict) else None
+    if schema != SENSE_SCHEMA_VERSION:
+        raise ValueError(
+            f"unsupported SENSE publisher database in '{filename}': "
+            f"schema {schema!r} (expected: v{SENSE_SCHEMA_VERSION})"
+        )
+
+    result = []
+    for record in payload["publishers"]:
+        result.append(
+            Publisher(
+                code=record["code"],
+                name=record["name"],
+                location=record["location"],
+                year=record["year"],
+                category=PublisherCategory[record["category"]],
+            )
+        )
+
+    return tuple(result)
 
 
 # }}}
