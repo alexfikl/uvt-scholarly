@@ -68,6 +68,12 @@ AIS_INCORRECT_ISSN = {
     "1929-7291": "1939-7291",
 }
 
+# NOTE: hardcode some ISSNs for journals that seem to miss them
+AIS_MISSING_ISSN: dict[str, tuple[str, str]] = {
+    # NOTE: the 2021 file does not contain any ISSN for this journal
+    "infancia y aprendizaje": ("0210-3702", "1578-4126"),
+}
+
 # NOTE: seems to only be used in the 2021 version
 AIS_EXTRA_CITATION_INDEX_NAMES = {
     "SCIENCE": "SCIE",
@@ -131,6 +137,18 @@ class ArticleInfluenceScore(Score):
         issn = issn.strip().upper()
         eissn = eissn.strip().upper()
 
+        parsed_issn = normalize_issn(AIS_INCORRECT_ISSN.get(issn, issn))
+        parsed_eissn = normalize_issn(AIS_INCORRECT_ISSN.get(eissn, eissn))
+
+        if (
+            (key := journal.strip().lower()) in AIS_MISSING_ISSN
+            and parsed_issn is None
+            and parsed_eissn is None
+        ):
+            issn, eissn = AIS_MISSING_ISSN[key]
+            parsed_issn = normalize_issn(issn) if issn else None
+            parsed_eissn = normalize_issn(eissn) if eissn else None
+
         # NOTE: some entries have "AHCI, SSCI" or something. Not quite sure why..
         if "," in citation_index:
             citation_index, _ = citation_index.split(",", maxsplit=1)
@@ -138,8 +156,8 @@ class ArticleInfluenceScore(Score):
 
         return ArticleInfluenceScore(
             journal=journal.strip(),
-            issn=normalize_issn(AIS_INCORRECT_ISSN.get(issn, issn)),
-            eissn=normalize_issn(AIS_INCORRECT_ISSN.get(eissn, eissn)),
+            issn=parsed_issn,
+            eissn=parsed_eissn,
             score=to_float(score),
             citation_index=CitationIndex[citation_index],
             subject=parse_wos_categories(subject)[0],
