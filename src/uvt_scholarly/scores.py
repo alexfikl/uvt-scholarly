@@ -84,12 +84,12 @@ def add_journal_scores(
         scores: A list of scores to add. If left empty, no scores are added and the
             publication list is returned as is.
     """
-    if not dbfile.exists():
-        raise FileNotFoundError(dbfile)
-
     # FIXME: this should probably add all the scores by default
     if scores is None:
         return pubs
+
+    if not dbfile.exists():
+        raise FileNotFoundError(dbfile)
 
     if isinstance(scores, JournalScore):
         scores = {scores}
@@ -107,6 +107,8 @@ def add_journal_scores(
             from uvt_scholarly.uefiscdi.ais import (
                 ArticleInfluenceScoreDatabase as Database,
             )
+        elif score == JournalScore.JIF:
+            raise NotImplementedError("JIF scores are not implemented")
         else:
             raise ValueError(f"unsupported score type: {score}")
 
