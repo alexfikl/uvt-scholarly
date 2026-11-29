@@ -53,7 +53,7 @@ class Category(enum.IntEnum):
     common category for the perspective thresholds.
     """
 
-    AA = 4
+    S = 4
     """Referred to as $A^*$ in the documentation."""
     A = 3
     B = 2
@@ -65,7 +65,7 @@ class Category(enum.IntEnum):
         """Parse a category from a human-readable string."""
         value = value.strip().upper()
         if value == "A*":
-            return cls.AA
+            return cls.S
 
         try:
             return cls[value]
@@ -79,7 +79,7 @@ JOURNAL_CATEGORY_TO_CRITERION = {
 """Map a journal category to the common criterion category."""
 
 CONFERENCE_RANK_TO_CRITERION = {
-    ConferenceRank.S: Category.AA,
+    ConferenceRank.S: Category.S,
     ConferenceRank.A: Category.A,
     ConferenceRank.B: Category.B,
     ConferenceRank.C: Category.C,
@@ -169,7 +169,7 @@ def _publication_scoring(pub: Publication) -> tuple[Category, float]:
 
 
 CATEGORY_LATEX = {
-    Category.AA: r"A\textsuperscript{*}",
+    Category.S: r"A\textsuperscript{*}",
     Category.A: "A",
     Category.B: "B",
     Category.C: "C",
@@ -398,7 +398,7 @@ RECENT_YEAR_CUTOFF = 5
 
 
 JOURNAL_CATEGORY_POINTS = {
-    JournalCategory.AA: 12,
+    JournalCategory.S: 12,
     JournalCategory.A: 8,
     JournalCategory.B: 4,
     JournalCategory.C: 2,
@@ -446,7 +446,7 @@ COURSE_POINTS = 2
 
 # iv)
 JOURNAL_EDITOR_POINTS = {
-    JournalCategory.AA: 36,
+    JournalCategory.S: 36,
     JournalCategory.A: 24,
     JournalCategory.B: 12,
     JournalCategory.C: 6,
@@ -454,7 +454,7 @@ JOURNAL_EDITOR_POINTS = {
 }
 
 JOURNAL_GUEST_EDITOR_POINTS = {
-    JournalCategory.AA: 9,
+    JournalCategory.S: 9,
     JournalCategory.A: 6,
     JournalCategory.B: 3,
     JournalCategory.C: 2,
@@ -463,7 +463,7 @@ JOURNAL_GUEST_EDITOR_POINTS = {
 
 # v)
 GRANT_DIRECTOR_POINTS = {
-    Category.AA: 10,
+    Category.S: 10,
     Category.A: 8,
     Category.B: 6,
     Category.C: 4,
@@ -471,7 +471,7 @@ GRANT_DIRECTOR_POINTS = {
 }
 
 GRANT_MEMBER_POINTS = {
-    Category.AA: 5,
+    Category.S: 5,
     Category.A: 4,
     Category.B: 3,
     Category.C: 2,
@@ -559,7 +559,7 @@ VISITING_MAX_POINTS = 24
 """Maximum points for a single university visit."""
 
 GRANT_AMOUNT_CATEGORIES = (
-    (500_000, Category.AA),
+    (500_000, Category.S),
     (200_000, Category.A),
     (100_000, Category.B),
     (50_000, Category.C),

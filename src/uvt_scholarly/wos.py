@@ -595,7 +595,7 @@ def read_from_bib(
     uses the fields required to fill out a [uvt_scholarly.publication.Publication][].
 
     The optional ``UVT-CS-Category`` field can be used to override the forum
-    category for a publication. Accepted values are ``A*``, ``AA``, ``A``,
+    category for a publication. Accepted values are ``A*`` (or ``S``), ``A``,
     ``B``, ``C`` and ``D``.
 
     !!! info

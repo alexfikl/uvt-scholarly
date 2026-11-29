@@ -501,9 +501,9 @@ def recategorize_article_influence_score(
         nmax = len(zones[Quartile.Q1])
         n = math.ceil(a_star_percentage * nmax / 100)
 
-        # AA
+        # S
         result.extend(
-            replace(s, category=JournalCategory.AA) for s in zones[Quartile.Q1][:n]
+            replace(s, category=JournalCategory.S) for s in zones[Quartile.Q1][:n]
         )
 
         # A

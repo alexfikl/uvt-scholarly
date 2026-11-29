@@ -130,7 +130,7 @@ class JournalCategory(enum.IntEnum):
     automate.
     """
 
-    AA = 4
+    S = 4
     """Referred to as $A^*$ in the documentation."""
     A = 3
     B = 2
@@ -142,7 +142,7 @@ class JournalCategory(enum.IntEnum):
         """Parse a category from a human-readable string."""
         value = value.strip().upper()
         if value == "A*":
-            return cls.AA
+            return cls.S
 
         try:
             return cls[value]
