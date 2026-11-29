@@ -87,7 +87,8 @@ def add_journal_scores(
     if not dbfile.exists():
         raise FileNotFoundError(dbfile)
 
-    if not scores:
+    # FIXME: this should probably add all the scores by default
+    if scores is None:
         return pubs
 
     if isinstance(scores, JournalScore):
@@ -143,7 +144,9 @@ def add_journal_scores(
 
                 result.append(new_pub)
 
-    return tuple(result)
+            pubs = tuple(result)
+
+    return pubs
 
 
 # }}}
