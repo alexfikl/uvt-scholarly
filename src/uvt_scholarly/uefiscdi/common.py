@@ -202,7 +202,7 @@ class CitationIndex(enum.Enum):
         return CITATION_INDEX_DISPLAY_NAME[self]
 
     @classmethod
-    def _missing(cls, value: object) -> CitationIndex | None:
+    def _missing_(cls, value: object) -> CitationIndex | None:
         if not isinstance(value, str):
             return None
 
