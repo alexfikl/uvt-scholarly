@@ -440,8 +440,6 @@ PROCEEDINGS_CATEGORY_POINTS = {
     ConferenceRank.Multiconference: 1,
 }
 
-CONFERENCE_CATEGORY_POINTS = PROCEEDINGS_CATEGORY_POINTS
-
 # iii)
 COURSE_POINTS = 2
 
@@ -824,7 +822,7 @@ def _cumulative_points(
 ) -> dict[Category, float]:
     result = {}
     total = 0.0
-    for category in Category:
+    for category in sorted(Category, reverse=True):
         total += points.get(category, 0.0)
         result[category] = total
 

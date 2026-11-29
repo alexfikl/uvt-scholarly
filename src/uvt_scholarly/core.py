@@ -88,10 +88,10 @@ RANK_TO_NAME = {
     ConferenceRank.Published: "Published",
     ConferenceRank.Multiconference: "Multiconference",
 }
-"""A mapping from the [Rank][] enumeration to an appropriate display string."""
+"""A mapping from the [ConferenceRank][] enumeration to a display string."""
 
 CORE_NAME_TO_RANK = {name: rank for rank, name in RANK_TO_NAME.items()}
-"""A mapping from the CORE rank name to the [Rank][] enumeration."""
+"""A mapping from the CORE rank name to the [ConferenceRank][] enumeration."""
 
 # }}}
 
