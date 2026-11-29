@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import pathlib
+import tempfile
 from typing import ClassVar
 
+import httpx2
 import pytest
 
 from uvt_scholarly.identifiers import ISSN
@@ -16,6 +18,7 @@ from uvt_scholarly.uefiscdi.common import Database, Score
 
 log = make_logger(__name__)
 DATADIR = pathlib.Path(__file__).parent / "data"
+TMPDIR = pathlib.Path(tempfile.gettempdir())
 
 # {{{ FakeDatabase
 
@@ -75,8 +78,8 @@ def make_fake_publication(
 # {{{ test_add_journal_scores
 
 
-def test_add_journal_scores(tmp_path: pathlib.Path) -> None:
-    filename = tmp_path / "scores.sqlite"
+def test_add_journal_scores() -> None:
+    filename = TMPDIR / "scores.sqlite"
     pub = make_fake_publication(scores={JournalScore.AIS: 1.0})
     ris_db = FakeRISDatabase(filename, value=2.5)
     rif_db = FakeRIFDatabase(filename, value=4.5)
@@ -131,6 +134,47 @@ def test_add_journal_scores(tmp_path: pathlib.Path) -> None:
 
 # }}}
 
+
+# {{{ test_add_journal_scores_savedrecs
+
+
+@pytest.mark.xfail(raises=httpx2.ReadTimeout)
+def test_add_journal_scores_savedrecs() -> None:
+    pytest.importorskip("openpyxl")
+
+    from uvt_scholarly.uefiscdi.ris import (
+        RelativeInfluenceScoreDatabase,
+        store_relative_influence_score,
+    )
+
+    year = 2025
+    filename = TMPDIR / f"uvt-scholarly-test-ris-{year}.sqlite"
+    if filename.exists():
+        filename.unlink()
+
+    store_relative_influence_score(filename, years={2025})
+
+    from uvt_scholarly.wos import read_from_csv
+
+    publications = read_from_csv(DATADIR / "savedrecs.txt")
+
+    from uvt_scholarly.publication import DocumentType
+    from uvt_scholarly.scores import JournalScore, add_journal_scores
+
+    with RelativeInfluenceScoreDatabase(filename) as db:
+        publications = add_journal_scores(publications, db)
+
+    for pub in publications:
+        if pub.dtype != DocumentType.Article:
+            continue
+
+        assert JournalScore.RIS in pub.journal.scores
+        log.info(
+            "%-40s Score %.3f", pub.journal.name, pub.journal.scores[JournalScore.RIS]
+        )
+
+
+# }}}
 
 if __name__ == "__main__":
     import sys
