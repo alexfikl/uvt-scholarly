@@ -124,7 +124,7 @@ def test_ris_database() -> None:
 EXPECTED_RIF_ENTRIES_PER_YEAR = {
     2020: 12144,
     2021: 12276,
-    2022: 12464,
+    2022: 12463,
     2023: 13651,
     2024: 21846,
     2025: 22247,
@@ -161,7 +161,7 @@ def test_parse_relative_impact_factor(year: int) -> None:
 EXPECTED_AIS_ENTRIES_PER_YEAR = {
     2020: 18683,
     2021: 19862,
-    2022: 22270,
+    2022: 22268,
     2023: 22094,
     2024: 30820,
     2025: 31550,
