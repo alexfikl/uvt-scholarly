@@ -87,7 +87,7 @@ def add_journal_scores(
     if not dbfile.exists():
         raise FileNotFoundError(dbfile)
 
-    if scores is None:
+    if not scores:
         return pubs
 
     if isinstance(scores, JournalScore):
