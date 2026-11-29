@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 
     from bibtexparser.model import Field
 
+    from uvt_scholarly.uefiscdi import Database
+
 log = make_logger(__name__)
 
 # {{{ Field Tags
@@ -836,8 +838,7 @@ def filter_csv_publications(
     filename: pathlib.Path,
     outfile: pathlib.Path,
     *,
-    dbfile: pathlib.Path | None = None,
-    score: JournalScore = JournalScore.RIS,
+    db: Database | None = None,
     overwrite: bool = False,
 ) -> None:
     """Filter out publications from *filename*.
@@ -868,26 +869,6 @@ def filter_csv_publications(
 
     if not overwrite and outfile.exists():
         raise FileExistsError(outfile)
-
-    db = None
-    if dbfile is not None and dbfile.exists():
-        if score == JournalScore.RIS:
-            from uvt_scholarly.uefiscdi.ris import (
-                RelativeInfluenceScoreDatabase as Database,
-            )
-        elif score == JournalScore.RIF:
-            from uvt_scholarly.uefiscdi.rif import (
-                RelativeImpactFactorDatabase as Database,
-            )
-        elif score == JournalScore.AIS:
-            from uvt_scholarly.uefiscdi.ais import (
-                ArticleInfluenceScoreDatabase as Database,
-            )
-        else:
-            raise ValueError(f"unsupported database: {score}")
-
-        db = Database(dbfile)
-        db.init()
 
     import csv
 

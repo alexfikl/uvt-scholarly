@@ -415,6 +415,8 @@ class Database(Generic[ScoreT]):
     """An statement used to create an index for the database. Note that the
     database and index names should match [name][].
     """
+    score_type: ClassVar[JournalScore]
+    """The journal score type this database holds."""
 
     filename: pathlib.Path
     """The file containing the database."""

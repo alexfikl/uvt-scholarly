@@ -53,7 +53,10 @@ def test_add_cited_by(ext: str) -> None:
 def test_add_scores() -> None:
     pytest.importorskip("openpyxl")
 
-    from uvt_scholarly.uefiscdi.ris import store_relative_influence_score
+    from uvt_scholarly.uefiscdi.ris import (
+        RelativeInfluenceScoreDatabase,
+        store_relative_influence_score,
+    )
 
     year = 2025
     filename = TMPDIR / f"uvt-scholarly-test-ris-{year}.sqlite"
@@ -69,7 +72,8 @@ def test_add_scores() -> None:
     from uvt_scholarly.publication import DocumentType
     from uvt_scholarly.scores import JournalScore, add_journal_scores
 
-    publications = add_journal_scores(publications, filename, scores={JournalScore.RIS})
+    with RelativeInfluenceScoreDatabase(filename) as db:
+        publications = add_journal_scores(publications, db)
 
     for pub in publications:
         if pub.dtype != DocumentType.Article:

@@ -10,9 +10,8 @@ from typing import TYPE_CHECKING
 from uvt_scholarly.logging import make_logger
 
 if TYPE_CHECKING:
-    import pathlib
-
     from uvt_scholarly.publication import Publication
+    from uvt_scholarly.uefiscdi import Database
 
 log = make_logger(__name__)
 
@@ -68,10 +67,10 @@ SCORE_FULL_NAME: dict[JournalScore, str] = {
 
 def add_journal_scores(
     pubs: tuple[Publication, ...],
-    dbfile: pathlib.Path,
+    db: Database,
     *,
     past: int = 5,
-    scores: JournalScore | set[JournalScore] | None = None,
+    force: bool = False,
 ) -> tuple[Publication, ...]:
     """Fill in the scores for each publication.
 
@@ -81,80 +80,45 @@ def add_journal_scores(
 
     Parameters:
         past: The past number of years over which the score is taken.
-        scores: A list of scores to add. If left empty, no scores are added and the
-            publication list is returned as is.
     """
-    # FIXME: this should probably add all the scores by default
-    if scores is None:
-        return pubs
+    result = []
+    for pub in pubs:
+        if not force and db.score_type in pub.journal.scores:
+            result.append(pub)
+            continue
 
-    if not dbfile.exists():
-        raise FileNotFoundError(dbfile)
+        issn = pub.journal.issn or pub.journal.eissn
+        if issn is None:
+            log.error(
+                "Publication has no ISSN: '%s'.",
+                pub.doi if pub.doi else pub.title,
+            )
+            result.append(pub)
+            continue
 
-    if isinstance(scores, JournalScore):
-        scores = {scores}
-
-    for score in scores:
-        if score == JournalScore.RIS:
-            from uvt_scholarly.uefiscdi.ris import (
-                RelativeInfluenceScoreDatabase as Database,
-            )
-        elif score == JournalScore.RIF:
-            from uvt_scholarly.uefiscdi.rif import (
-                RelativeImpactFactorDatabase as Database,
-            )
-        elif score == JournalScore.AIS:
-            from uvt_scholarly.uefiscdi.ais import (
-                ArticleInfluenceScoreDatabase as Database,
-            )
-        elif score == JournalScore.JIF:
-            raise NotImplementedError("JIF scores are not implemented")
+        value = db.max_score_by_issn(issn, past=past)
+        if value is not None:
+            new_scores = {**pub.journal.scores, db.score_type: value}
+            new_pub = replace(pub, journal=replace(pub.journal, scores=new_scores))
         else:
-            raise ValueError(f"unsupported score type: {score}")
+            log.warning(
+                "Cannot find %s score for journal '%s' with ISSN '%s'.",
+                db.score_type.name,
+                pub.journal.name,
+                issn,
+            )
 
-        with Database(dbfile) as db:
-            result = []
-            for pub in pubs:
-                if score in pub.journal.scores:
-                    result.append(pub)
-                    continue
+            new_pub = replace(pub)
 
-                issn = pub.journal.issn or pub.journal.eissn
-                if issn is None:
-                    log.error(
-                        "Publication has no ISSN: '%s'.",
-                        pub.doi if pub.doi else pub.title,
-                    )
-                    result.append(pub)
-                    continue
+        result.append(new_pub)
 
-                value = db.max_score_by_issn(issn, past=past)
-                if value is not None:
-                    new_scores = {**pub.journal.scores, score: value}
-                    new_pub = replace(
-                        pub, journal=replace(pub.journal, scores=new_scores)
-                    )
-                else:
-                    log.warning(
-                        "Cannot find %s score for journal '%s' with ISSN '%s'.",
-                        score.name,
-                        pub.journal.name,
-                        issn,
-                    )
-
-                    new_pub = replace(pub)
-
-                result.append(new_pub)
-
-            pubs = tuple(result)
-
-    return pubs
+    return tuple(result)
 
 
 # }}}
 
 
-# {{{ add_journal_categories
+# {{{ add_journal_category
 
 
 @enum.unique
@@ -188,68 +152,63 @@ class JournalCategory(enum.IntEnum):
 
 def add_journal_category(
     pubs: tuple[Publication, ...],
-    dbfile: pathlib.Path,
+    db: Database,
     *,
     force: bool = False,
 ) -> tuple[Publication, ...]:
-    """Fill in the category of each journal from the closest AIS database.
+    """Fill in the category of each journal from the closest database.
 
     The category is determined using the UEFISCDI AIS list corresponding to
     the publication year, following the methodology. If that list is not
     available, the closest available list is used.
     """
-    if not dbfile.exists():
-        raise FileNotFoundError(dbfile)
-
-    from uvt_scholarly.uefiscdi.ais import (
-        ArticleInfluenceScoreDatabase as Database,
-    )
     from uvt_scholarly.uefiscdi.common import UEFISCDI_DATABASE_URL
 
     database_years = sorted(UEFISCDI_DATABASE_URL)
+    if db.score_type != JournalScore.AIS:
+        raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
 
     score = JournalScore.AIS
-    with Database(dbfile) as db:
-        result = []
-        for pub in pubs:
-            # NOTE: do not overwrite existing quartiles
-            if not force and score in pub.journal.quartile:
-                result.append(pub)
-                continue
+    result = []
+    for pub in pubs:
+        # NOTE: do not overwrite existing quartiles
+        if not force and score in pub.journal.quartile:
+            result.append(pub)
+            continue
 
-            issn = pub.journal.issn or pub.journal.eissn
-            if issn is None:
-                log.error(
-                    "Publication has no ISSN: '%s'.",
-                    pub.doi if pub.doi else pub.title,
+        issn = pub.journal.issn or pub.journal.eissn
+        if issn is None:
+            log.error(
+                "Publication has no ISSN: '%s'.",
+                pub.doi if pub.doi else pub.title,
+            )
+            category = JournalCategory.D
+        else:
+            # NOTE: older papers and things are published before these
+            # databases -- use the closest available year.
+            target = pub.year + 1
+            year = min(database_years, key=lambda year: abs(year - target))
+
+            category = db.find_category(issn, year=year)
+            if category is None:
+                log.warning(
+                    "Cannot find category for journal '%s' (ISSN '%s') "
+                    "published in %d.",
+                    pub.journal.name,
+                    issn,
+                    pub.year,
                 )
                 category = JournalCategory.D
-            else:
-                # NOTE: older papers and things are published before these
-                # databases -- use the closest available year.
-                target = pub.year + 1
-                year = min(database_years, key=lambda year: abs(year - target))
 
-                category = db.find_category(issn, year=year)
-                if category is None:
-                    log.warning(
-                        "Cannot find category for journal '%s' (ISSN '%s') "
-                        "published in %d.",
-                        pub.journal.name,
-                        issn,
-                        pub.year,
-                    )
-                    category = JournalCategory.D
-
-            result.append(
-                replace(
-                    pub,
-                    journal=replace(
-                        pub.journal,
-                        quartile={**pub.journal.quartile, score: category},
-                    ),
-                )
+        result.append(
+            replace(
+                pub,
+                journal=replace(
+                    pub.journal,
+                    quartile={**pub.journal.quartile, score: category},
+                ),
             )
+        )
 
     return tuple(result)
 

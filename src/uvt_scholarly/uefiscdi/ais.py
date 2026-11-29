@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.scores import JournalCategory, Quartile
+from uvt_scholarly.scores import JournalCategory, JournalScore, Quartile
 from uvt_scholarly.uefiscdi.common import (
     UEFISCDI_CACHE_DIRNAME,
     UEFISCDI_DATABASE_URL,
@@ -567,6 +567,7 @@ class ArticleInfluenceScoreDatabase(Database):
         CREATE INDEX IF NOT EXISTS {name}_index
             ON {name} (year, issn, eissn, citation_index, journal_category);
     """
+    score_type: ClassVar[JournalScore] = JournalScore.AIS
 
     def find_by_issn_impl(self, text: ISSN, year: int) -> ArticleInfluenceScore | None:
         assert self.conn is not None

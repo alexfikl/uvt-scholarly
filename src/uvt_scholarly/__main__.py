@@ -227,28 +227,26 @@ def math_generate(
 
     from uvt_scholarly.citations import add_cited_by
     from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
-    from uvt_scholarly.scores import JournalScore, add_journal_scores
+    from uvt_scholarly.scores import add_journal_scores
+    from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
     # clean up publications
-    pubs = candidate.publications
-    if exclude_mdpi:
-        pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
-
-    pubs = add_journal_scores(
-        pubs, UEFISCDI_DB_FILE, scores=JournalScore.AIS, past=PAST_YEAR_CUTOFF
-    )
-
-    # add citations
-    cites = candidate.citations
-    if cites:
+    with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
+        pubs = candidate.publications
         if exclude_mdpi:
-            cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+            pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-        cites = add_journal_scores(
-            cites, UEFISCDI_DB_FILE, scores={JournalScore.AIS}, past=PAST_YEAR_CUTOFF
-        )
+        pubs = add_journal_scores(pubs, db, past=PAST_YEAR_CUTOFF)
 
-        pubs = add_cited_by(pubs, cites)
+        # add citations
+        cites = candidate.citations
+        if cites:
+            if exclude_mdpi:
+                cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+
+            cites = add_journal_scores(cites, db, past=PAST_YEAR_CUTOFF)
+
+            pubs = add_cited_by(pubs, cites)
 
     candidate = replace(candidate, publications=pubs, citations=cites)
 
@@ -362,23 +360,25 @@ def cs_generate(
 
     from uvt_scholarly.citations import add_cited_by
     from uvt_scholarly.scores import add_journal_category
+    from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
-    # clean up publications
-    pubs = candidate.publications
-    if exclude_mdpi:
-        pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
-
-    pubs = add_journal_category(pubs, UEFISCDI_DB_FILE)
-
-    # add citations
-    cites = candidate.citations
-    if cites:
+    with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
+        # clean up publications
+        pubs = candidate.publications
         if exclude_mdpi:
-            cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+            pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-        cites = add_journal_category(cites, UEFISCDI_DB_FILE)
+        pubs = add_journal_category(pubs, db)
 
-        pubs = add_cited_by(pubs, cites)
+        # add citations
+        cites = candidate.citations
+        if cites:
+            if exclude_mdpi:
+                cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+
+            cites = add_journal_category(cites, db)
+
+            pubs = add_cited_by(pubs, cites)
 
     candidate = replace(candidate, publications=pubs, citations=cites)
 
@@ -518,14 +518,16 @@ def wos_filter(
     from uvt_scholarly.uefiscdi import UEFISCDI_DB_FILE
 
     if filename.suffix in {".txt", ".csv"}:
+        from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
         from uvt_scholarly.wos import filter_csv_publications
 
-        filter_csv_publications(
-            filename,
-            outfile,
-            dbfile=UEFISCDI_DB_FILE,
-            overwrite=force,
-        )
+        with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
+            filter_csv_publications(
+                filename,
+                outfile,
+                db=db,
+                overwrite=force,
+            )
     else:
         log.error("Unsupported file format: '%s'.", filename)
         ctx.exit(1)
