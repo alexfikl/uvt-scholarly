@@ -68,10 +68,17 @@ AIS_INCORRECT_ISSN = {
     "1929-7291": "1939-7291",
 }
 
-# NOTE: hardcode some ISSNs for journals that seem to miss them
-AIS_MISSING_ISSN: dict[str, tuple[str, str]] = {
-    # NOTE: the 2021 file does not contain any ISSN for this journal
-    "infancia y aprendizaje": ("0210-3702", "1578-4126"),
+# NOTE: the names should match (case sensitive) the UEFISCDI documents
+# NOTE: only add cases which lack both ISSN and eISSN. It seems like most of the
+# other missing ISSNs are just because ISSN == eISSN or there is only one anyway
+AIS_MISSING_ISSN = {
+    # https://journals.sagepub.com/home/IYA
+    "Infancia y Aprendizaje": "0210-3702",
+}
+
+AIS_MISSING_EISSN = {
+    # https://journals.sagepub.com/home/IYA
+    "Infancia y Aprendizaje": "1578-4126",
 }
 
 # NOTE: seems to only be used in the 2021 version
@@ -132,22 +139,18 @@ class ArticleInfluenceScore(Score):
         The given data is normalized and cleaned up, as appropriate. This function
         can raise if the data is incorrect (e.g. a non-numeric *score*).
         """
+        from uvt_scholarly.uefiscdi.common import EMPTY_ISSN
         from uvt_scholarly.wos import parse_wos_categories
 
+        journal = journal.strip()
         issn = issn.strip().upper()
         eissn = eissn.strip().upper()
 
-        parsed_issn = normalize_issn(AIS_INCORRECT_ISSN.get(issn, issn))
-        parsed_eissn = normalize_issn(AIS_INCORRECT_ISSN.get(eissn, eissn))
+        if issn in EMPTY_ISSN:
+            issn = AIS_MISSING_ISSN.get(journal, issn)
 
-        if (
-            (key := journal.strip().lower()) in AIS_MISSING_ISSN
-            and parsed_issn is None
-            and parsed_eissn is None
-        ):
-            issn, eissn = AIS_MISSING_ISSN[key]
-            parsed_issn = normalize_issn(issn) if issn else None
-            parsed_eissn = normalize_issn(eissn) if eissn else None
+        if eissn in EMPTY_ISSN:
+            eissn = AIS_MISSING_EISSN.get(journal, eissn)
 
         # NOTE: some entries have "AHCI, SSCI" or something. Not quite sure why..
         if "," in citation_index:
@@ -155,9 +158,9 @@ class ArticleInfluenceScore(Score):
         citation_index = citation_index.strip().upper()
 
         return ArticleInfluenceScore(
-            journal=journal.strip(),
-            issn=parsed_issn,
-            eissn=parsed_eissn,
+            journal=journal,
+            issn=normalize_issn(AIS_INCORRECT_ISSN.get(issn, issn)),
+            eissn=normalize_issn(AIS_INCORRECT_ISSN.get(eissn, eissn)),
             score=to_float(score),
             citation_index=CitationIndex[citation_index],
             subject=parse_wos_categories(subject)[0],

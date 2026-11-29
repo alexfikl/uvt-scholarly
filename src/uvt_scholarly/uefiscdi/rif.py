@@ -53,6 +53,19 @@ RIF_INCORRECT_ISSN = {
     "1929-7291": "1939-7291",
 }
 
+# NOTE: the names should match (case sensitive) the UEFISCDI documents
+# NOTE: only add cases which lack both ISSN and eISSN. It seems like most of the
+# other missing ISSNs are just because ISSN == eISSN or there is only one anyway
+RIF_MISSING_ISSN = {
+    # https://journals.sagepub.com/home/IYA
+    "Infancia y Aprendizaje": "0210-3702",
+}
+
+RIF_MISSING_EISSN = {
+    # https://journals.sagepub.com/home/IYA
+    "Infancia y Aprendizaje": "1578-4126",
+}
+
 
 @dataclass(frozen=True, eq=False, slots=True)
 class RelativeImpactFactor(Score):
@@ -74,11 +87,20 @@ class RelativeImpactFactor(Score):
         The given data is normalized and cleaned up, as appropriate. This function
         can raise if the data is incorrect (e.g. a non-numeric *score*).
         """
+        from uvt_scholarly.uefiscdi.common import EMPTY_ISSN
+
+        journal = journal.strip()
         issn = issn.strip().upper()
         eissn = eissn.strip().upper()
 
+        if issn in EMPTY_ISSN:
+            issn = RIF_MISSING_ISSN.get(journal, issn)
+
+        if eissn in EMPTY_ISSN:
+            eissn = RIF_MISSING_EISSN.get(journal, eissn)
+
         return RelativeImpactFactor(
-            journal=journal.strip(),
+            journal=journal,
             issn=normalize_issn(RIF_INCORRECT_ISSN.get(issn, issn)),
             eissn=normalize_issn(RIF_INCORRECT_ISSN.get(eissn, eissn)),
             score=to_float(score),

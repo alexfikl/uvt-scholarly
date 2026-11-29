@@ -53,7 +53,7 @@ RIS_INCORRECT_ISSN = {
     "1929-7291": "1939-7291",
 }
 
-# NOTE: the names should match (case senstitive) the UEFISCDI documents
+# NOTE: the names should match (case sensitive) the UEFISCDI documents
 # NOTE: only add cases which lack both ISSN and eISSN. It seems like most of the
 # other missing ISSNs are just because ISSN == eISSN or there is only one anyway
 RIS_MISSING_ISSN = {
