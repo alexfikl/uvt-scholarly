@@ -8,6 +8,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
+from uvt_scholarly.utils import OrderedEnum
 
 if TYPE_CHECKING:
     from uvt_scholarly.publication import Publication
@@ -20,7 +21,7 @@ log = make_logger(__name__)
 
 
 @enum.unique
-class Quartile(enum.IntEnum):
+class Quartile(OrderedEnum):
     """The quartile a journal belongs to."""
 
     Q1 = 1
@@ -122,7 +123,7 @@ def add_journal_scores(
 
 
 @enum.unique
-class JournalCategory(enum.IntEnum):
+class JournalCategory(OrderedEnum):
     """Category to which a journal belongs to in the CS scoring system.
 
     This system is roughly based on the quartiles offered by UEFISCDI (through

@@ -34,6 +34,7 @@ from uvt_scholarly.publication import (
 from uvt_scholarly.qs import UniversityRanking
 from uvt_scholarly.scores import JournalCategory, JournalScore
 from uvt_scholarly.sense import PublisherCategory
+from uvt_scholarly.utils import OrderedEnum
 
 if TYPE_CHECKING:
     import pathlib
@@ -45,7 +46,7 @@ log = make_logger(__name__)
 
 
 @enum.unique
-class Category(enum.IntEnum):
+class Category(OrderedEnum):
     """A common category used to compare all the CS scoring indicators.
 
     Journals and conferences use their own categories and ranks, while other

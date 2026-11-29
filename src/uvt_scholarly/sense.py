@@ -28,7 +28,7 @@ SENSE_CACHE_DIRNAME = "sense-cache"
 
 
 @enum.unique
-class PublisherCategory(enum.IntEnum):
+class PublisherCategory(OrderedEnum):
     """SENSE category of a book publisher."""
 
     A = enum.auto()

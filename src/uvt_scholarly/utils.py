@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import enum
 import functools
-import json
 import pathlib
 import time
 from contextlib import contextmanager
@@ -86,6 +85,8 @@ def json_dump(obj: object, filename: pathlib.Path) -> None:
             return obj.value
 
         return asdict(obj)
+
+    import json
 
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(obj, f, sort_keys=True, indent=2, default=_json_default)
