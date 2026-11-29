@@ -15,7 +15,8 @@ from uvt_scholarly.qs import UNIVERSITY_RANKING_ID, UniversityRanking
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from uvt_scholarly.publication import Category, Publication
+    from uvt_scholarly.publication import Publication
+    from uvt_scholarly.scores import JournalCategory
 
 log = make_logger(__name__)
 
@@ -126,7 +127,7 @@ class JournalAffiliation:
 
     journal: str
     role: JournalPosition
-    category: Category
+    category: JournalCategory
     year: int | None = None
     issn: str | None = None
     url: str | None = None
@@ -307,7 +308,7 @@ class Event:
     """The role of the candidate at the event."""
     year: int
     """The year in which the event took place."""
-    category: Category | None = None
+    category: JournalCategory | None = None
     """The forum category, for conference-like events."""
     ranking: UniversityRanking | None = None
     """The university ranking, for university-hosted events."""

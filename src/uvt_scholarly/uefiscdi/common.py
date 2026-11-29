@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.publication import Quartile, ScoreType
+from uvt_scholarly.scores import JournalCategory, JournalScore, Quartile
 from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR
 
 if TYPE_CHECKING:
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
     from openpyxl.cell import ReadOnlyCell
 
-    from uvt_scholarly.export.cs import Category
 
 log = make_logger(__name__)
 
@@ -120,46 +119,46 @@ def is_valid_issn(text: str | ISSN) -> bool:
 # CNATDCU, or university competitions and accreditations.
 UEFISCDI_DATABASE_URL = {
     2026: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-832705-AIS.JCR2025.iunie2026.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-832984-RIS.2025.iunie.2026.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-832921-RIF.2025.iunie.2026.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-832705-AIS.JCR2025.iunie2026.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-832984-RIS.2025.iunie.2026.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-832921-RIF.2025.iunie.2026.xlsx",
     },
     2025: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-865528-AIS.JCR2024.iunie2025.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-865521-RIS.2024.iunie-2025.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-865599-RIF.iunie2025.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-865528-AIS.JCR2024.iunie2025.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-865521-RIS.2024.iunie-2025.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-865599-RIF.iunie2025.xlsx",
     },
     2024: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-861731-AIS.JCR2023.iunie2024.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-861773-RIS.2023iunie2024.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-861735-FIR.2023iunie2024.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-861731-AIS.JCR2023.iunie2024.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-861773-RIS.2023iunie2024.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-861735-FIR.2023iunie2024.xlsx",
     },
     2023: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-863884-ais_2022.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-863882-ris_2022.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-863887-rif_2022.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-863884-ais_2022.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-863882-ris_2022.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-863887-rif_2022.xlsx",
     },
     2022: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-862108-ais.2021.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-862102-ris.2021.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-862155-rif.2021.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-862108-ais.2021.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-862102-ris.2021.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-862155-rif.2021.xlsx",
     },
     2021: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-820980-ais.2020.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-820984-sri.2020.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-820987-rif.2020.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-820980-ais.2020.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-820984-sri.2020.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-820987-rif.2020.xlsx",
     },
     2020: {
-        ScoreType.AIS: "https://uefiscdi.gov.ro/resource-821312-ais2019-iunie2020-.valori.cuartile.xlsx",
-        ScoreType.RIS: "https://uefiscdi.gov.ro/resource-829001-sri.2019.xlsx",
-        ScoreType.RIF: "https://uefiscdi.gov.ro/resource-829003-rif.2019.xlsx",
+        JournalScore.AIS: "https://uefiscdi.gov.ro/resource-821312-ais2019-iunie2020-.valori.cuartile.xlsx",
+        JournalScore.RIS: "https://uefiscdi.gov.ro/resource-829001-sri.2019.xlsx",
+        JournalScore.RIF: "https://uefiscdi.gov.ro/resource-829003-rif.2019.xlsx",
     },
 }
 """A mapping of database identifiers to URLs containing the databases themselves."""
 
 UEFISCDI_DATABASE_QUARTILES_URL = {
     2023: {
-        ScoreType.JIF: "https://www.dropbox.com/scl/fi/b8haf4rzb74k0n1wrj035/zone_iunie_2023_JIF.xlsx?rlkey=0uvigabra7rbhte6j084vbi9n&st=sza2c58u&dl=0",
+        JournalScore.JIF: "https://www.dropbox.com/scl/fi/b8haf4rzb74k0n1wrj035/zone_iunie_2023_JIF.xlsx?rlkey=0uvigabra7rbhte6j084vbi9n&st=sza2c58u&dl=0",
     }
 }
 """A mapping of database identifiers to URLs containing the databases themselves."""
@@ -472,7 +471,7 @@ class Database(Generic[ScoreT]):
             ((year, *astuple(r)) for r in rif),
         )
 
-    def find_category(self, text: str | ISSN, year: int) -> Category | None:
+    def find_category(self, text: str | ISSN, year: int) -> JournalCategory | None:
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
 
@@ -481,8 +480,6 @@ class Database(Generic[ScoreT]):
 
         if year not in UEFISCDI_DATABASE_URL:
             raise ValueError(f"unsupported year: '{year}'")
-
-        from uvt_scholarly.export.cs import Category
 
         result = self.conn.execute(
             f"""
@@ -494,7 +491,7 @@ class Database(Generic[ScoreT]):
         )
 
         row = result.fetchone()
-        return Category(int(row[0])) if row[0] is not None else None
+        return JournalCategory(int(row[0])) if row[0] is not None else None
 
     def find_by_issn_impl(self, text: ISSN, year: int) -> ScoreT | None:
         raise NotImplementedError(f"{type(self)} does not implement 'find_by_issn'")

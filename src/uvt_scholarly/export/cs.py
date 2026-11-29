@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import enum
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from uvt_scholarly.core import ConferenceRank
 from uvt_scholarly.export.common import format_number_ro
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.metadata import (
@@ -26,12 +28,11 @@ from uvt_scholarly.metadata import (
 )
 from uvt_scholarly.publication import (
     Author,
-    Category,
     DocumentType,
     Publication,
-    ScoreType,
 )
 from uvt_scholarly.qs import UniversityRanking
+from uvt_scholarly.scores import JournalCategory, JournalScore
 from uvt_scholarly.sense import PublisherCategory
 
 if TYPE_CHECKING:
@@ -39,6 +40,60 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
 log = make_logger(__name__)
+
+# {{{ categories
+
+
+@enum.unique
+class Category(enum.IntEnum):
+    """A common category used to compare all the CS scoring indicators.
+
+    Journals and conferences use their own categories and ranks, while other
+    indicators (e.g. grants) do not have one, so they are all mapped to this
+    common category for the perspective thresholds.
+    """
+
+    AA = 4
+    """Referred to as $A^*$ in the documentation."""
+    A = 3
+    B = 2
+    C = 1
+    D = 0
+
+    @classmethod
+    def from_string(cls, value: str) -> Category:
+        """Parse a category from a human-readable string."""
+        value = value.strip().upper()
+        if value == "A*":
+            return cls.AA
+
+        try:
+            return cls[value]
+        except KeyError:
+            raise ValueError(f"unknown category: {value!r}") from None
+
+
+JOURNAL_CATEGORY_TO_CRITERION = {
+    category: Category[category.name] for category in JournalCategory
+}
+"""Map a journal category to the common criterion category."""
+
+CONFERENCE_RANK_TO_CRITERION = {
+    ConferenceRank.S: Category.AA,
+    ConferenceRank.A: Category.A,
+    ConferenceRank.B: Category.B,
+    ConferenceRank.C: Category.C,
+    ConferenceRank.D: Category.D,
+    # NOTE: unranked conferences are treated as the lowest category
+    ConferenceRank.Unranked: Category.D,
+    ConferenceRank.National: Category.D,
+    ConferenceRank.Published: Category.D,
+    ConferenceRank.Multiconference: Category.D,
+}
+"""Map a CORE conference rank to the common criterion category."""
+
+# }}}
+
 
 # {{{ utils
 
@@ -103,6 +158,16 @@ def filter_latex_format_volume(pub: Publication) -> str:
     return ", ".join(parts)
 
 
+def _publication_scoring(pub: Publication) -> tuple[Category, float]:
+    """Return the common category and base points for a publication."""
+    if pub.conference_rank is not None:
+        rank = pub.conference_rank
+        return CONFERENCE_RANK_TO_CRITERION[rank], PROCEEDINGS_CATEGORY_POINTS[rank]
+
+    category = pub.journal.quartile.get(JournalScore.AIS, JournalCategory.D)
+    return JOURNAL_CATEGORY_TO_CRITERION[category], JOURNAL_CATEGORY_POINTS[category]
+
+
 CATEGORY_LATEX = {
     Category.AA: r"A\textsuperscript{*}",
     Category.A: "A",
@@ -117,8 +182,7 @@ def filter_category_name(category: Category) -> str:
 
 
 def filter_category(pub: Publication) -> str:
-    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
-    return filter_category_name(category)
+    return filter_category_name(_publication_scoring(pub)[0])
 
 
 UNIVERSITY_RANKING_NAME = {
@@ -172,8 +236,7 @@ def filter_category_sum(values: Mapping[Category, float], *names: str) -> float:
 
 
 def filter_citation_points(pub: Publication) -> float:
-    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
-    return CATEGORY_POINTS[category]
+    return _publication_scoring(pub)[1]
 
 
 def filter_score_for(summary: ScoreSummary, pub: Publication) -> PublicationScore:
@@ -334,15 +397,13 @@ RECENT_YEAR_CUTOFF = 5
 """The span over which the publication is considered."""
 
 
-CATEGORY_POINTS = {
-    Category.AA: 12,
-    Category.A: 8,
-    Category.B: 4,
-    Category.C: 2,
-    Category.D: 1,
+JOURNAL_CATEGORY_POINTS = {
+    JournalCategory.AA: 12,
+    JournalCategory.A: 8,
+    JournalCategory.B: 4,
+    JournalCategory.C: 2,
+    JournalCategory.D: 1,
 }
-
-CONFERENCE_CATEGORY_POINTS = CATEGORY_POINTS
 
 # i)
 PUBLISHER_CATEGORY_BOOKS_POINTS = {
@@ -367,31 +428,37 @@ PUBLISHER_CATEGORY_CHAPTER_POINTS = {
 
 # ii)
 PROCEEDINGS_CATEGORY_POINTS = {
-    Category.AA: 12,
-    Category.A: 8,
-    Category.B: 4,
-    Category.C: 2,
-    Category.D: 1,
+    ConferenceRank.S: 12,
+    ConferenceRank.A: 8,
+    ConferenceRank.B: 4,
+    ConferenceRank.C: 2,
+    ConferenceRank.D: 1,
+    ConferenceRank.Unranked: 1,
+    ConferenceRank.National: 1,
+    ConferenceRank.Published: 1,
+    ConferenceRank.Multiconference: 1,
 }
+
+CONFERENCE_CATEGORY_POINTS = PROCEEDINGS_CATEGORY_POINTS
 
 # iii)
 COURSE_POINTS = 2
 
 # iv)
 JOURNAL_EDITOR_POINTS = {
-    Category.AA: 36,
-    Category.A: 24,
-    Category.B: 12,
-    Category.C: 6,
-    Category.D: 3,
+    JournalCategory.AA: 36,
+    JournalCategory.A: 24,
+    JournalCategory.B: 12,
+    JournalCategory.C: 6,
+    JournalCategory.D: 3,
 }
 
 JOURNAL_GUEST_EDITOR_POINTS = {
-    Category.AA: 9,
-    Category.A: 6,
-    Category.B: 3,
-    Category.C: 2,
-    Category.D: 1,
+    JournalCategory.AA: 9,
+    JournalCategory.A: 6,
+    JournalCategory.B: 3,
+    JournalCategory.C: 2,
+    JournalCategory.D: 1,
 }
 
 # v)
@@ -413,11 +480,15 @@ GRANT_MEMBER_POINTS = {
 
 # vi)
 CONFERENCE_COMMITTEE_POINTS = {
-    Category.AA: 6,
-    Category.A: 4,
-    Category.B: 2,
-    Category.C: 1,
-    Category.D: 0.5,
+    ConferenceRank.S: 6,
+    ConferenceRank.A: 4,
+    ConferenceRank.B: 2,
+    ConferenceRank.C: 1,
+    ConferenceRank.D: 0.5,
+    ConferenceRank.Unranked: 0.5,
+    ConferenceRank.National: 0.5,
+    ConferenceRank.Published: 0.5,
+    ConferenceRank.Multiconference: 0.5,
 }
 
 # vii)
@@ -425,15 +496,19 @@ EVENT_POINTS = {EventRole.Director: 2, EventRole.OrganizingCommittee: 1}
 
 # viii)
 KEYNOTE_POINTS = {
-    Category.AA: 12,
+    ConferenceRank.S: 12,
     UniversityRanking.Top20: 12,
-    Category.A: 8,
+    ConferenceRank.A: 8,
     UniversityRanking.Top100: 8,
-    Category.B: 4,
+    ConferenceRank.B: 4,
     UniversityRanking.Top200: 4,
-    Category.C: 2,
+    ConferenceRank.C: 2,
     UniversityRanking.Top500: 2,
-    Category.D: 1,
+    ConferenceRank.D: 1,
+    ConferenceRank.Unranked: 1,
+    ConferenceRank.National: 1,
+    ConferenceRank.Published: 1,
+    ConferenceRank.Multiconference: 1,
     UniversityRanking.Other: 1,
 }
 
@@ -743,7 +818,9 @@ def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     return tuple(sorted(pubs, key=lambda p: p.year, reverse=True))
 
 
-def _cumulative_points(points: Mapping[Category, float]) -> dict[Category, float]:
+def _cumulative_points(
+    points: Mapping[Category, float],
+) -> dict[Category, float]:
     result = {}
     total = 0.0
     for category in Category:
@@ -753,7 +830,9 @@ def _cumulative_points(points: Mapping[Category, float]) -> dict[Category, float
     return result
 
 
-def _sum_points(scores: Mapping[str, PublicationScore]) -> dict[Category, float]:
+def _sum_points(
+    scores: Mapping[str, PublicationScore],
+) -> dict[Category, float]:
     result: dict[Category, float] = {}
     for score in scores.values():
         result[score.category] = result.get(score.category, 0.0) + score.points
@@ -778,17 +857,17 @@ def _sum_citations(
 
 
 def _make_publication_score(pub: Publication) -> PublicationScore:
-    category = pub.journal.quartile.get(ScoreType.AIS, Category.D)
+    category, score = _publication_scoring(pub)
     nauthors = max(1, len(pub.authors) - 2)
-    points = CATEGORY_POINTS[category] / nauthors
+    points = score / nauthors
 
     citation_counts: dict[Category, int] = {}
     citation_points: dict[Category, float] = {}
     for cite in pub.cited_by:
-        cite_category = cite.journal.quartile.get(ScoreType.AIS, Category.D)
+        cite_category, cite_score = _publication_scoring(cite)
         citation_counts[cite_category] = citation_counts.get(cite_category, 0) + 1
         citation_points[cite_category] = (
-            citation_points.get(cite_category, 0.0) + CATEGORY_POINTS[cite_category]
+            citation_points.get(cite_category, 0.0) + cite_score
         )
 
     citation_points = {
@@ -1032,8 +1111,8 @@ def export_publications_csv(
                 continue
 
             nauthors = len(pub.authors)
-            category = pub.journal.quartile[ScoreType.AIS]
-            pub_score = CATEGORY_POINTS[category] / max(1, nauthors - 2)
+            category, pub_points = _publication_scoring(pub)
+            pub_score = pub_points / max(1, nauthors - 2)
             writer.writerow(
                 dict(
                     zip(
@@ -1130,8 +1209,8 @@ def export_publications_csv(
 
             for j, cited_by in enumerate(pub.cited_by):
                 nauthors = len(cited_by.authors)
-                category = cited_by.journal.quartile[ScoreType.AIS]
-                pub_score = CATEGORY_POINTS[category] / max(1, nauthors - 2)
+                category, cite_points = _publication_scoring(cited_by)
+                pub_score = cite_points / max(1, nauthors - 2)
 
                 writer.writerow(
                     dict(

@@ -34,7 +34,7 @@ def test_add_cited_by(ext: str) -> None:
     else:
         raise ValueError(f"unsupported extension: '{ext}'")
 
-    from uvt_scholarly.enrich import add_cited_by
+    from uvt_scholarly.citations import add_cited_by
 
     pubs = add_cited_by(publications, citations)
     assert len(pubs) == len(publications)
@@ -66,18 +66,18 @@ def test_add_scores() -> None:
 
     publications = read_from_csv(DATADIR / "savedrecs.txt")
 
-    from uvt_scholarly.enrich import add_scores
-    from uvt_scholarly.publication import DocumentType, ScoreType
+    from uvt_scholarly.publication import DocumentType
+    from uvt_scholarly.scores import JournalScore, add_journal_scores
 
-    publications = add_scores(publications, filename, scores={ScoreType.RIS})
+    publications = add_journal_scores(publications, filename, scores={JournalScore.RIS})
 
     for pub in publications:
         if pub.dtype != DocumentType.Article:
             continue
 
-        assert ScoreType.RIS in pub.journal.scores
+        assert JournalScore.RIS in pub.journal.scores
         log.info(
-            "%-40s Score %.3f", pub.journal.name, pub.journal.scores[ScoreType.RIS]
+            "%-40s Score %.3f", pub.journal.name, pub.journal.scores[JournalScore.RIS]
         )
 
 

@@ -197,7 +197,6 @@ def math_generate(
 ) -> None:
     """Generate citation data for the Mathematics Department."""
 
-    from uvt_scholarly.publication import ScoreType
     from uvt_scholarly.uefiscdi import UEFISCDI_DB_FILE
 
     if not UEFISCDI_DB_FILE.exists():
@@ -226,16 +225,17 @@ def math_generate(
     if exclude_mdpi and not MDPI_DB_FILE.exists():
         store_mdpi_journals(MDPI_DB_FILE)
 
-    from uvt_scholarly.enrich import add_cited_by, add_scores
+    from uvt_scholarly.citations import add_cited_by
     from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
+    from uvt_scholarly.scores import JournalScore, add_journal_scores
 
     # clean up publications
     pubs = candidate.publications
     if exclude_mdpi:
         pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-    pubs = add_scores(
-        pubs, UEFISCDI_DB_FILE, scores=ScoreType.AIS, past=PAST_YEAR_CUTOFF
+    pubs = add_journal_scores(
+        pubs, UEFISCDI_DB_FILE, scores=JournalScore.AIS, past=PAST_YEAR_CUTOFF
     )
 
     # add citations
@@ -244,8 +244,8 @@ def math_generate(
         if exclude_mdpi:
             cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
 
-        cites = add_scores(
-            cites, UEFISCDI_DB_FILE, scores={ScoreType.AIS}, past=PAST_YEAR_CUTOFF
+        cites = add_journal_scores(
+            cites, UEFISCDI_DB_FILE, scores={JournalScore.AIS}, past=PAST_YEAR_CUTOFF
         )
 
         pubs = add_cited_by(pubs, cites)
@@ -332,7 +332,6 @@ def cs_generate(
 ) -> None:
     """Generate citation data for the Computer Science Department."""
 
-    from uvt_scholarly.publication import ScoreType
     from uvt_scholarly.uefiscdi import UEFISCDI_DB_FILE
 
     if not UEFISCDI_DB_FILE.exists():
@@ -361,14 +360,15 @@ def cs_generate(
     if exclude_mdpi and not MDPI_DB_FILE.exists():
         store_mdpi_journals(MDPI_DB_FILE)
 
-    from uvt_scholarly.enrich import add_categories, add_cited_by
+    from uvt_scholarly.citations import add_cited_by
+    from uvt_scholarly.scores import add_journal_category
 
     # clean up publications
     pubs = candidate.publications
     if exclude_mdpi:
         pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
 
-    pubs = add_categories(pubs, UEFISCDI_DB_FILE, scores=ScoreType.AIS)
+    pubs = add_journal_category(pubs, UEFISCDI_DB_FILE)
 
     # add citations
     cites = candidate.citations
@@ -376,7 +376,7 @@ def cs_generate(
         if exclude_mdpi:
             cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
 
-        cites = add_categories(cites, UEFISCDI_DB_FILE, scores=ScoreType.AIS)
+        cites = add_journal_category(cites, UEFISCDI_DB_FILE)
 
         pubs = add_cited_by(pubs, cites)
 

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.publication import Category, JournalCategory, Quartile
+from uvt_scholarly.scores import JournalCategory, Quartile
 from uvt_scholarly.uefiscdi.common import (
     UEFISCDI_CACHE_DIRNAME,
     UEFISCDI_DATABASE_URL,
@@ -29,6 +29,8 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from openpyxl.cell import ReadOnlyCell
+
+    from uvt_scholarly.publication import SubjectArea
 
 log = make_logger(__name__)
 
@@ -79,7 +81,7 @@ class ArticleInfluenceScore(Score):
 
     citation_index: CitationIndex
     """The citation index this score is a part of."""
-    journal_category: JournalCategory
+    subject: SubjectArea
     """The category the journal is part of (scores are relative to the category)."""
 
     quartile: Quartile
@@ -87,11 +89,11 @@ class ArticleInfluenceScore(Score):
     position: int
     """The position of the journal in its quartile."""
 
-    category: Category | None
+    category: JournalCategory | None
     """A category based on the quartile used by the CS exporter."""
 
     def __hash__(self) -> int:
-        return hash((self.issn, self.eissn, self.journal_category, self.citation_index))
+        return hash((self.issn, self.eissn, self.subject, self.citation_index))
 
     def __eq__(self, other: object) -> bool:
         if type(other) is not type(self):
@@ -101,7 +103,7 @@ class ArticleInfluenceScore(Score):
             self.issn == other.issn
             and self.eissn == other.eissn
             and self.citation_index == other.citation_index
-            and self.journal_category == other.journal_category
+            and self.subject == other.subject
         )
 
     @property
@@ -113,7 +115,7 @@ class ArticleInfluenceScore(Score):
         journal: str,
         issn: str,
         eissn: str,
-        journal_category: str,
+        subject: str,
         citation_index: str,
         score: str,
         quartile: int | str | Quartile,
@@ -140,7 +142,7 @@ class ArticleInfluenceScore(Score):
             eissn=normalize_issn(AIS_INCORRECT_ISSN.get(eissn, eissn)),
             score=to_float(score),
             citation_index=CitationIndex[citation_index],
-            journal_category=parse_wos_categories(journal_category)[0],
+            subject=parse_wos_categories(subject)[0],
             quartile=to_quartile(quartile),
             position=to_int(position),
             category=None,
@@ -171,12 +173,12 @@ class ArticleInfluenceScoreParser(XLSXParser[ArticleInfluenceScore]):
         journal = str(row[0].value).strip()
         issn = str(row[1].value).strip()
         eissn = str(row[2].value).strip()
-        journal_category = str(row[3].value).strip()
+        subject = str(row[3].value).strip()
         citation_index = str(row[4].value).strip()
         score = str(row[5].value).strip()
 
         return ArticleInfluenceScore.from_strings(
-            journal, issn, eissn, journal_category, citation_index, score, "N/A", "N/A"
+            journal, issn, eissn, subject, citation_index, score, "N/A", "N/A"
         )
 
 
@@ -195,9 +197,7 @@ class ArticleInfluenceScore2023Parser(ArticleInfluenceScoreParser):
         issn = str(row[1].value).strip()
         eissn = str(row[2].value).strip()
         # NOTE: column is `CATEGORY - INDEX` in this version of the file
-        journal_category, citation_index = (
-            str(row[3].value).strip().rsplit("-", maxsplit=1)
-        )
+        subject, citation_index = str(row[3].value).strip().rsplit("-", maxsplit=1)
         score = str(row[4].value).strip()
         quartile = to_quartile(str(row[5].value))
 
@@ -209,7 +209,7 @@ class ArticleInfluenceScore2023Parser(ArticleInfluenceScoreParser):
             journal,
             issn,
             eissn,
-            journal_category,
+            subject,
             citation_index,
             score,
             quartile,
@@ -238,7 +238,7 @@ class ArticleInfluenceScore2022Parser(ArticleInfluenceScoreParser):
         score = str(row[3].value).strip()
         citation_index = str(row[4].value).strip()
         # NOTE: column is `CATEGORY - INDEX` in this version of the file
-        journal_category, _ = str(row[5].value).strip().rsplit("-", maxsplit=1)
+        subject, _ = str(row[5].value).strip().rsplit("-", maxsplit=1)
         quartile = to_quartile(str(row[6].value))
 
         if self.quartile != quartile:
@@ -249,7 +249,7 @@ class ArticleInfluenceScore2022Parser(ArticleInfluenceScoreParser):
             journal,
             issn,
             eissn,
-            journal_category,
+            subject,
             citation_index,
             score,
             quartile,
@@ -277,7 +277,7 @@ class ArticleInfluenceScore2021Parser(ArticleInfluenceScoreParser):
         eissn = str(row[2].value).strip()
         score = str(row[3].value).strip()
         citation_index = str(row[4].value).strip()
-        journal_category = str(row[5].value).strip()
+        subject = str(row[5].value).strip()
         quartile = to_quartile(str(row[6].value))
 
         if self.quartile != quartile:
@@ -288,7 +288,7 @@ class ArticleInfluenceScore2021Parser(ArticleInfluenceScoreParser):
             journal,
             issn,
             eissn,
-            journal_category,
+            subject,
             AIS_EXTRA_CITATION_INDEX_NAMES.get(citation_index, citation_index),
             score,
             quartile,
@@ -311,7 +311,7 @@ class ArticleInfluenceScore2020Parser(ArticleInfluenceScoreParser):
         issn = str(row[1].value).strip()
         score = str(row[2].value).strip()
         citation_index = str(row[3].value).strip()
-        journal_category = str(row[4].value).strip()
+        subject = str(row[4].value).strip()
         quartile = to_quartile(str(row[5].value))
 
         if self.quartile != quartile:
@@ -322,7 +322,7 @@ class ArticleInfluenceScore2020Parser(ArticleInfluenceScoreParser):
             journal,
             issn,
             "N/A",
-            journal_category,
+            subject,
             citation_index,
             score,
             quartile,
@@ -364,9 +364,9 @@ def compute_article_influence_quartiles(
     boundary entries are not always normalized the same and end up in a different
     quartile.
     """
-    groups: dict[JournalCategory, list[ArticleInfluenceScore]] = {}
+    groups: dict[SubjectArea, list[ArticleInfluenceScore]] = {}
     for score in scores:
-        groups.setdefault(score.journal_category, []).append(score)
+        groups.setdefault(score.subject, []).append(score)
 
     result: list[ArticleInfluenceScore] = []
     for group in groups.values():
@@ -472,10 +472,10 @@ def recategorize_article_influence_score(
 
     # gather all the scores in a helpful dict
     journal_category_quartile: dict[
-        JournalCategory, dict[Quartile, list[ArticleInfluenceScore]]
+        SubjectArea, dict[Quartile, list[ArticleInfluenceScore]]
     ] = {}
     for ais in scores:
-        zones = journal_category_quartile.setdefault(ais.journal_category, {})
+        zones = journal_category_quartile.setdefault(ais.subject, {})
         if not zones:
             for quartile in Quartile:
                 zones[quartile] = []
@@ -488,9 +488,9 @@ def recategorize_article_influence_score(
 
     # determine all the categories and update the scores
     result: list[ArticleInfluenceScore] = []
-    for journal_category, zones_ in journal_category_quartile.items():
+    for subject, zones_ in journal_category_quartile.items():
         if not zones_[Quartile.Q1]:
-            raise ValueError(f"no Q1 quartile in '{journal_category}' category")
+            raise ValueError(f"no Q1 quartile in '{subject}' category")
 
         # FIXME: not clear if this needs sorting
         zones = {
@@ -502,23 +502,39 @@ def recategorize_article_influence_score(
         n = math.ceil(a_star_percentage * nmax / 100)
 
         # AA
-        result.extend(replace(s, category=Category.AA) for s in zones[Quartile.Q1][:n])
+        result.extend(
+            replace(s, category=JournalCategory.AA) for s in zones[Quartile.Q1][:n]
+        )
 
         # A
-        result.extend(replace(s, category=Category.A) for s in zones[Quartile.Q1][n:])
-        result.extend(replace(s, category=Category.A) for s in zones[Quartile.Q2][:n])
+        result.extend(
+            replace(s, category=JournalCategory.A) for s in zones[Quartile.Q1][n:]
+        )
+        result.extend(
+            replace(s, category=JournalCategory.A) for s in zones[Quartile.Q2][:n]
+        )
 
         # B
-        result.extend(replace(s, category=Category.B) for s in zones[Quartile.Q2][n:])
-        result.extend(replace(s, category=Category.B) for s in zones[Quartile.Q3][:n])
+        result.extend(
+            replace(s, category=JournalCategory.B) for s in zones[Quartile.Q2][n:]
+        )
+        result.extend(
+            replace(s, category=JournalCategory.B) for s in zones[Quartile.Q3][:n]
+        )
 
         # C
-        result.extend(replace(s, category=Category.C) for s in zones[Quartile.Q3][n:])
-        result.extend(replace(s, category=Category.C) for s in zones[Quartile.Q4])
+        result.extend(
+            replace(s, category=JournalCategory.C) for s in zones[Quartile.Q3][n:]
+        )
+        result.extend(
+            replace(s, category=JournalCategory.C) for s in zones[Quartile.Q4]
+        )
 
         # D
         # FIXME: not clear from docs what to do with N/A entries
-        result.extend(replace(s, category=Category.D) for s in zones[Quartile.NA])
+        result.extend(
+            replace(s, category=JournalCategory.D) for s in zones[Quartile.NA]
+        )
 
     return tuple(result)
 
@@ -563,14 +579,13 @@ class ArticleInfluenceScoreDatabase(Database):
             (str(text), str(text), year),
         )
 
-        from uvt_scholarly.export.cs import Category
         from uvt_scholarly.wos import parse_wos_categories
 
         for (
             journal,
             issn,
             eissn,
-            journal_category,
+            subject,
             citation_index,
             score,
             quartile,
@@ -582,11 +597,11 @@ class ArticleInfluenceScoreDatabase(Database):
                 issn=ISSN.from_string(issn) if issn else None,
                 eissn=ISSN.from_string(eissn) if eissn else None,
                 citation_index=CitationIndex[citation_index],
-                journal_category=parse_wos_categories(journal_category)[0],
+                subject=parse_wos_categories(subject)[0],
                 score=score,
                 quartile=Quartile[quartile],
                 position=position,
-                category=Category[category],
+                category=JournalCategory[category],
             )
 
         return None
@@ -623,12 +638,12 @@ def store_article_influence_score(
     if not dirname.exists():
         dirname.mkdir(parents=True)
 
-    from uvt_scholarly.publication import ScoreType
+    from uvt_scholarly.scores import JournalScore
     from uvt_scholarly.utils import download_file
 
     with ArticleInfluenceScoreDatabase(filename) as db:
         for i, year in enumerate(years):
-            url = UEFISCDI_DATABASE_URL[year][ScoreType.AIS]
+            url = UEFISCDI_DATABASE_URL[year][JournalScore.AIS]
 
             xlsxfile = dirname / f"uvt-scholarly-AIS-{year}.xlsx"
             download_file(url, xlsxfile, force=force)

@@ -19,8 +19,8 @@ from uvt_scholarly.publication import (
     Author,
     DocumentType,
     Publication,
-    ScoreType,
 )
+from uvt_scholarly.scores import JournalScore
 
 if TYPE_CHECKING:
     import pathlib
@@ -185,7 +185,7 @@ def filter_latex_is_recent(pub: Publication) -> str:
 
 def filter_get_score(pub: Publication, name: str) -> float:
     try:
-        score = ScoreType[name]
+        score = JournalScore[name]
     except KeyError:
         return -1.0
 
@@ -324,7 +324,7 @@ def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     return tuple(
         sorted(
             pubs,
-            key=lambda p: (p.year, p.journal.scores.get(ScoreType.AIS, 0)),
+            key=lambda p: (p.year, p.journal.scores.get(JournalScore.AIS, 0)),
             reverse=True,
         )
     )
@@ -353,7 +353,7 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
         elif pub.dtype == DocumentType.Report:
             courses.append(pub)
         else:
-            ais = pub.journal.scores.get(ScoreType.AIS)
+            ais = pub.journal.scores.get(JournalScore.AIS)
             if ais is None:
                 log.warning("Journal does not have a AIS score: '%s'.", pub.journal)
                 ais = 0
@@ -374,7 +374,7 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
             cited_by = []
             if ais != 0:
                 for cite in pub.cited_by:
-                    ais = cite.journal.scores.get(ScoreType.AIS)
+                    ais = cite.journal.scores.get(JournalScore.AIS)
                     if ais is None or ais < MIN_AIS_SCORE:
                         continue
 
@@ -458,7 +458,7 @@ def export_publications_csv(
         writer.writeheader()
 
         for i, pub in enumerate(summary.publications):
-            ais = pub.journal.scores[ScoreType.AIS]
+            ais = pub.journal.scores[JournalScore.AIS]
             if candidate.target in AVERAGED_AIS_POSITIONS:
                 ais_per_author = ais / len(pub.authors)
             else:
@@ -500,7 +500,7 @@ def export_publications_csv(
         i = 0
         for pub in summary.publications:
             for j, cited_by in enumerate(pub.cited_by):
-                ais = cited_by.journal.scores[ScoreType.AIS]
+                ais = cited_by.journal.scores[JournalScore.AIS]
 
                 i += 1
                 writer.writerow(

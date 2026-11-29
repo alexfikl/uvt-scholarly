@@ -3,45 +3,34 @@
 
 from __future__ import annotations
 
+import enum
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.publication import Publication, ScoreType
 
 if TYPE_CHECKING:
     import pathlib
-    from collections.abc import Sequence
 
+    from uvt_scholarly.publication import Publication
 
 log = make_logger(__name__)
 
 
-# {{{ add_cited_by
+# {{{ Quartile
 
 
-def add_cited_by(
-    pubs: Sequence[Publication],
-    citations: Sequence[Publication],
-) -> tuple[Publication, ...]:
-    """Fill out the *cited_by* entry of a
-    [Publication][uvt_scholarly.publication.Publication].
+@enum.unique
+class Quartile(enum.IntEnum):
+    """The quartile a journal belongs to."""
 
-    This function matches the given *citations* to their respective *pubs*
-    based on the DOI. The *citations* must have the
-    [Publication.citations][uvt_scholarly.publication.Publication.citations]
-    field filled in (e.g. by passing in *include_citations* to
-    [read_from_csv][uvt_scholarly.wos.read_from_csv]).
-    """
-    doi_to_pub = {pub.doi: pub for pub in pubs if pub.doi is not None}
+    Q1 = 1
+    Q2 = 2
+    Q3 = 3
+    Q4 = 4
 
-    # FIXME: the citations are no longer needed after this. remove them?
-    for cite in citations:
-        for doi in cite.citations:
-            if (pub := doi_to_pub.get(doi)) is not None:
-                doi_to_pub[doi] = replace(pub, cited_by=(*pub.cited_by, cite))
-
-    return tuple(doi_to_pub.get(pub.doi, pub) for pub in pubs)
+    NA = 99
+    """The quartile for this publication is not set or not applicable."""
 
 
 # }}}
@@ -50,12 +39,39 @@ def add_cited_by(
 # {{{ add_scores
 
 
-def add_scores(
+@enum.unique
+class JournalScore(enum.Enum):
+    """Supported types of Journal scores."""
+
+    AIS = enum.auto()
+    """Article Influence Score."""
+    JIF = enum.auto()
+    """Journal Impact Factor."""
+    RIF = enum.auto()
+    """Relative Impact Factor."""
+    RIS = enum.auto()
+    """Relative Influence Score."""
+
+    @property
+    def display_name(self) -> str:
+        return SCORE_FULL_NAME[self]
+
+
+SCORE_FULL_NAME: dict[JournalScore, str] = {
+    JournalScore.AIS: "Article Influence Score",
+    JournalScore.JIF: "Journal Impact Factor",
+    JournalScore.RIF: "Relative Impact Factor",
+    JournalScore.RIS: "Relative Influence Score",
+}
+"""A mapping from journal scores to their full names."""
+
+
+def add_journal_scores(
     pubs: tuple[Publication, ...],
     dbfile: pathlib.Path,
     *,
     past: int = 5,
-    scores: ScoreType | set[ScoreType] | None = None,
+    scores: JournalScore | set[JournalScore] | None = None,
 ) -> tuple[Publication, ...]:
     """Fill in the scores for each publication.
 
@@ -74,19 +90,19 @@ def add_scores(
     if scores is None:
         return pubs
 
-    if isinstance(scores, ScoreType):
+    if isinstance(scores, JournalScore):
         scores = {scores}
 
     for score in scores:
-        if score == ScoreType.RIS:
+        if score == JournalScore.RIS:
             from uvt_scholarly.uefiscdi.ris import (
                 RelativeInfluenceScoreDatabase as Database,
             )
-        elif score == ScoreType.RIF:
+        elif score == JournalScore.RIF:
             from uvt_scholarly.uefiscdi.rif import (
                 RelativeImpactFactorDatabase as Database,
             )
-        elif score == ScoreType.AIS:
+        elif score == JournalScore.AIS:
             from uvt_scholarly.uefiscdi.ais import (
                 ArticleInfluenceScoreDatabase as Database,
             )
@@ -133,14 +149,42 @@ def add_scores(
 # }}}
 
 
-# {{{ add_categories
+# {{{ add_journal_categories
 
 
-def add_categories(
+@enum.unique
+class JournalCategory(enum.IntEnum):
+    """Category to which a journal belongs to in the CS scoring system.
+
+    This system is roughly based on the quartiles offered by UEFISCDI (through
+    Web of Science), with some additional rules to make it more difficult to
+    automate.
+    """
+
+    AA = 4
+    """Referred to as $A^*$ in the documentation."""
+    A = 3
+    B = 2
+    C = 1
+    D = 0
+
+    @classmethod
+    def from_string(cls, value: str) -> JournalCategory:
+        """Parse a category from a human-readable string."""
+        value = value.strip().upper()
+        if value == "A*":
+            return cls.AA
+
+        try:
+            return cls[value]
+        except KeyError:
+            raise ValueError(f"unknown category: {value!r}") from None
+
+
+def add_journal_category(
     pubs: tuple[Publication, ...],
     dbfile: pathlib.Path,
     *,
-    scores: ScoreType | set[ScoreType] | None = None,
     force: bool = False,
 ) -> tuple[Publication, ...]:
     """Fill in the category of each journal from the closest AIS database.
@@ -152,24 +196,14 @@ def add_categories(
     if not dbfile.exists():
         raise FileNotFoundError(dbfile)
 
-    if scores is None:
-        return pubs
-
-    if isinstance(scores, ScoreType):
-        scores = {scores}
-
-    if scores != {ScoreType.AIS}:
-        raise ValueError(f"unsupported score types: {scores}")
-
-    from uvt_scholarly.publication import Category
     from uvt_scholarly.uefiscdi.ais import (
         ArticleInfluenceScoreDatabase as Database,
     )
     from uvt_scholarly.uefiscdi.common import UEFISCDI_DATABASE_URL
 
-    score = ScoreType.AIS
     database_years = sorted(UEFISCDI_DATABASE_URL)
 
+    score = JournalScore.AIS
     with Database(dbfile) as db:
         result = []
         for pub in pubs:
@@ -184,7 +218,7 @@ def add_categories(
                     "Publication has no ISSN: '%s'.",
                     pub.doi if pub.doi else pub.title,
                 )
-                category = Category.D
+                category = JournalCategory.D
             else:
                 # NOTE: older papers and things are published before these
                 # databases -- use the closest available year.
@@ -200,7 +234,7 @@ def add_categories(
                         issn,
                         pub.year,
                     )
-                    category = Category.D
+                    category = JournalCategory.D
 
             result.append(
                 replace(

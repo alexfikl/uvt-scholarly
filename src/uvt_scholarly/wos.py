@@ -11,14 +11,13 @@ from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import (
     Author,
-    Category,
     CitedPublication,
     DocumentType,
-    JournalCategory,
     Pages,
     Publication,
-    ScoreType,
+    SubjectArea,
 )
+from uvt_scholarly.scores import JournalCategory, JournalScore
 
 if TYPE_CHECKING:
     import pathlib
@@ -377,8 +376,8 @@ def parse_pages(start: str, end: str, count: str) -> Pages:
     return Pages(start=start, end=end if end else None, count=icount)
 
 
-def parse_wos_categories(text: str) -> tuple[JournalCategory, ...]:
-    def from_string(cat: str) -> JournalCategory:
+def parse_wos_categories(text: str) -> tuple[SubjectArea, ...]:
+    def from_string(cat: str) -> SubjectArea:
         if "," in cat:
             name, field = cat.split(",", maxsplit=1)
             field = field.strip().capitalize()
@@ -386,7 +385,7 @@ def parse_wos_categories(text: str) -> tuple[JournalCategory, ...]:
             name = cat
             field = None
 
-        return JournalCategory(name.strip().capitalize(), field)
+        return SubjectArea(name.strip().capitalize(), field)
 
     return tuple(from_string(cat.strip()) for cat in text.split(";"))
 
@@ -654,7 +653,7 @@ def read_from_bib(
         category = get(fields, "uvt-cs-category")
         if category:
             try:
-                quartile[ScoreType.AIS] = Category.from_string(category)
+                quartile[JournalScore.AIS] = JournalCategory.from_string(category)
             except ValueError:
                 log.warning(
                     "Entry '%s' has an unknown category: '%s'.",
@@ -838,7 +837,7 @@ def filter_csv_publications(
     outfile: pathlib.Path,
     *,
     dbfile: pathlib.Path | None = None,
-    score: ScoreType = ScoreType.RIS,
+    score: JournalScore = JournalScore.RIS,
     overwrite: bool = False,
 ) -> None:
     """Filter out publications from *filename*.
@@ -872,15 +871,15 @@ def filter_csv_publications(
 
     db = None
     if dbfile is not None and dbfile.exists():
-        if score == ScoreType.RIS:
+        if score == JournalScore.RIS:
             from uvt_scholarly.uefiscdi.ris import (
                 RelativeInfluenceScoreDatabase as Database,
             )
-        elif score == ScoreType.RIF:
+        elif score == JournalScore.RIF:
             from uvt_scholarly.uefiscdi.rif import (
                 RelativeImpactFactorDatabase as Database,
             )
-        elif score == ScoreType.AIS:
+        elif score == JournalScore.AIS:
             from uvt_scholarly.uefiscdi.ais import (
                 ArticleInfluenceScoreDatabase as Database,
             )

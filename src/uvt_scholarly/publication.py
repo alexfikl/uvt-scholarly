@@ -12,7 +12,9 @@ from uvt_scholarly.logging import make_logger
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from uvt_scholarly.core import ConferenceRank
     from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
+    from uvt_scholarly.scores import JournalCategory, JournalScore
 
 log = make_logger(__name__)
 
@@ -51,83 +53,14 @@ class Author:
 # {{{ Journal
 
 
-@enum.unique
-class ScoreType(enum.Enum):
-    """Supported types of Journal scores."""
-
-    AIS = enum.auto()
-    """Article Influence Score."""
-    JIF = enum.auto()
-    """Journal Impact Factor."""
-    RIF = enum.auto()
-    """Relative Impact Factor."""
-    RIS = enum.auto()
-    """Relative Influence Score."""
-
-    @property
-    def display_name(self) -> str:
-        return SCORE_FULL_NAME[self]
-
-
-SCORE_FULL_NAME: dict[ScoreType, str] = {
-    ScoreType.AIS: "Article Influence Score",
-    ScoreType.JIF: "Journal Impact Factor",
-    ScoreType.RIF: "Relative Impact Factor",
-    ScoreType.RIS: "Relative Influence Score",
-}
-"""A mapping from journal scores to their full names."""
-
-
-@enum.unique
-class Quartile(enum.IntEnum):
-    """The quartile a journal belongs to."""
-
-    Q1 = 1
-    Q2 = 2
-    Q3 = 3
-    Q4 = 4
-
-    NA = 99
-    """The quartile for this publication is not set or not applicable."""
-
-
-@enum.unique
-class Category(enum.IntEnum):
-    """Category to which a journal belongs to in the CS scoring system.
-
-    This system is roughly based on the quartiles offered by UEFISCDI (through
-    Web of Science), with some additional rules to make it more difficult to
-    automate.
-    """
-
-    AA = 4
-    """Referred to as $A^*$ in the documentation."""
-    A = 3
-    B = 2
-    C = 1
-    D = 0
-
-    @classmethod
-    def from_string(cls, value: str) -> Category:
-        """Parse a category from a human-readable string."""
-        value = value.strip().upper()
-        if value == "A*":
-            return cls.AA
-
-        try:
-            return cls[value]
-        except KeyError:
-            raise ValueError(f"unknown category: {value!r}") from None
-
-
 @dataclass(frozen=True, slots=True)
-class JournalCategory:
-    """A category for a journal."""
+class SubjectArea:
+    """A subject area or category."""
 
     name: str
     """The main name of the category, e.g. `Mathematics`."""
     field: str | None
-    """A sub-category or sub-field in the main category, e.g. `Applied`."""
+    """A sub-category or sub-field in the main subject area, e.g. `Applied`."""
 
     def __str__(self) -> str:
         return f"{self.name}, {self.field}" if self.field else self.name
@@ -152,11 +85,11 @@ class Journal:
     publisher: str | None
     """The publisher for this journal."""
 
-    scores: Mapping[ScoreType, float] = field(default_factory=dict)
+    scores: Mapping[JournalScore, float] = field(default_factory=dict)
     """A mapping of known scores for this journal, as available."""
-    quartile: Mapping[ScoreType, Category] = field(default_factory=dict)
+    quartile: Mapping[JournalScore, JournalCategory] = field(default_factory=dict)
     """A mapping of known quartile categories for each score, as available."""
-    categories: tuple[JournalCategory, ...] = ()
+    categories: tuple[SubjectArea, ...] = ()
     """A list of categories the journal can be classified in. This generally
     depends heavily on the source of the metadata (e.g. Web of Science categories).
     """
@@ -273,6 +206,9 @@ class Publication:
 
     citations: dict[DOI, CitedPublication]
     """A list of publications cited by this publication."""
+
+    conference_rank: ConferenceRank | None = None
+    """The CORE rank of the conference, for proceedings papers, if known."""
 
 
 # }}}

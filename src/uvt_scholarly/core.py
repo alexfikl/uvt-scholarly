@@ -52,7 +52,7 @@ def get_url_for_collection(collection: str) -> str:
 
 
 @enum.unique
-class Rank(enum.Enum):
+class ConferenceRank(enum.Enum):
     """Known ranks from the CORE collections."""
 
     S = enum.auto()
@@ -77,16 +77,16 @@ class Rank(enum.Enum):
 
 
 RANK_TO_NAME = {
-    Rank.S: "A*",
-    Rank.A: "A",
-    Rank.B: "B",
-    Rank.C: "C",
-    Rank.D: "D",
-    Rank.Unranked: "Unranked",
+    ConferenceRank.S: "A*",
+    ConferenceRank.A: "A",
+    ConferenceRank.B: "B",
+    ConferenceRank.C: "C",
+    ConferenceRank.D: "D",
+    ConferenceRank.Unranked: "Unranked",
     # Non-ranking values
-    Rank.National: "National",
-    Rank.Published: "Published",
-    Rank.Multiconference: "Multiconference",
+    ConferenceRank.National: "National",
+    ConferenceRank.Published: "Published",
+    ConferenceRank.Multiconference: "Multiconference",
 }
 """A mapping from the [Rank][] enumeration to an appropriate display string."""
 
@@ -108,7 +108,7 @@ class Conference:
     """The name of the collection the conference classification is from
     (should be one of [CORE_COLLECTION_NAMES][]).
     """
-    rank: Rank
+    rank: ConferenceRank
     """The rank of the conference in the CORE collection."""
     primary_fields: tuple[str, ...]
     """The code for the primary Field of Research of this conference. Use
