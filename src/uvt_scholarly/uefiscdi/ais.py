@@ -555,17 +555,17 @@ class ArticleInfluenceScoreDatabase(Database):
             issn TEXT NULL,
             eissn TEXT NULL,
             citation_index TEXT NOT NULL,
-            journal_category TEXT NOT NULL,
+            subject TEXT NOT NULL,
             score REAL NOT NULL,
             quartile INTEGER NOT NULL,
             position INTEGER NOT NULL,
             category INTEGER NULL,
-            UNIQUE(year, issn, eissn, citation_index, journal_category)
+            UNIQUE(year, issn, eissn, citation_index, subject)
         );
     """
     index: ClassVar[str] = f"""
         CREATE INDEX IF NOT EXISTS {name}_index
-            ON {name} (year, issn, eissn, citation_index, journal_category);
+            ON {name} (year, issn, eissn, citation_index, subject);
     """
     score_type: ClassVar[JournalScore] = JournalScore.AIS
 
@@ -573,7 +573,7 @@ class ArticleInfluenceScoreDatabase(Database):
         assert self.conn is not None
         result = self.conn.execute(
             f"""
-            SELECT journal, issn, eissn, journal_category, citation_index, score, quartile, position
+            SELECT journal, issn, eissn, subject, citation_index, score, quartile, position
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year = ?
             """,  # ruff:ignore[line-too-long, hardcoded-sql-expression]
