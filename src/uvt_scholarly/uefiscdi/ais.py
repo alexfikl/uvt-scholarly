@@ -174,6 +174,14 @@ class ArticleInfluenceScoreParser(XLSXParser[ArticleInfluenceScore]):
         self.position: int = 0
         self.quartile: Quartile = Quartile.Q1
 
+    def update_position(self, quartile: Quartile) -> int:
+        if self.quartile != quartile:
+            self.quartile = quartile
+            self.position = 0
+
+        self.position += 1
+        return self.position
+
     @property
     def ncolumns(self) -> int:
         return 6
@@ -218,10 +226,7 @@ class ArticleInfluenceScore2023Parser(ArticleInfluenceScoreParser):
         subject, citation_index = str(row[3].value).strip().rsplit("-", maxsplit=1)
         score = str(row[4].value).strip()
         quartile = to_quartile(str(row[5].value))
-
-        if self.quartile != quartile:
-            self.position = 0
-        self.position += 1
+        position = self.update_position(quartile)
 
         return ArticleInfluenceScore.from_strings(
             journal,
@@ -231,7 +236,7 @@ class ArticleInfluenceScore2023Parser(ArticleInfluenceScoreParser):
             citation_index,
             score,
             quartile,
-            self.position,
+            position,
         )
 
 
@@ -258,10 +263,7 @@ class ArticleInfluenceScore2022Parser(ArticleInfluenceScoreParser):
         # NOTE: column is `CATEGORY - INDEX` in this version of the file
         subject, _ = str(row[5].value).strip().rsplit("-", maxsplit=1)
         quartile = to_quartile(str(row[6].value))
-
-        if self.quartile != quartile:
-            self.position = 0
-        self.position += 1
+        position = self.update_position(quartile)
 
         return ArticleInfluenceScore.from_strings(
             journal,
@@ -271,7 +273,7 @@ class ArticleInfluenceScore2022Parser(ArticleInfluenceScoreParser):
             citation_index,
             score,
             quartile,
-            self.position,
+            position,
         )
 
 
@@ -297,10 +299,7 @@ class ArticleInfluenceScore2021Parser(ArticleInfluenceScoreParser):
         citation_index = str(row[4].value).strip()
         subject = str(row[5].value).strip()
         quartile = to_quartile(str(row[6].value))
-
-        if self.quartile != quartile:
-            self.position = 0
-        self.position += 1
+        position = self.update_position(quartile)
 
         return ArticleInfluenceScore.from_strings(
             journal,
@@ -310,7 +309,7 @@ class ArticleInfluenceScore2021Parser(ArticleInfluenceScoreParser):
             AIS_EXTRA_CITATION_INDEX_NAMES.get(citation_index, citation_index),
             score,
             quartile,
-            self.position,
+            position,
         )
 
 
@@ -331,10 +330,7 @@ class ArticleInfluenceScore2020Parser(ArticleInfluenceScoreParser):
         citation_index = str(row[3].value).strip()
         subject = str(row[4].value).strip()
         quartile = to_quartile(str(row[5].value))
-
-        if self.quartile != quartile:
-            self.position = 0
-        self.position += 1
+        position = self.update_position(quartile)
 
         return ArticleInfluenceScore.from_strings(
             journal,
@@ -344,7 +340,7 @@ class ArticleInfluenceScore2020Parser(ArticleInfluenceScoreParser):
             citation_index,
             score,
             quartile,
-            self.position,
+            position,
         )
 
 
