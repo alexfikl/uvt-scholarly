@@ -62,11 +62,11 @@ class University:
     def ranking(self) -> UniversityRanking:
         if self.rank <= 20:
             return UniversityRanking.Top20
-        elif self.rank < 100:
+        elif self.rank <= 100:
             return UniversityRanking.Top100
-        elif self.rank < 200:
+        elif self.rank <= 200:
             return UniversityRanking.Top200
-        elif self.rank < 500:
+        elif self.rank <= 500:
             return UniversityRanking.Top500
         else:
             return UniversityRanking.Other
