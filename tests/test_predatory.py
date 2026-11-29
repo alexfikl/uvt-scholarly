@@ -62,6 +62,53 @@ def test_parse_mdpi_journals() -> None:
 
 # }}}
 
+# {{{ test_store_mdpi_journals
+
+
+def test_store_mdpi_journals(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from uvt_scholarly import predatory, utils
+    from uvt_scholarly.identifiers import ISSN
+    from uvt_scholarly.predatory import (
+        Journal,
+        load_mdpi_journals,
+        store_mdpi_journals,
+    )
+
+    journals = (
+        Journal(
+            "Journal of Things",
+            "https://example.com/things",
+            ISSN.from_string("1234-567X"),
+        ),
+        Journal("Journal without ISSN", "https://example.com/other", None),
+    )
+
+    monkeypatch.setattr(utils, "download_file", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        predatory, "parse_mdpi_journals", lambda *args, **kwargs: journals
+    )
+
+    filename = tmp_path / "mdpi.json"
+    store_mdpi_journals(filename, force=True)
+
+    assert load_mdpi_journals(filename) == journals
+
+
+def test_load_mdpi_journals_unsupported_schema(tmp_path: pathlib.Path) -> None:
+    from uvt_scholarly.predatory import load_mdpi_journals
+    from uvt_scholarly.utils import json_dump
+
+    filename = tmp_path / "mdpi.json"
+    json_dump({"journals": []}, filename)
+
+    with pytest.raises(ValueError, match="unsupported MDPI journal database"):
+        load_mdpi_journals(filename)
+
+
+# }}}
+
 if __name__ == "__main__":
     import sys
 

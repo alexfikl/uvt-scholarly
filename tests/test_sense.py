@@ -35,6 +35,63 @@ def test_parse_sense_classification() -> None:
 # }}}
 
 
+# {{{ test_store_sense_classification
+
+
+def test_store_sense_classification(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from uvt_scholarly import sense, utils
+    from uvt_scholarly.sense import (
+        Publisher,
+        PublisherCategory,
+        load_sense_classification,
+        store_sense_classification,
+    )
+
+    publishers = (
+        Publisher(
+            code="978-0",
+            name="Publisher",
+            location="Location",
+            year=2020,
+            category=PublisherCategory.A,
+        ),
+        Publisher(
+            code="978-1",
+            name=None,
+            location=None,
+            year=2019,
+            category=PublisherCategory.Unlisted,
+        ),
+    )
+
+    monkeypatch.setattr(utils, "download_file", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        sense, "parse_sense_classification", lambda *args, **kwargs: publishers
+    )
+
+    filename = tmp_path / "sense.json"
+    store_sense_classification(filename, force=True)
+
+    assert load_sense_classification(filename) == publishers
+
+
+def test_load_sense_classification_unsupported_schema(
+    tmp_path: pathlib.Path,
+) -> None:
+    from uvt_scholarly.sense import load_sense_classification
+    from uvt_scholarly.utils import json_dump
+
+    filename = tmp_path / "sense.json"
+    json_dump({"publishers": []}, filename)
+
+    with pytest.raises(ValueError, match="unsupported SENSE publisher database"):
+        load_sense_classification(filename)
+
+
+# }}}
+
 if __name__ == "__main__":
     import sys
 

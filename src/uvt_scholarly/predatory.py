@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from html.parser import HTMLParser
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import httpx2
 
@@ -31,8 +31,10 @@ MDPI_JOURNAL_LIST_URL = "https://consortium.ch/mdpi_titlelist_publish"
 MDPI_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "mdpi.json"
 MDPI_CACHE_DIRNAME = "mdpi-cache"
 MDPI_LATEST_VERSION = 2026
+MDPI_SCHEMA_VERSION = 1
+"""Version of the JSON schema used by [MDPI_DB_FILE][]."""
 
-# {{{ parser
+# {{{ parse_beall_publishers
 
 # NOTE: this is only here to avoid a dependency on beautifulsoup (or other nicer APIs)
 
@@ -79,11 +81,6 @@ class BeallParser(HTMLParser):
 
         if tag == "ul":
             self.in_target_ul = False
-
-
-# }}}
-
-# {{{ parse_beall_publishers
 
 
 @dataclass(frozen=True)
@@ -198,6 +195,12 @@ def parse_mdpi_journals(
     return tuple(result)
 
 
+# }}}
+
+
+# {{{ store_mdpi_journals
+
+
 def store_mdpi_journals(filename: pathlib.Path, *, force: bool = False) -> None:
     dirname = filename.parent / MDPI_CACHE_DIRNAME
     if not dirname.exists():
@@ -211,33 +214,75 @@ def store_mdpi_journals(filename: pathlib.Path, *, force: bool = False) -> None:
     log.info("Processing MDPI journals: %s.", xlsxfile)
     journals = parse_mdpi_journals(xlsxfile, version=MDPI_LATEST_VERSION)
 
-    json_dump(journals, filename)
+    payload = {
+        "schema": MDPI_SCHEMA_VERSION,
+        "source": {
+            "url": MDPI_JOURNAL_LIST_URL,
+            "version": MDPI_LATEST_VERSION,
+        },
+        "journals": [
+            {
+                "name": journal.name,
+                "url": journal.url,
+                "issn": str(journal.issn) if journal.issn else None,
+            }
+            for journal in journals
+        ],
+    }
+
+    json_dump(payload, filename)
 
 
-def _load_journal(obj: dict[str, Any]) -> Journal | dict[str, Any]:
-    if "name" in obj:
-        issn = obj["issn"]
-        return Journal(
-            name=obj["name"],
-            url=obj["url"],
-            issn=ISSN(parts=issn["parts"]) if issn else None,
+# }}}
+
+
+# {{{ load_mdpi_journals
+
+
+def load_mdpi_journals(filename: pathlib.Path) -> tuple[Journal, ...]:
+    """Load the MDPI journals from a file written by [store_mdpi_journals][]."""
+
+    if not filename.exists():
+        raise FileNotFoundError(filename)
+
+    import json
+
+    with open(filename, encoding="utf-8") as f:
+        payload = json.load(f)
+
+    schema = payload.get("schema") if isinstance(payload, dict) else None
+    if schema != MDPI_SCHEMA_VERSION:
+        raise ValueError(
+            f"unsupported MDPI journal database in '{filename}' "
+            f"(schema: {schema!r}, expected: {MDPI_SCHEMA_VERSION}): "
+            "run 'uvtscholarly download' to regenerate it"
         )
-    else:
-        return obj
+
+    result = []
+    for record in payload["journals"]:
+        issn = record["issn"]
+        result.append(
+            Journal(
+                name=record["name"],
+                url=record["url"],
+                issn=ISSN.from_string(issn) if issn else None,
+            )
+        )
+
+    return tuple(result)
+
+
+# }}}
+
+
+# {{{ remove_mdpi_publications
 
 
 def remove_mdpi_publications(
     pubs: tuple[Publication, ...],
     dbfile: pathlib.Path,
 ) -> tuple[Publication, ...]:
-    if not dbfile.exists():
-        raise FileNotFoundError(dbfile)
-
-    import json
-
-    with open(dbfile, encoding="utf-8") as f:
-        data = json.load(f, object_hook=_load_journal)
-    journals = {journal.name.upper() for journal in data}
+    journals = {journal.name.upper() for journal in load_mdpi_journals(dbfile)}
 
     result = []
     for pub in pubs:
