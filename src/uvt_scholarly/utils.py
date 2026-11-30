@@ -30,6 +30,9 @@ PROJECT_NAME = "uvt-scholarly"
 UVT_SCHOLARLY_CACHE_DIR = pathlib.Path(platformdirs.user_cache_dir(PROJECT_NAME))
 """The path used to cache results and intermediate metadata by the library."""
 
+UVT_SCHOLARLY_CONFIG_DIR = pathlib.Path(platformdirs.user_config_dir(PROJECT_NAME))
+"""The path used to store user configuration for the library."""
+
 # }}}
 
 # {{{ exceptions

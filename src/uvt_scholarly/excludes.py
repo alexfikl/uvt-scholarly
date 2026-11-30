@@ -11,7 +11,11 @@ import httpx2
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
-from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR, json_dump
+from uvt_scholarly.utils import (
+    UVT_SCHOLARLY_CACHE_DIR,
+    UVT_SCHOLARLY_CONFIG_DIR,
+    json_dump,
+)
 
 if TYPE_CHECKING:
     import pathlib
@@ -20,16 +24,18 @@ if TYPE_CHECKING:
 
 log = make_logger(__name__)
 
-PREDATORY_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "predatory.json"
-PREDATORY_CACHE_DIRNAME = "predatory-cache"
+EXCLUDES_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "excludes.json"
+EXCLUDES_CACHE_DIRNAME = "excludes-cache"
+USER_EXCLUDES_DB_FILE = UVT_SCHOLARLY_CONFIG_DIR / "user-excludes.json"
+"""Optional, user-maintained list of journals and publishers to exclude."""
 
-PREDATORY_SCHEMA_VERSION = 1
-"""Version of the JSON schema used by [PREDATORY_DB_FILE][]."""
+EXCLUDES_SCHEMA_VERSION = 1
+"""Version of the JSON schema used by [EXCLUDES_DB_FILE][]."""
 
 BEALL_PUBLISHER_URL = "https://beallslist.net/"
-"""URL for a list of potential predatory publishers from Beall's list."""
+"""URL for Beall's list of publishers."""
 BEALL_JOURNAL_URL = "https://beallslist.net/standalone-journals/"
-"""URL for a list of potential predatory standalone journals from Beall's list."""
+"""URL for Beall's list of standalone journals."""
 
 MDPI_LATEST_VERSION = 2026
 """Version of the MDPI journals."""
@@ -89,7 +95,7 @@ class BeallParser(HTMLParser):
 @dataclass(frozen=True)
 class Publisher:
     name: str
-    url: str
+    url: str | None
 
     def __str__(self) -> str:
         return f"{self.name} ({self.url})"
@@ -122,7 +128,7 @@ def parse_beall_publishers(
 @dataclass(frozen=True)
 class Journal:
     name: str
-    url: str
+    url: str | None
     issn: ISSN | None
 
     def __str__(self) -> str:
@@ -201,11 +207,11 @@ def parse_mdpi_journals(
 # }}}
 
 
-# {{{ store_predatory_journals
+# {{{ store_excludes
 
 
-def store_predatory_journals(filename: pathlib.Path, *, force: bool = False) -> None:
-    dirname = filename.parent / PREDATORY_CACHE_DIRNAME
+def store_excludes(filename: pathlib.Path, *, force: bool = False) -> None:
+    dirname = filename.parent / EXCLUDES_CACHE_DIRNAME
     if not dirname.exists():
         dirname.mkdir(parents=True)
 
@@ -242,7 +248,7 @@ def store_predatory_journals(filename: pathlib.Path, *, force: bool = False) -> 
     ]
 
     payload = {
-        "schema": PREDATORY_SCHEMA_VERSION,
+        "schema": EXCLUDES_SCHEMA_VERSION,
         "source": {
             "beall": {"journals": BEALL_JOURNAL_URL, "publishers": BEALL_PUBLISHER_URL},
             "mdpi": {"url": MDPI_JOURNAL_LIST_URL, "version": MDPI_LATEST_VERSION},
@@ -257,37 +263,37 @@ def store_predatory_journals(filename: pathlib.Path, *, force: bool = False) -> 
 # }}}
 
 
-# {{{ load_predatory_journals
+# {{{ load_excludes
 
 
-def load_predatory_journals(
+def _load_excludes(
     filename: pathlib.Path,
-) -> tuple[tuple[Journal, ...], tuple[Publisher, ...]]:
-    """Load the journals from a file written by [store_predatory_journals][]."""
-
-    if not filename.exists():
-        raise FileNotFoundError(filename)
-
+    *,
+    check_schema: bool = True,
+) -> tuple[list[Journal], list[Publisher]]:
     import json
 
     with open(filename, encoding="utf-8") as f:
         payload = json.load(f)
 
-    schema = payload.get("schema") if isinstance(payload, dict) else None
-    if schema != PREDATORY_SCHEMA_VERSION:
-        raise ValueError(
-            f"unsupported predatory database in '{filename}': "
-            f"schema {schema!r} (expected: v{PREDATORY_SCHEMA_VERSION})"
-        )
+    if not isinstance(payload, dict):
+        raise ValueError(f"invalid excludes in '{filename}': expected a JSON object")
+
+    if check_schema:
+        schema = payload.get("schema") if isinstance(payload, dict) else None
+        if schema != EXCLUDES_SCHEMA_VERSION:
+            raise ValueError(
+                f"unsupported excludes database in '{filename}': "
+                f"schema {schema!r} (expected: v{EXCLUDES_SCHEMA_VERSION})"
+            )
 
     journals = []
     for record in payload["journals"]:
-        issn = record["issn"]
         journals.append(
             Journal(
                 name=record["name"],
-                url=record["url"],
-                issn=ISSN.from_string(issn) if issn else None,
+                url=record.get("url"),
+                issn=ISSN.from_string(issn) if (issn := record.get("issn")) else None,
             )
         )
 
@@ -296,8 +302,48 @@ def load_predatory_journals(
         publishers.append(
             Publisher(
                 name=record["name"],
-                url=record["url"],
+                url=record.get("url"),
             )
+        )
+
+    return journals, publishers
+
+
+def load_excludes(
+    filename: pathlib.Path,
+    *,
+    user_filename: pathlib.Path | None = None,
+) -> tuple[tuple[Journal, ...], tuple[Publisher, ...]]:
+    """Load the excluded journals and publishers from *filename*.
+
+    If *user_filename* is given and exists, its entries are merged with the
+    generated ones. The user file uses a simple format:
+
+    ```json
+    {"journals": ["Journal Name"], "publishers": ["Publisher Name"]}
+    ```
+
+    Pass ``user_filename=None`` to skip loading the user file.
+    """
+
+    if not filename.exists():
+        raise FileNotFoundError(filename)
+
+    journals, publishers = _load_excludes(filename)
+
+    if user_filename is None:
+        user_filename = USER_EXCLUDES_DB_FILE
+
+    if user_filename is not None and user_filename.exists():
+        user_journals, user_publishers = _load_excludes(user_filename)
+        journals.extend(user_journals)
+        publishers.extend(user_publishers)
+
+        log.info(
+            "Loaded %d journals and %d publishers from user excludes: '%s'.",
+            len(user_journals),
+            len(user_publishers),
+            user_filename,
         )
 
     return tuple(journals), tuple(publishers)
@@ -306,10 +352,10 @@ def load_predatory_journals(
 # }}}
 
 
-# {{{ remove_mdpi_publications
+# {{{ exclude_publications
 
 
-def remove_predatory_publications(
+def exclude_publications(
     pubs: tuple[Publication, ...],
     journals: tuple[Journal, ...],
     publishers: tuple[Publisher, ...],
@@ -322,13 +368,14 @@ def remove_predatory_publications(
         if pub.journal.name.upper() in known_journals:
             continue
 
-        if pub.journal.publisher in known_publishers:
+        publisher = pub.journal.publisher
+        if publisher is not None and publisher.upper() in known_publishers:
             continue
 
         result.append(pub)
 
     log.info(
-        "Removed %d/%d publications from predatory journals.",
+        "Excluded %d/%d publications from listed journals and publishers.",
         len(pubs) - len(result),
         len(pubs),
     )

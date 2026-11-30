@@ -114,14 +114,14 @@ def download(
         UEFISCDI_DB_FILE.unlink()
         ctx.exit(1)
 
-    from uvt_scholarly.predatory import PREDATORY_DB_FILE, store_predatory_journals
+    from uvt_scholarly.excludes import EXCLUDES_DB_FILE, store_excludes
 
     try:
-        store_predatory_journals(PREDATORY_DB_FILE, force=force)
+        store_excludes(EXCLUDES_DB_FILE, force=force)
     except ScholarlyError as exc:
-        log.error("Failed to download AIS scores.", exc_info=exc)
+        log.error("Failed to download exclusion lists.", exc_info=exc)
 
-        PREDATORY_DB_FILE.unlink()
+        EXCLUDES_DB_FILE.unlink()
         ctx.exit(1)
 
     from uvt_scholarly.sense import SENSE_DB_FILE, store_sense_classification
@@ -175,10 +175,10 @@ def math(ctx: click.Context) -> None:
     help="The file name for the generated documents",
 )
 @click.option(
-    "--exclude-predatory",
+    "--force-exclude",
     is_flag=True,
     default=False,
-    help="Exclude predatory journals from the publications and citations",
+    help="Exclude publications from journals and publishers on the exclusion lists",
 )
 @click.option(
     "-f",
@@ -192,7 +192,7 @@ def math_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    exclude_predatory: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force_exclude: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
     force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
 ) -> None:
     """Generate citation data for the Mathematics Department."""
@@ -216,42 +216,38 @@ def math_generate(
         log.error("File already exists (use --force to overwrite): '%s'.", outfile)
         ctx.exit(1)
 
-    from uvt_scholarly.predatory import (
-        PREDATORY_DB_FILE,
-        load_predatory_journals,
-        remove_predatory_publications,
-        store_predatory_journals,
-    )
-
-    if exclude_predatory and not PREDATORY_DB_FILE.exists():
-        store_predatory_journals(PREDATORY_DB_FILE)
-
-    if exclude_predatory:
-        predatory_journals, predatory_publishers = load_predatory_journals(
-            PREDATORY_DB_FILE
-        )
-
     from uvt_scholarly.citations import add_cited_by
+    from uvt_scholarly.excludes import (
+        EXCLUDES_DB_FILE,
+        exclude_publications,
+        load_excludes,
+        store_excludes,
+    )
     from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
+
+    if force_exclude and not EXCLUDES_DB_FILE.exists():
+        store_excludes(EXCLUDES_DB_FILE)
+
+    if force_exclude:
+        excluded_journals, excluded_publishers = load_excludes(EXCLUDES_DB_FILE)
+
     from uvt_scholarly.scores import add_journal_scores
     from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
     # clean up publications
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
         pubs = candidate.publications
-        if exclude_predatory:
-            pubs = remove_predatory_publications(
-                pubs, predatory_journals, predatory_publishers
-            )
+        if force_exclude:
+            pubs = exclude_publications(pubs, excluded_journals, excluded_publishers)
 
         pubs = add_journal_scores(pubs, db, past=PAST_YEAR_CUTOFF)
 
         # add citations
         cites = candidate.citations
         if cites:
-            if exclude_predatory:
-                cites = remove_predatory_publications(
-                    cites, predatory_journals, predatory_publishers
+            if force_exclude:
+                cites = exclude_publications(
+                    cites, excluded_journals, excluded_publishers
                 )
 
             cites = add_journal_scores(cites, db, past=PAST_YEAR_CUTOFF)
@@ -318,10 +314,10 @@ def cs(ctx: click.Context) -> None:
     help="The file name for the generated documents",
 )
 @click.option(
-    "--exclude-predatory",
+    "--force-exclude",
     is_flag=True,
     default=False,
-    help="Exclude predatory journals from the publications and citations",
+    help="Exclude publications from journals and publishers on the exclusion lists",
 )
 @click.option(
     "-f",
@@ -335,7 +331,7 @@ def cs_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    exclude_predatory: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force_exclude: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
     force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
 ) -> None:
     """Generate citation data for the Computer Science Department."""
@@ -359,41 +355,37 @@ def cs_generate(
         log.error("File already exists (use --force to overwrite): '%s'.", outfile)
         ctx.exit(1)
 
-    from uvt_scholarly.predatory import (
-        PREDATORY_DB_FILE,
-        load_predatory_journals,
-        remove_predatory_publications,
-        store_predatory_journals,
-    )
-
-    if exclude_predatory and not PREDATORY_DB_FILE.exists():
-        store_predatory_journals(PREDATORY_DB_FILE)
-
-    if exclude_predatory:
-        predatory_journals, predatory_publishers = load_predatory_journals(
-            PREDATORY_DB_FILE
-        )
-
     from uvt_scholarly.citations import add_cited_by
+    from uvt_scholarly.excludes import (
+        EXCLUDES_DB_FILE,
+        exclude_publications,
+        load_excludes,
+        store_excludes,
+    )
     from uvt_scholarly.scores import add_journal_category
+
+    if force_exclude and not EXCLUDES_DB_FILE.exists():
+        store_excludes(EXCLUDES_DB_FILE)
+
+    if force_exclude:
+        excluded_journals, excluded_publishers = load_excludes(EXCLUDES_DB_FILE)
+
     from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
         # clean up publications
         pubs = candidate.publications
-        if exclude_predatory:
-            pubs = remove_predatory_publications(
-                pubs, predatory_journals, predatory_publishers
-            )
+        if force_exclude:
+            pubs = exclude_publications(pubs, excluded_journals, excluded_publishers)
 
         pubs = add_journal_category(pubs, db)
 
         # add citations
         cites = candidate.citations
         if cites:
-            if exclude_predatory:
-                cites = remove_predatory_publications(
-                    cites, predatory_journals, predatory_publishers
+            if force_exclude:
+                cites = exclude_publications(
+                    cites, excluded_journals, excluded_publishers
                 )
 
             cites = add_journal_category(cites, db)
