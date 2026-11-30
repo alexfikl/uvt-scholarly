@@ -114,14 +114,14 @@ def download(
         UEFISCDI_DB_FILE.unlink()
         ctx.exit(1)
 
-    from uvt_scholarly.predatory import MDPI_DB_FILE, store_mdpi_journals
+    from uvt_scholarly.predatory import PREDATORY_DB_FILE, store_predatory_journals
 
     try:
-        store_mdpi_journals(MDPI_DB_FILE, force=force)
+        store_predatory_journals(PREDATORY_DB_FILE, force=force)
     except ScholarlyError as exc:
         log.error("Failed to download AIS scores.", exc_info=exc)
 
-        MDPI_DB_FILE.unlink()
+        PREDATORY_DB_FILE.unlink()
         ctx.exit(1)
 
     from uvt_scholarly.sense import SENSE_DB_FILE, store_sense_classification
@@ -175,10 +175,10 @@ def math(ctx: click.Context) -> None:
     help="The file name for the generated documents",
 )
 @click.option(
-    "--exclude-mdpi",
+    "--exclude-predatory",
     is_flag=True,
     default=False,
-    help="Exclude MDPI journals from the publications and citations",
+    help="Exclude predatory journals from the publications and citations",
 )
 @click.option(
     "-f",
@@ -192,7 +192,7 @@ def math_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    exclude_mdpi: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    exclude_predatory: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
     force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
 ) -> None:
     """Generate citation data for the Mathematics Department."""
@@ -217,13 +217,19 @@ def math_generate(
         ctx.exit(1)
 
     from uvt_scholarly.predatory import (
-        MDPI_DB_FILE,
-        remove_mdpi_publications,
-        store_mdpi_journals,
+        PREDATORY_DB_FILE,
+        load_predatory_journals,
+        remove_predatory_publications,
+        store_predatory_journals,
     )
 
-    if exclude_mdpi and not MDPI_DB_FILE.exists():
-        store_mdpi_journals(MDPI_DB_FILE)
+    if exclude_predatory and not PREDATORY_DB_FILE.exists():
+        store_predatory_journals(PREDATORY_DB_FILE)
+
+    if exclude_predatory:
+        predatory_journals, predatory_publishers = load_predatory_journals(
+            PREDATORY_DB_FILE
+        )
 
     from uvt_scholarly.citations import add_cited_by
     from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
@@ -233,16 +239,20 @@ def math_generate(
     # clean up publications
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
         pubs = candidate.publications
-        if exclude_mdpi:
-            pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
+        if exclude_predatory:
+            pubs = remove_predatory_publications(
+                pubs, predatory_journals, predatory_publishers
+            )
 
         pubs = add_journal_scores(pubs, db, past=PAST_YEAR_CUTOFF)
 
         # add citations
         cites = candidate.citations
         if cites:
-            if exclude_mdpi:
-                cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+            if exclude_predatory:
+                cites = remove_predatory_publications(
+                    cites, predatory_journals, predatory_publishers
+                )
 
             cites = add_journal_scores(cites, db, past=PAST_YEAR_CUTOFF)
 
@@ -308,10 +318,10 @@ def cs(ctx: click.Context) -> None:
     help="The file name for the generated documents",
 )
 @click.option(
-    "--exclude-mdpi",
+    "--exclude-predatory",
     is_flag=True,
     default=False,
-    help="Exclude MDPI journals from the publications and citations",
+    help="Exclude predatory journals from the publications and citations",
 )
 @click.option(
     "-f",
@@ -325,7 +335,7 @@ def cs_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    exclude_mdpi: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    exclude_predatory: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
     force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
 ) -> None:
     """Generate citation data for the Computer Science Department."""
@@ -350,13 +360,19 @@ def cs_generate(
         ctx.exit(1)
 
     from uvt_scholarly.predatory import (
-        MDPI_DB_FILE,
-        remove_mdpi_publications,
-        store_mdpi_journals,
+        PREDATORY_DB_FILE,
+        load_predatory_journals,
+        remove_predatory_publications,
+        store_predatory_journals,
     )
 
-    if exclude_mdpi and not MDPI_DB_FILE.exists():
-        store_mdpi_journals(MDPI_DB_FILE)
+    if exclude_predatory and not PREDATORY_DB_FILE.exists():
+        store_predatory_journals(PREDATORY_DB_FILE)
+
+    if exclude_predatory:
+        predatory_journals, predatory_publishers = load_predatory_journals(
+            PREDATORY_DB_FILE
+        )
 
     from uvt_scholarly.citations import add_cited_by
     from uvt_scholarly.scores import add_journal_category
@@ -365,16 +381,20 @@ def cs_generate(
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
         # clean up publications
         pubs = candidate.publications
-        if exclude_mdpi:
-            pubs = remove_mdpi_publications(pubs, MDPI_DB_FILE)
+        if exclude_predatory:
+            pubs = remove_predatory_publications(
+                pubs, predatory_journals, predatory_publishers
+            )
 
         pubs = add_journal_category(pubs, db)
 
         # add citations
         cites = candidate.citations
         if cites:
-            if exclude_mdpi:
-                cites = remove_mdpi_publications(cites, MDPI_DB_FILE)
+            if exclude_predatory:
+                cites = remove_predatory_publications(
+                    cites, predatory_journals, predatory_publishers
+                )
 
             cites = add_journal_category(cites, db)
 

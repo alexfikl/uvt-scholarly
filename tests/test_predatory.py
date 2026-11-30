@@ -62,18 +62,18 @@ def test_parse_mdpi_journals() -> None:
 
 # }}}
 
-# {{{ test_store_mdpi_journals
+# {{{ test_store_predatory_journals
 
 
-def test_store_mdpi_journals(
+def test_store_predatory_journals(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from uvt_scholarly import predatory, utils
     from uvt_scholarly.identifiers import ISSN
     from uvt_scholarly.predatory import (
         Journal,
-        load_mdpi_journals,
-        store_mdpi_journals,
+        load_predatory_journals,
+        store_predatory_journals,
     )
 
     journals = (
@@ -89,22 +89,24 @@ def test_store_mdpi_journals(
     monkeypatch.setattr(
         predatory, "parse_mdpi_journals", lambda *args, **kwargs: journals
     )
+    monkeypatch.setattr(predatory, "parse_beall_journals", lambda *args, **kwargs: ())
+    monkeypatch.setattr(predatory, "parse_beall_publishers", lambda *args, **kwargs: ())
 
-    filename = tmp_path / "mdpi.json"
-    store_mdpi_journals(filename, force=True)
+    filename = tmp_path / "predatory.json"
+    store_predatory_journals(filename, force=True)
 
-    assert load_mdpi_journals(filename) == journals
+    assert load_predatory_journals(filename) == (journals, ())
 
 
-def test_load_mdpi_journals_unsupported_schema(tmp_path: pathlib.Path) -> None:
-    from uvt_scholarly.predatory import load_mdpi_journals
+def test_load_predatory_journals_unsupported_schema(tmp_path: pathlib.Path) -> None:
+    from uvt_scholarly.predatory import load_predatory_journals
     from uvt_scholarly.utils import json_dump
 
-    filename = tmp_path / "mdpi.json"
+    filename = tmp_path / "predatory.json"
     json_dump({"journals": []}, filename)
 
-    with pytest.raises(ValueError, match="unsupported MDPI journal database"):
-        load_mdpi_journals(filename)
+    with pytest.raises(ValueError, match="unsupported predatory database"):
+        load_predatory_journals(filename)
 
 
 # }}}
