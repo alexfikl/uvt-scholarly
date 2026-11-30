@@ -312,7 +312,7 @@ def _load_excludes(
 def load_excludes(
     filename: pathlib.Path,
     *,
-    user_filename: pathlib.Path | None = None,
+    user_filename: pathlib.Path | None = USER_EXCLUDES_DB_FILE,
 ) -> tuple[tuple[Journal, ...], tuple[Publisher, ...]]:
     """Load the excluded journals and publishers from *filename*.
 
@@ -320,19 +320,20 @@ def load_excludes(
     generated ones. The user file uses a simple format:
 
     ```json
-    {"journals": ["Journal Name"], "publishers": ["Publisher Name"]}
+    {
+        "journals": [{"name": "Journal Name", "url": "", "issn": ""}],
+        "publishers": [{"name": "Publisher Name", "url": ""}]
+    }
     ```
 
-    Pass ``user_filename=None`` to skip loading the user file.
+    where the URL and ISSN are optional. If you know the ISSN, it is highly
+    recommended to include it, since it provides better matching.
     """
 
     if not filename.exists():
         raise FileNotFoundError(filename)
 
     journals, publishers = _load_excludes(filename)
-
-    if user_filename is None:
-        user_filename = USER_EXCLUDES_DB_FILE
 
     if user_filename is not None and user_filename.exists():
         user_journals, user_publishers = _load_excludes(user_filename)
@@ -361,14 +362,19 @@ def exclude_publications(
     publishers: tuple[Publisher, ...],
 ) -> tuple[Publication, ...]:
     known_journals = {journal.name.upper() for journal in journals}
+    known_issns = {journal.issn for journal in journals}
     known_publishers = {publisher.name.upper() for publisher in publishers}
 
     result = []
     for pub in pubs:
-        if pub.journal.name.upper() in known_journals:
+        journal = pub.journal
+        if journal.name.upper() in known_journals:
             continue
 
-        publisher = pub.journal.publisher
+        if journal.issn in known_issns or journal.eissn in known_issns:
+            continue
+
+        publisher = journal.publisher
         if publisher is not None and publisher.upper() in known_publishers:
             continue
 
