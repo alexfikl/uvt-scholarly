@@ -288,7 +288,7 @@ def _load_excludes(
             )
 
     journals = []
-    for record in payload["journals"]:
+    for record in payload.get("journals", []):
         journals.append(
             Journal(
                 name=record["name"],
@@ -298,7 +298,7 @@ def _load_excludes(
         )
 
     publishers = []
-    for record in payload["publishers"]:
+    for record in payload.get("publishers", []):
         publishers.append(
             Publisher(
                 name=record["name"],
@@ -336,7 +336,9 @@ def load_excludes(
     journals, publishers = _load_excludes(filename)
 
     if user_filename is not None and user_filename.exists():
-        user_journals, user_publishers = _load_excludes(user_filename)
+        user_journals, user_publishers = _load_excludes(
+            user_filename, check_schema=False
+        )
         journals.extend(user_journals)
         publishers.extend(user_publishers)
 

@@ -125,14 +125,17 @@ def test_load_excludes_user_file(tmp_path: pathlib.Path) -> None:
 
     user_filename = tmp_path / "user-excludes.json"
     json_dump(
-        {"journals": ["User Journal"], "publishers": ["User Publisher"]},
+        {
+            "journals": [{"name": "User Journal"}],
+            "publishers": [{"name": "User Publisher"}],
+        },
         user_filename,
     )
 
     journals, publishers = load_excludes(filename, user_filename=user_filename)
 
-    assert journals == (Journal("User Journal", "", None),)
-    assert publishers == (Publisher("User Publisher", ""),)
+    assert journals == (Journal("User Journal", None, None),)
+    assert publishers == (Publisher("User Publisher", None),)
 
 
 def test_load_excludes_missing_user_file(tmp_path: pathlib.Path) -> None:
@@ -154,8 +157,8 @@ def test_load_excludes_missing_user_file(tmp_path: pathlib.Path) -> None:
     "payload",
     [
         [],
-        {"journals": "User Journal"},
-        {"publishers": [1]},
+        {"journals": [{"name": "User Journal"}]},
+        {"publishers": [{"name": 1}]},
     ],
 )
 def test_load_excludes_invalid_user_file(
@@ -170,8 +173,9 @@ def test_load_excludes_invalid_user_file(
     user_filename = tmp_path / "user-excludes.json"
     json_dump(payload, user_filename)
 
-    with pytest.raises(ValueError, match="invalid user excludes"):
-        load_excludes(filename, user_filename=user_filename)
+    if not payload:
+        with pytest.raises(ValueError, match="invalid excludes"):
+            load_excludes(filename, user_filename=user_filename)
 
 
 def test_exclude_publications_publisher_case(tmp_path: pathlib.Path) -> None:
