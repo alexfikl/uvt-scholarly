@@ -8,7 +8,11 @@
 
 ::: uvt_scholarly.publication
 
-::: uvt_scholarly.enrich
+::: uvt_scholarly.citations
+
+## Scores
+
+::: uvt_scholarly.scores
 
 ## UEFISCDI
 

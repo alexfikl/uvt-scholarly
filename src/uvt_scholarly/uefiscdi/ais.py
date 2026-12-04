@@ -482,6 +482,22 @@ def recategorize_article_influence_score(
     *,
     a_star_percentage: int = 20,
 ) -> tuple[ArticleInfluenceScore, ...]:
+    """Assign journal categories to AIS scores based on quartile and position.
+
+    The top *a_star_percentage* percent of the Q1 entries are assigned to the
+    S category, while the remaining entries are assigned to A, B, C and D
+    based on their quartile and position, following the UEFISCDI rules.
+
+    Parameters:
+        a_star_percentage: Percentage of Q1 journals assigned to the S category.
+
+    Returns:
+        The scores with their ``category`` field updated.
+
+    Raises:
+        ValueError: if *a_star_percentage* is not in :math:`(0, 100)`, or if
+            a subject category has no Q1 entries.
+    """
     if not 0 < a_star_percentage < 100:
         raise ValueError(
             f"'a_star_percentage' should be in (0, 100): {a_star_percentage}"
