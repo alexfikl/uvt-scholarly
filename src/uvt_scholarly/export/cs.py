@@ -954,7 +954,7 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
         )
 
     for pub in candidate.publications:
-        pub = update_citations(pub)  # ruff:ignore[redefined-loop-name]
+        pub = update_citations(pub)  # ruff:ignore[redefined-for-or-with-target]
         if pub.dtype in {DocumentType.Book, DocumentType.BookChapter}:
             books.append(pub)
         elif pub.dtype == DocumentType.ProceedingsPaper:

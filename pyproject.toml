@@ -90,22 +90,22 @@ lint.select = [
     "W",   # flake8
 ]
 lint.ignore = [
-    "assert",                                    # assert
-    "exec-builtin",                              # exec-builtin
-    "import-outside-top-level",                  # import-outside-top-level
-    "invalid-argument-name",                     # non-lowercase-argument
-    "magic-value-comparison",                    # magic-value-comparison
-    "module-import-not-at-top-of-file",          # module-import-not-at-top-of-file
-    "non-lowercase-variable-in-function",        # non-lowercase-variable-in-function
-    "single-line-implicit-string-concatenation", # single-line-implicit-string-concatenation
-    "stdlib-module-shadowing",                   # shadowing-builtin-module
-    "too-many-arguments",                        # too-many-arguments
-    "too-many-branches",                         # too-many-branches
-    "too-many-locals",                           # too-many-variables
-    "too-many-positional-arguments",             # too-many-arguments
-    "too-many-return-statements",                # too-many-return-statements
-    "too-many-statements",                       # too-many-statements
-    "too-many-statements-in-try-clause",         # too-many-statements-try-except
+    "assert",
+    "exec",
+    "import-outside-top-level",
+    "magic-value-comparison",
+    "module-import-not-at-top-of-file",
+    "non-lowercase-parameter-name",
+    "non-lowercase-variable-in-function",
+    "single-line-implicit-string-concatenation",
+    "stdlib-module-shadowing",
+    "too-many-branches",
+    "too-many-locals",
+    "too-many-parameters",
+    "too-many-positional-parameters",
+    "too-many-return-statements",
+    "too-many-statements",
+    "too-many-statements-in-try-clause",
 ]
 lint.flake8-quotes.docstring-quotes = "double"
 lint.flake8-quotes.inline-quotes = "double"

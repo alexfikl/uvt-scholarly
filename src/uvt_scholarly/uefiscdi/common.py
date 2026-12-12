@@ -477,7 +477,7 @@ class Database(Generic[ScoreT]):
             f"""
             INSERT INTO {self.name} (year, {columns})
             VALUES (?, {values})
-            """,  # ruff:ignore[hardcoded-sql-expression]
+            """,  # ruff:ignore[suspicious-sql-string-construction]
             ((year, *astuple(r)) for r in rif),
         )
 
@@ -496,7 +496,7 @@ class Database(Generic[ScoreT]):
             SELECT max(category)
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year == ?
-            """,  # ruff:ignore[hardcoded-sql-expression]
+            """,  # ruff:ignore[suspicious-sql-string-construction]
             (str(text), str(text), year),
         )
 
@@ -532,7 +532,7 @@ class Database(Generic[ScoreT]):
             SELECT MAX(score)
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year >= ?
-            """,  # ruff:ignore[hardcoded-sql-expression]
+            """,  # ruff:ignore[suspicious-sql-string-construction]
             (str(text), str(text), UEFISCDI_LATEST_YEAR - past),
         )
 

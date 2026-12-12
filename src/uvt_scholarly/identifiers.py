@@ -45,7 +45,7 @@ ARXIV_PREFIX = "arXiv"
 
 
 @dataclass(frozen=True)
-class arXiv(ABC):  # ruff:ignore[invalid-class-name]
+class arXiv(ABC):  # ruff:ignore[non-camel-case-class-name]
     """An [arXiv](https://arxiv.org) identifier."""
 
     year: int

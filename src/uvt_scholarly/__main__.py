@@ -36,7 +36,7 @@ SUPPORTED_SOURCES = {"wos"}
 @click.pass_context
 def main(
     ctx: click.Context,
-    quiet: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    quiet: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     if quiet:
         import logging
@@ -64,7 +64,7 @@ def main(
 @click.pass_context
 def download(
     ctx: click.Context,
-    force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Download required scores and rankings to generate documents."""
     from uvt_scholarly.uefiscdi import UEFISCDI_CACHE_DIR, UEFISCDI_DB_FILE
@@ -192,8 +192,8 @@ def math_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    force_exclude: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
-    force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force_exclude: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
+    force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Generate citation data for the Mathematics Department."""
 
@@ -331,8 +331,8 @@ def cs_generate(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    force_exclude: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
-    force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force_exclude: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
+    force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Generate citation data for the Computer Science Department."""
 
@@ -447,7 +447,7 @@ def wos_merge(
     ctx: click.Context,
     paths: tuple[pathlib.Path, ...],
     outfile: pathlib.Path | None,
-    force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Merge multiple Web of Science exports."""
 
@@ -516,7 +516,7 @@ def wos_filter(
     ctx: click.Context,
     filename: pathlib.Path,
     outfile: pathlib.Path | None,
-    force: bool,  # ruff:ignore[boolean-type-hint-positional-argument]
+    force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Remove publications that have invalid metadata."""
 

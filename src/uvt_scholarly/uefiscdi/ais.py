@@ -611,7 +611,7 @@ class ArticleInfluenceScoreDatabase(Database):
                 score, quartile, position, category
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year = ?
-            """,  # ruff:ignore[hardcoded-sql-expression]
+            """,  # ruff:ignore[suspicious-sql-string-construction]
             (str(text), str(text), year),
         )
 
