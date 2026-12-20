@@ -24,7 +24,7 @@ black:
 [doc('Run pyproject-fmt over the configuration')]
 pyproject:
     {{ PYTHON }} -m pyproject_fmt \
-        --indent 4 --max-supported-python '3.14' \
+        --indent 4 --max-supported-python '3.15' \
         pyproject.toml
     @echo -e "\e[1;32mpyproject clean!\e[0m"
 
@@ -66,26 +66,26 @@ REQUIREMENTS_DIR := ".ci"
 
 [private]
 requirements_build_txt:
-    uv pip compile --upgrade --universal --python-version "3.11" \
+    uv pip compile --upgrade --universal --python-version "3.12" \
         -o {{ REQUIREMENTS_DIR }}/requirements-build.txt \
         {{ REQUIREMENTS_DIR }}/requirements-build.in
 
 [private]
 requirements_test_txt:
-    uv pip compile --upgrade --universal --python-version '3.11' \
+    uv pip compile --upgrade --universal --python-version '3.12' \
         --group test --group bibtex \
         -o {{ REQUIREMENTS_DIR }}/requirements-test.txt \
         pyproject.toml
 
 [private]
 requirements_docs_txt:
-    uv pip compile --upgrade --universal --python-version '3.11' \
+    uv pip compile --upgrade --universal --python-version '3.12' \
         --group docs \
         -o docs/requirements.txt pyproject.toml
 
 [private]
 requirements_txt:
-    uv pip compile --upgrade --universal --python-version '3.11' \
+    uv pip compile --upgrade --universal --python-version '3.12' \
         -o requirements.txt pyproject.toml
 
 [doc('Pin dependency versions to requirements.txt')]
