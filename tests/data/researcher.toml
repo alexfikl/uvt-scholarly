@@ -248,7 +248,7 @@ description = "Awarded for contributions to numerical analysis."
 
 # C5 recommendation letters.
 [[candidate.recommendations]]
-position = "Professor"
+position = "prof"
 name = "Jane Doe"
 university = "UVT"
 email = "jane@example.com"

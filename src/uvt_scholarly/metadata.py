@@ -641,10 +641,14 @@ def _parse_awards_v1(entries: Sequence[dict[str, Any]]) -> tuple[Award, ...]:
 class Recommendation:
     """A recommendation letter."""
 
-    position: str
+    position: Position
     name: str
     university: str
     email: str
+
+    @property
+    def position_name(self) -> str:
+        return POSITION_NAME[self.position]
 
 
 def _parse_recommendations_v1(
@@ -661,7 +665,7 @@ def _parse_recommendations_v1(
         try:
             recommendations.append(
                 Recommendation(
-                    position=str(d["position"]).strip(),
+                    position=ID_TO_POSITION[str(d["position"]).strip().lower()],
                     name=name,
                     university=str(d["university"]).strip(),
                     email=str(d["email"]).strip(),
