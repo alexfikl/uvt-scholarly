@@ -418,7 +418,7 @@ PUBLICATION_FIELD_NAMES = (
     "Nr. Crt.",
     "Articol - referință bibliografică",
     "Publicat în ultimii 7 ani",
-    "SRI revistă",
+    "AIS revistă",
     "Nr. autori",
     "Scor",
 )
@@ -427,7 +427,7 @@ CITATION_FIELD_NAMES = (
     "Nr. Crt.",
     "Articol citat",
     "Revista și articolul în care a fost citat",
-    "SRI revistă",
+    "AIS revistă",
 )
 
 
