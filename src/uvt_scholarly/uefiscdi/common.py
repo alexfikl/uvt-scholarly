@@ -7,7 +7,7 @@ import enum
 import sqlite3
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, fields
-from typing import TYPE_CHECKING, ClassVar, Generic, TypeVar
+from typing import TYPE_CHECKING, ClassVar
 
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
@@ -290,15 +290,12 @@ class Score(ABC):
         return True
 
 
-ScoreT = TypeVar("ScoreT", bound=Score)
-"""An invariant [typing.TypeVar][] for [Score][]."""
-
 # }}}
 
 # {{{ XLSXParser
 
 
-class XLSXParser(Generic[ScoreT], ABC):
+class XLSXParser[ScoreT: Score](ABC):
     """A parser / reader for XLSX score files from the UEFISCDI."""
 
     @property
@@ -408,7 +405,7 @@ def astuple(score: Score) -> tuple[object, ...]:
     return tuple(result)
 
 
-class Database(Generic[ScoreT]):
+class Database[ScoreT: Score]:
     """A context manager that can be used to add scores to a [sqlite3][] database.
 
     This class will handle creating the database from a given schema and an
