@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from uvt_scholarly.core import ConferenceRank
-    from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
+    from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCID, ResearcherID
     from uvt_scholarly.scores import JournalCategory, JournalScore
 
 log = make_logger(__name__)
@@ -43,8 +43,8 @@ class Author:
     """
     researcherid: ResearcherID | None = None
     """The [ResearcherID](https://en.wikipedia.org/wiki/ResearcherID) for the author."""
-    orcid: ORCiD | None = None
-    """The [ORCiD](https://orcid.org/) for the author."""
+    orcid: ORCID | None = None
+    """The [ORCID](https://orcid.org/) for the author."""
 
 
 # }}}

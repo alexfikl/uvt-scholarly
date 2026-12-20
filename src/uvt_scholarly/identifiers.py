@@ -713,7 +713,7 @@ class ISSN:
 # }}}
 
 
-# {{{ ORCiD
+# {{{ ORCID
 
 ORCID_ISNI_RANGES = (
     (15_000_000, 35_000_000),
@@ -733,11 +733,11 @@ ORCID_URL_PREFIXES = ("http://orcid.org/", "https://orcid.org/")
 
 
 @dataclass(frozen=True, slots=True)
-class ORCiD:
-    """A parsed [ORCiD](https://en.wikipedia.org/wiki/ORCID)."""
+class ORCID:
+    """A parsed [ORCID](https://en.wikipedia.org/wiki/ORCID)."""
 
     parts: tuple[str, str, str, str]
-    """The four parts of the ORCiD, which generally has the form
+    """The four parts of the ORCID, which generally has the form
     `NNNN-NNNN-NNNN-NNNN`.
     """
 
@@ -748,11 +748,11 @@ class ORCiD:
         return f"{type(self).__name__}('{self}')"
 
     @staticmethod
-    def from_string(orcid: str) -> ORCiD:
-        """Convert some text into an [ORCiD][] instance.
+    def from_string(orcid: str) -> ORCID:
+        """Convert some text into an [ORCID][] instance.
 
         Some basic structural checks are performed on the input string to ensure
-        that it can represents a `ORCiD` (e.g. length of parts).
+        that it can represents a `ORCID` (e.g. length of parts).
         """
 
         orcid = orcid.strip()
@@ -763,25 +763,25 @@ class ORCiD:
 
         if "-" not in orcid:
             raise ValueError(
-                f"no dash in ORCiD (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
+                f"no dash in ORCID (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
             )
 
         parts = [part.strip().upper() for part in orcid.split("-")]
         if len(parts) != 4:
             raise ValueError(
-                f"incorrect parts in ORCiD (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
+                f"incorrect parts in ORCID (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
             )
 
         if any(len(part) != 4 for part in parts):
             raise ValueError(
-                f"incorrect part sizes in ORCiD (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
+                f"incorrect part sizes in ORCID (format NNNN-NNNN-NNNN-NNNN): {orcid!r}"
             )
 
-        return ORCiD((parts[0], parts[1], parts[2], parts[3]))
+        return ORCID((parts[0], parts[1], parts[2], parts[3]))
 
     @property
     def is_valid(self) -> bool:
-        """*True* if the [ORCiD][] is valid."""
+        """*True* if the [ORCID][] is valid."""
 
         if any(len(part) != 4 for part in self.parts):
             return False

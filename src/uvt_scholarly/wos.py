@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCiD, ResearcherID
+from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCID, ResearcherID
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import (
     Author,
@@ -270,7 +270,7 @@ def parse_rids(
     return result
 
 
-def parse_orcids(text: str, *, sep: str = ";") -> dict[tuple[str, str | None], ORCiD]:
+def parse_orcids(text: str, *, sep: str = ";") -> dict[tuple[str, str | None], ORCID]:
     result = {}
     for value in text.split(sep):
         if "/" not in value:
@@ -279,7 +279,7 @@ def parse_orcids(text: str, *, sep: str = ";") -> dict[tuple[str, str | None], O
         name, oid = value.split("/")
         last_name, *_, first_name = [part.strip() for part in name.split(",")]
 
-        result[last_name, first_name[0]] = ORCiD.from_string(oid)
+        result[last_name, first_name[0]] = ORCID.from_string(oid)
 
     return result
 

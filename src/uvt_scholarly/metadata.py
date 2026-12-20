@@ -8,7 +8,7 @@ import pathlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from uvt_scholarly.identifiers import GoogleScholarID, ORCiD, ResearcherID, ScopusID
+from uvt_scholarly.identifiers import ORCID, GoogleScholarID, ResearcherID, ScopusID
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.qs import UNIVERSITY_RANKING_ID, UniversityRanking
 
@@ -737,7 +737,7 @@ class Candidate:
     recommendations: tuple[Recommendation, ...]
 
     email: str | None = None
-    orcid: ORCiD | None = None
+    orcid: ORCID | None = None
     researcher_id: ResearcherID | None = None
     scopus_id: ScopusID | None = None
     google_scholar_id: GoogleScholarID | None = None
@@ -796,7 +796,7 @@ def _read_candidate_v1(
 
     orcid = None
     if orcid_raw is not None:
-        orcid = ORCiD.from_string(orcid_raw)
+        orcid = ORCID.from_string(orcid_raw)
 
     researcher_id = None
     if researcher_id_raw is not None:

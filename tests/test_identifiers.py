@@ -249,15 +249,15 @@ TEST_ORCID_INVALID = (
 
 
 def test_orcid() -> None:
-    from uvt_scholarly.identifiers import ORCiD
+    from uvt_scholarly.identifiers import ORCID
 
     for value in TEST_ORCID_VALID:
-        orcid = ORCiD.from_string(value)
+        orcid = ORCID.from_string(value)
         assert str(orcid) == value
 
     for value in TEST_ORCID_INVALID:
         try:
-            orcid = ORCiD.from_string(value)
+            orcid = ORCID.from_string(value)
             is_valid = orcid.is_valid
         except ValueError:
             is_valid = False
@@ -265,21 +265,21 @@ def test_orcid() -> None:
         assert not is_valid, value
 
     with pytest.raises(ValueError, match="no dash"):
-        ORCiD.from_string("0000000100000000")
+        ORCID.from_string("0000000100000000")
 
     with pytest.raises(ValueError, match="incorrect parts"):
-        ORCiD.from_string("0000-0001-0000")
+        ORCID.from_string("0000-0001-0000")
 
     with pytest.raises(ValueError, match="incorrect part sizes"):
-        ORCiD.from_string("0000-0001-0000-000")
+        ORCID.from_string("0000-0001-0000-000")
 
     # check case insensitive
-    orcid = ORCiD.from_string("0000-0002-1694-233x")
+    orcid = ORCID.from_string("0000-0002-1694-233x")
     assert orcid.is_valid
 
 
 def test_orcid_url() -> None:
-    from uvt_scholarly.identifiers import ORCiD
+    from uvt_scholarly.identifiers import ORCID
 
     for value in (
         "https://orcid.org/0000-0002-1825-0097",
@@ -287,12 +287,12 @@ def test_orcid_url() -> None:
         "HTTPS://ORCID.ORG/0000-0002-1825-0097",
         "  https://orcid.org/0000-0002-1825-0097  ",
     ):
-        orcid = ORCiD.from_string(value)
+        orcid = ORCID.from_string(value)
         assert str(orcid) == "0000-0002-1825-0097", value
         assert orcid.is_valid, value
 
     with pytest.raises(ValueError, match="incorrect part sizes"):
-        ORCiD.from_string("https://example.com/0000-0002-1825-0097")
+        ORCID.from_string("https://example.com/0000-0002-1825-0097")
 
 
 # }}}
