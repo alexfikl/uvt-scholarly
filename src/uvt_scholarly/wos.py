@@ -814,26 +814,30 @@ def filter_csv_publications(
     1. Both the ISSN and eISSN need to be valid (or *None*).
     2. The DOI should be valid.
     3. If *db* is given, the journal for each publication is looked up in an
-       UEFISCDI [Database][uvt_scholarly.uefiscdi.Database]. Publications whose
-       journal is not found are removed.
+       UEFISCDI AIS [Database][uvt_scholarly.uefiscdi.Database]. Publications
+       whose journal is not found are removed.
 
     Parameters:
         filename: An input CSV file to filter publications from.
         outfile: The output CSV file to write the results to.
-        db: If given, an UEFISCDI [Database][uvt_scholarly.uefiscdi.Database]
+        db: If given, an UEFISCDI AIS [Database][uvt_scholarly.uefiscdi.Database]
             used to check that each journal has a score.
         overwrite: If *False*, raise if *outfile* already exists.
 
     Raises:
         FileNotFoundError: if *filename* does not exist.
         FileExistsError: if *outfile* exists and *overwrite* is *False*.
-        ValueError: if the input file does not have column names.
+        ValueError: if the input file does not have column names or *db* is not
+            an AIS database.
     """
     if not filename.exists():
         raise FileNotFoundError(filename)
 
     if not overwrite and outfile.exists():
         raise FileExistsError(outfile)
+
+    if db is not None and db.score_type != JournalScore.AIS:
+        raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
 
     import csv
 
@@ -888,10 +892,11 @@ def filter_csv_publications(
                 issn = issn or eissn
                 assert issn is not None
 
-                ris = db.max_score_by_issn(issn)
-                if ris is None:
+                score = db.max_score_by_issn(issn)
+                if score is None:
                     log.warning(
-                        "Entry does not appear in the RIS database:\n\t'%s'\n\t%s",
+                        "Entry does not appear in the %s database:\n\t'%s'\n\t%s",
+                        db.score_type.name,
                         title,
                         journal,
                     )
