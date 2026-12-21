@@ -125,14 +125,34 @@ C2\_UVT &
     if criteria.min_c2_uvt_courses else '--'} &
 \TplVar{'{:d}'.format(summary.c2_uvt_courses) if summary.c2_uvt_courses else '--'} \\\hline
 C3\_UVT &
-\TplVar{criteria | format_c3_uvt_standard} &
+\TplBlock{if not criteria.min_c3_uvt_projects-}
+\TplBlock{-if criteria.min_c3_uvt_director_projects-}
+$\ge$ \TplVar{criteria.min_c3_uvt_director_projects} (director)
+\TplBlock{-else-}
+--
+\TplBlock{-endif-}
+\TplBlock{-elif criteria.min_c3_uvt_director_projects == criteria.min_c3_uvt_projects-}
+$\ge$ \TplVar{criteria.min_c3_uvt_projects} (director)
+\TplBlock{-elif criteria.min_c3_uvt_director_projects-}
+$\ge$ \TplVar{criteria.min_c3_uvt_projects} sau $\ge$ \TplVar{criteria.min_c3_uvt_director_projects} (director)
+\TplBlock{-else-}
+$\ge$ \TplVar{criteria.min_c3_uvt_projects}
+\TplBlock{-endif} &
 \TplVar{'{:d}'.format(summary.c3_uvt_grants) if summary.c3_uvt_grants else '--'}\TplVar{' ({:d} director)'.format(summary.c3_uvt_director_grants) if summary.c3_uvt_director_grants else ''} \\\hline
 C4\_UVT &
 \TplVar{'$\\ge {}$'.format(criteria.min_c4_uvt_publications)
     if criteria.min_c4_uvt_publications else '--'} &
 \TplVar{'{:d}'.format(summary.c4_uvt_publications) if summary.c4_uvt_publications else '--'} \\\hline
 C5\_UVT &
-\TplVar{criteria | format_c5_uvt_standard} &
+\TplBlock{if criteria.min_c5_uvt_recommendations-}
+\TplBlock{-if criteria.c5_uvt_recommender_positions | length == 1-}
+$\ge$ \TplVar{criteria.min_c5_uvt_recommendations} (doar de la profesor)
+\TplBlock{-else-}
+$\ge$ \TplVar{criteria.min_c5_uvt_recommendations} (de la conferențiar sau profesor)
+\TplBlock{-endif-}
+\TplBlock{-else-}
+--
+\TplBlock{-endif} &
 \TplVar{'{:d}'.format(summary.c5_uvt_recommendations) if summary.c5_uvt_recommendations else '--'} \\\hline
 \end{tabular}
 \end{center}

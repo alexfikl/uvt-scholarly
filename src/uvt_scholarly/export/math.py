@@ -148,50 +148,6 @@ def filter_latex_format_grant(grant: Grant) -> str:
     return ", ".join(parts)
 
 
-def filter_latex_format_c3_uvt_standard(criteria: Criteria) -> str:
-    if not criteria.min_c3_uvt_projects:
-        if criteria.min_c3_uvt_director_projects:
-            return f"$\\ge {criteria.min_c3_uvt_director_projects}$ (director)"
-        return "--"
-
-    if criteria.min_c3_uvt_director_projects == criteria.min_c3_uvt_projects:
-        return f"$\\ge {criteria.min_c3_uvt_projects}$ (director)"
-
-    if criteria.min_c3_uvt_director_projects:
-        return (
-            f"$\\ge {criteria.min_c3_uvt_projects}$ sau "
-            f"$\\ge {criteria.min_c3_uvt_director_projects}$ (director)"
-        )
-
-    return f"$\\ge {criteria.min_c3_uvt_projects}$"
-
-
-def filter_latex_format_c5_uvt_standard(criteria: Criteria) -> str:
-    if not criteria.min_c5_uvt_recommendations:
-        return "--"
-
-    positions = set(criteria.c5_uvt_recommender_positions)
-    if positions == {Position.Professor}:
-        return (
-            f"$\\ge {criteria.min_c5_uvt_recommendations}$ "
-            "(doar de la profesor)"  # spell: disable
-        )
-
-    if positions == {Position.Professor, Position.AssociateProfessor}:
-        return (
-            f"$\\ge {criteria.min_c5_uvt_recommendations}$ "
-            "(de la conferențiar sau profesor)"  # spell: disable
-        )
-
-    if not positions:
-        return f"$\\ge {criteria.min_c5_uvt_recommendations}$"
-
-    names = " sau ".join(
-        POSITION_NAME[p].lower() for p in criteria.c5_uvt_recommender_positions
-    )
-    return f"$\\ge {criteria.min_c5_uvt_recommendations}$ (de la {names})"
-
-
 def filter_csv_format_pub(pub: Publication) -> str:
     parts: list[str] = []
 
@@ -683,8 +639,6 @@ def export_publications_latex(
         "format_pub": lambda pub: filter_latex_format_pub(pub, candidate.last_name),
         "format_book": lambda pub: filter_latex_format_book(pub, candidate.last_name),
         "format_grant": filter_latex_format_grant,
-        "format_c3_uvt_standard": filter_latex_format_c3_uvt_standard,
-        "format_c5_uvt_standard": filter_latex_format_c5_uvt_standard,
         "is_recent": filter_latex_is_recent,
         "get_score": filter_get_score,
         "get_average_score": filter_get_average_score
