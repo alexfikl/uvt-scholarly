@@ -132,8 +132,7 @@ C4\_UVT &
     if criteria.min_c4_uvt_publications else '--'} &
 \TplVar{'{:d}'.format(summary.c4_uvt_publications) if summary.c4_uvt_publications else '--'} \\\hline
 C5\_UVT &
-\TplVar{'$\\ge {}$'.format(criteria.min_c5_uvt_recommendations)
-    if criteria.min_c5_uvt_recommendations else '--'} &
+\TplVar{criteria | format_c5_uvt_standard} &
 \TplVar{'{:d}'.format(summary.c5_uvt_recommendations) if summary.c5_uvt_recommendations else '--'} \\\hline
 \end{tabular}
 \end{center}

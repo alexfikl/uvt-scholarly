@@ -166,6 +166,32 @@ def filter_latex_format_c3_uvt_standard(criteria: Criteria) -> str:
     return f"$\\ge {criteria.min_c3_uvt_projects}$"
 
 
+def filter_latex_format_c5_uvt_standard(criteria: Criteria) -> str:
+    if not criteria.min_c5_uvt_recommendations:
+        return "--"
+
+    positions = set(criteria.c5_uvt_recommender_positions)
+    if positions == {Position.Professor}:
+        return (
+            f"$\\ge {criteria.min_c5_uvt_recommendations}$ "
+            "(doar de la profesor)"  # spell: disable
+        )
+
+    if positions == {Position.Professor, Position.AssociateProfessor}:
+        return (
+            f"$\\ge {criteria.min_c5_uvt_recommendations}$ "
+            "(de la conferențiar sau profesor)"  # spell: disable
+        )
+
+    if not positions:
+        return f"$\\ge {criteria.min_c5_uvt_recommendations}$"
+
+    names = " sau ".join(
+        POSITION_NAME[p].lower() for p in criteria.c5_uvt_recommender_positions
+    )
+    return f"$\\ge {criteria.min_c5_uvt_recommendations}$ (de la {names})"
+
+
 def filter_csv_format_pub(pub: Publication) -> str:
     parts: list[str] = []
 
@@ -264,6 +290,8 @@ class Criteria:
     """Minimum number of publications."""
     min_c5_uvt_recommendations: int
     """Minimum number of recommendation letters for the position."""
+    c5_uvt_recommender_positions: tuple[Position, ...]
+    """Positions whose recommendation letters are accepted for C5_UVT."""
 
     @property
     def position_name(self) -> str:
@@ -272,21 +300,97 @@ class Criteria:
 
 MIN_CRITERIA_FOR_POSITION = {
     # academic
-    Position.Professor: Criteria(Position.Professor, 5.0, 2.5, 12, 2, 1, 2, 2, 0, 2),
+    Position.Professor: Criteria(
+        position=Position.Professor,
+        min_ais=5.0,
+        min_recent_ais=2.5,
+        min_citations=12,
+        min_c1_uvt_books=2,
+        min_c2_uvt_courses=1,
+        min_c3_uvt_projects=2,
+        min_c3_uvt_director_projects=2,
+        min_c4_uvt_publications=0,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor,),
+    ),
     Position.AssociateProfessor: Criteria(
-        Position.AssociateProfessor, 2.5, 1.5, 6, 1, 1, 2, 1, 0, 2
+        position=Position.AssociateProfessor,
+        min_ais=2.5,
+        min_recent_ais=1.5,
+        min_citations=6,
+        min_c1_uvt_books=1,
+        min_c2_uvt_courses=1,
+        min_c3_uvt_projects=2,
+        min_c3_uvt_director_projects=1,
+        min_c4_uvt_publications=0,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
     Position.AssistantProfessor: Criteria(
-        Position.AssistantProfessor, 1.0, 0.0, 0, 0, 0, 0, 0, 5, 2
+        position=Position.AssistantProfessor,
+        min_ais=1.0,
+        min_recent_ais=0.0,
+        min_citations=0,
+        min_c1_uvt_books=0,
+        min_c2_uvt_courses=0,
+        min_c3_uvt_projects=0,
+        min_c3_uvt_director_projects=0,
+        min_c4_uvt_publications=5,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
-    Position.Assistant: Criteria(Position.Assistant, 0.0, 0.0, 0, 0, 0, 0, 0, 3, 2),
+    Position.Assistant: Criteria(
+        position=Position.Assistant,
+        min_ais=0.0,
+        min_recent_ais=0.0,
+        min_citations=0,
+        min_c1_uvt_books=0,
+        min_c2_uvt_courses=0,
+        min_c3_uvt_projects=0,
+        min_c3_uvt_director_projects=0,
+        min_c4_uvt_publications=3,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
+    ),
     # research
     Position.SeniorResearcher: Criteria(
-        Position.SeniorResearcher, 5.0, 2.5, 12, 2, 1, 2, 2, 0, 2
+        position=Position.SeniorResearcher,
+        min_ais=5.0,
+        min_recent_ais=2.5,
+        min_citations=12,
+        min_c1_uvt_books=2,
+        min_c2_uvt_courses=1,
+        min_c3_uvt_projects=2,
+        min_c3_uvt_director_projects=2,
+        min_c4_uvt_publications=0,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor,),
     ),
-    Position.Researcher: Criteria(Position.Researcher, 2.5, 1.5, 6, 1, 1, 2, 1, 0, 2),
+    Position.Researcher: Criteria(
+        position=Position.Researcher,
+        min_ais=2.5,
+        min_recent_ais=1.5,
+        min_citations=6,
+        min_c1_uvt_books=1,
+        min_c2_uvt_courses=1,
+        min_c3_uvt_projects=2,
+        min_c3_uvt_director_projects=1,
+        min_c4_uvt_publications=0,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
+    ),
     Position.JuniorResearcher: Criteria(
-        Position.JuniorResearcher, 1.0, 0.0, 0, 0, 0, 0, 0, 5, 2
+        position=Position.JuniorResearcher,
+        min_ais=1.0,
+        min_recent_ais=0.0,
+        min_citations=0,
+        min_c1_uvt_books=0,
+        min_c2_uvt_courses=0,
+        min_c3_uvt_projects=0,
+        min_c3_uvt_director_projects=0,
+        min_c4_uvt_publications=5,
+        min_c5_uvt_recommendations=2,
+        c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
 }
 """A mapping of positions to their minimum criteria."""
@@ -310,6 +414,7 @@ authors of each publication.
 
 @dataclass(frozen=True)
 class ScoreSummary:
+    target: Position
     ais: float
     recent_ais: float
     total_citations: int
@@ -342,7 +447,12 @@ class ScoreSummary:
 
     @property
     def c5_uvt_recommendations(self) -> int:
-        return len(self.recommendations)
+        criteria = MIN_CRITERIA_FOR_POSITION[self.target]
+        return sum(
+            1
+            for rec in self.recommendations
+            if rec.position in criteria.c5_uvt_recommender_positions
+        )
 
 
 def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
@@ -423,6 +533,7 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
             )
 
     return ScoreSummary(
+        target=candidate.target,
         ais=total_ais,
         recent_ais=recent_total_ais,
         total_citations=total_citations,
@@ -573,6 +684,7 @@ def export_publications_latex(
         "format_book": lambda pub: filter_latex_format_book(pub, candidate.last_name),
         "format_grant": filter_latex_format_grant,
         "format_c3_uvt_standard": filter_latex_format_c3_uvt_standard,
+        "format_c5_uvt_standard": filter_latex_format_c5_uvt_standard,
         "is_recent": filter_latex_is_recent,
         "get_score": filter_get_score,
         "get_average_score": filter_get_average_score
