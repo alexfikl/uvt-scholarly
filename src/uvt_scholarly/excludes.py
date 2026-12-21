@@ -364,20 +364,28 @@ def exclude_publications(
     publishers: tuple[Publisher, ...],
 ) -> tuple[Publication, ...]:
     known_journals = {journal.name.upper() for journal in journals}
-    known_issns = {journal.issn for journal in journals}
+    known_issns = {journal.issn for journal in journals if journal.issn}
     known_publishers = {publisher.name.upper() for publisher in publishers}
 
     result = []
     for pub in pubs:
         journal = pub.journal
         if journal.name.upper() in known_journals:
+            log.warning("Excluding '%s' from journal '%s'.", pub.title, journal)
             continue
 
         if journal.issn in known_issns or journal.eissn in known_issns:
+            log.warning(
+                "Excluding '%s' from journal '%s' (ISSN:%s).",
+                pub.title,
+                journal,
+                journal.issn or journal.eissn,
+            )
             continue
 
         publisher = journal.publisher
         if publisher is not None and publisher.upper() in known_publishers:
+            log.warning("Excluding '%s' from publisher '%s'.", pub.title, publisher)
             continue
 
         result.append(pub)
