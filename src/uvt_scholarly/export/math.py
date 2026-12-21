@@ -12,6 +12,7 @@ from uvt_scholarly.metadata import (
     GRANT_ROLE_NAME,
     POSITION_NAME,
     Candidate,
+    GrantRole,
     Position,
     Recommendation,
 )
@@ -147,6 +148,24 @@ def filter_latex_format_grant(grant: Grant) -> str:
     return ", ".join(parts)
 
 
+def filter_latex_format_c3_uvt_standard(criteria: Criteria) -> str:
+    if not criteria.min_c3_uvt_projects:
+        if criteria.min_c3_uvt_director_projects:
+            return f"$\\ge {criteria.min_c3_uvt_director_projects}$ (director)"
+        return "--"
+
+    if criteria.min_c3_uvt_director_projects == criteria.min_c3_uvt_projects:
+        return f"$\\ge {criteria.min_c3_uvt_projects}$ (director)"
+
+    if criteria.min_c3_uvt_director_projects:
+        return (
+            f"$\\ge {criteria.min_c3_uvt_projects}$ sau "
+            f"$\\ge {criteria.min_c3_uvt_director_projects}$ (director)"
+        )
+
+    return f"$\\ge {criteria.min_c3_uvt_projects}$"
+
+
 def filter_csv_format_pub(pub: Publication) -> str:
     parts: list[str] = []
 
@@ -239,6 +258,8 @@ class Criteria:
     domain. Only publishers recognized by CNCSIS are allowed."""
     min_c3_uvt_projects: int
     """Minimum number of participations in research grants."""
+    min_c3_uvt_director_projects: int
+    """Minimum number of participations in research grants as director."""
     min_c4_uvt_publications: int
     """Minimum number of publications."""
     min_c5_uvt_recommendations: int
@@ -251,21 +272,21 @@ class Criteria:
 
 MIN_CRITERIA_FOR_POSITION = {
     # academic
-    Position.Professor: Criteria(Position.Professor, 5.0, 2.5, 12, 2, 1, 2, 0, 2),
+    Position.Professor: Criteria(Position.Professor, 5.0, 2.5, 12, 2, 1, 2, 2, 0, 2),
     Position.AssociateProfessor: Criteria(
-        Position.AssociateProfessor, 2.5, 1.5, 6, 1, 1, 1, 0, 2
+        Position.AssociateProfessor, 2.5, 1.5, 6, 1, 1, 2, 1, 0, 2
     ),
     Position.AssistantProfessor: Criteria(
-        Position.AssistantProfessor, 1.0, 0.0, 0, 0, 0, 0, 5, 2
+        Position.AssistantProfessor, 1.0, 0.0, 0, 0, 0, 0, 0, 5, 2
     ),
-    Position.Assistant: Criteria(Position.Assistant, 0.0, 0.0, 0, 0, 0, 0, 3, 2),
+    Position.Assistant: Criteria(Position.Assistant, 0.0, 0.0, 0, 0, 0, 0, 0, 3, 2),
     # research
     Position.SeniorResearcher: Criteria(
-        Position.SeniorResearcher, 5.0, 2.5, 12, 2, 1, 2, 0, 2
+        Position.SeniorResearcher, 5.0, 2.5, 12, 2, 1, 2, 2, 0, 2
     ),
-    Position.Researcher: Criteria(Position.Researcher, 2.5, 1.5, 6, 1, 1, 1, 0, 2),
+    Position.Researcher: Criteria(Position.Researcher, 2.5, 1.5, 6, 1, 1, 2, 1, 0, 2),
     Position.JuniorResearcher: Criteria(
-        Position.JuniorResearcher, 1.0, 0.0, 0, 0, 0, 0, 5, 2
+        Position.JuniorResearcher, 1.0, 0.0, 0, 0, 0, 0, 0, 5, 2
     ),
 }
 """A mapping of positions to their minimum criteria."""
@@ -310,6 +331,10 @@ class ScoreSummary:
     @property
     def c3_uvt_grants(self) -> int:
         return len(self.grants)
+
+    @property
+    def c3_uvt_director_grants(self) -> int:
+        return sum(1 for grant in self.grants if grant.role == GrantRole.Director)
 
     @property
     def c4_uvt_publications(self) -> int:
@@ -547,6 +572,7 @@ def export_publications_latex(
         "format_pub": lambda pub: filter_latex_format_pub(pub, candidate.last_name),
         "format_book": lambda pub: filter_latex_format_book(pub, candidate.last_name),
         "format_grant": filter_latex_format_grant,
+        "format_c3_uvt_standard": filter_latex_format_c3_uvt_standard,
         "is_recent": filter_latex_is_recent,
         "get_score": filter_get_score,
         "get_average_score": filter_get_average_score

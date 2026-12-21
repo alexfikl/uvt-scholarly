@@ -125,9 +125,8 @@ C2\_UVT &
     if criteria.min_c2_uvt_courses else '--'} &
 \TplVar{'{:d}'.format(summary.c2_uvt_courses) if summary.c2_uvt_courses else '--'} \\\hline
 C3\_UVT &
-\TplVar{'$\\ge {}$'.format(criteria.min_c3_uvt_projects)
-    if criteria.min_c3_uvt_projects else '--'} &
-\TplVar{'{:d}'.format(summary.c3_uvt_grants) if summary.c3_uvt_grants else '--'} \\\hline
+\TplVar{criteria | format_c3_uvt_standard} &
+\TplVar{'{:d}'.format(summary.c3_uvt_grants) if summary.c3_uvt_grants else '--'}\TplVar{' ({:d} director)'.format(summary.c3_uvt_director_grants) if summary.c3_uvt_director_grants else ''} \\\hline
 C4\_UVT &
 \TplVar{'$\\ge {}$'.format(criteria.min_c4_uvt_publications)
     if criteria.min_c4_uvt_publications else '--'} &
