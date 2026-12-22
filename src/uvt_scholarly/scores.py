@@ -13,6 +13,7 @@ from uvt_scholarly.utils import OrderedEnum
 if TYPE_CHECKING:
     from uvt_scholarly.publication import Publication
     from uvt_scholarly.uefiscdi import Database
+    from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
 log = make_logger(__name__)
 
@@ -112,6 +113,66 @@ def add_journal_scores(
             new_pub = replace(pub)
 
         result.append(new_pub)
+
+    return tuple(result)
+
+
+# }}}
+
+
+# {{{ add_journal_quartiles
+
+
+def add_journal_quartiles(
+    pubs: tuple[Publication, ...],
+    db: ArticleInfluenceScoreDatabase,
+    *,
+    past: int = 5,
+    force: bool = False,
+) -> tuple[Publication, ...]:
+    """Fill in the AIS quartile of each journal.
+
+    The quartile is the most favorable one found in the latest *past* database
+    years. Publications whose journal cannot be found are left unchanged.
+    """
+    if db.score_type != JournalScore.AIS:
+        raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
+
+    score = JournalScore.AIS
+    result = []
+    for pub in pubs:
+        if not force and score in pub.journal.quartile:
+            result.append(pub)
+            continue
+
+        issn = pub.journal.issn or pub.journal.eissn
+        if issn is None:
+            log.error(
+                "Publication has no ISSN: '%s'.",
+                pub.doi if pub.doi else pub.title,
+            )
+            result.append(pub)
+            continue
+
+        quartile = db.find_best_quartile_by_issn(issn, past=past)
+        if quartile is None:
+            log.warning(
+                "Cannot find quartile for journal '%s' with ISSN '%s'.",
+                pub.journal.name,
+                issn,
+            )
+            result.append(pub)
+            continue
+
+        result.append(
+            replace(
+                pub,
+                journal=replace(
+                    pub.journal,
+                    quartile={**pub.journal.quartile, score: quartile},
+                ),
+            )
+        )
 
     return tuple(result)
 
