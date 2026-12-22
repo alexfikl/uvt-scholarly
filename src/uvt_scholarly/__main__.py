@@ -231,7 +231,7 @@ def math_generate(
     if force_exclude:
         excluded_journals, excluded_publishers = load_excludes(EXCLUDES_DB_FILE)
 
-    from uvt_scholarly.scores import add_journal_scores
+    from uvt_scholarly.scores import add_journal_quartiles, add_journal_scores
     from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
     # clean up publications
@@ -241,6 +241,7 @@ def math_generate(
             pubs = exclude_publications(pubs, excluded_journals, excluded_publishers)
 
         pubs = add_journal_scores(pubs, db, past=PAST_YEAR_CUTOFF)
+        pubs = add_journal_quartiles(pubs, db, past=PAST_YEAR_CUTOFF)
 
         # add citations
         cites = candidate.citations

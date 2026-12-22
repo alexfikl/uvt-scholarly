@@ -21,7 +21,7 @@ from uvt_scholarly.publication import (
     DocumentType,
     Publication,
 )
-from uvt_scholarly.scores import JournalScore
+from uvt_scholarly.scores import JournalScore, Quartile
 
 if TYPE_CHECKING:
     import pathlib
@@ -216,6 +216,11 @@ a maximum over this period.
 RECENT_YEAR_CUTOFF = 7
 """The span over which the publication is considered as *RECENT*."""
 
+CONDITION_B_MAX_QUARTILE = Quartile.Q3
+"""The least favorable AIS quartile accepted for condition b."""
+CONDITION_B_TOP_MAX_QUARTILE = Quartile.Q2
+"""The least favorable AIS quartile accepted for the Q1/Q2 requirement."""
+
 
 @dataclass(frozen=True)
 class Criteria:
@@ -400,6 +405,26 @@ class ScoreSummary:
     @property
     def c4_uvt_publications(self) -> int:
         return len(self.publications)
+
+    @property
+    def c4_uvt_condition_b_publications(self) -> int:
+        return sum(
+            1
+            for pub in self.publications
+            if pub.dtype == DocumentType.Article
+            and (quartile := pub.journal.quartile.get(JournalScore.AIS)) is not None
+            and quartile <= CONDITION_B_MAX_QUARTILE
+        )
+
+    @property
+    def c4_uvt_condition_b_top_publications(self) -> int:
+        return sum(
+            1
+            for pub in self.publications
+            if pub.dtype == DocumentType.Article
+            and (quartile := pub.journal.quartile.get(JournalScore.AIS)) is not None
+            and quartile <= CONDITION_B_TOP_MAX_QUARTILE
+        )
 
     @property
     def c5_uvt_recommendations(self) -> int:
