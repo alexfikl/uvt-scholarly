@@ -540,5 +540,16 @@ class Database[ScoreT: Score]:
         row = result.fetchone()
         return row[0]
 
+    def find_best_quartile_by_issn(
+        self, text: str | ISSN, *, past: int = 5
+    ) -> Quartile | None:
+        """Return the most favorable quartile over the latest *past* database years.
+
+        Returns *None* if no valid quartile is found.
+        """
+        raise NotImplementedError(
+            f"{type(self)} does not implement 'find_best_quartile_by_issn'"
+        )
+
 
 # }}}

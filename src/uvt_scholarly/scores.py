@@ -13,7 +13,6 @@ from uvt_scholarly.utils import OrderedEnum
 if TYPE_CHECKING:
     from uvt_scholarly.publication import Publication
     from uvt_scholarly.uefiscdi import Database
-    from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
 log = make_logger(__name__)
 
@@ -125,7 +124,7 @@ def add_journal_scores(
 
 def add_journal_quartiles(
     pubs: tuple[Publication, ...],
-    db: ArticleInfluenceScoreDatabase,
+    db: Database,
     *,
     past: int = 5,
     force: bool = False,
