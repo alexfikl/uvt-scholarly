@@ -178,10 +178,7 @@ def filter_csv_format_pub(pub: Publication) -> str:
 
 
 def filter_latex_is_recent(pub: Publication) -> str:
-    from datetime import datetime
-
-    seven_years_ago = datetime.now().year - RECENT_YEAR_CUTOFF
-    return r"\textbf{X}" if pub.year >= seven_years_ago else ""
+    return r"\textbf{X}" if pub.year >= get_recent_year_cutoff() else ""
 
 
 def filter_get_score(pub: Publication, name: str) -> float:
@@ -215,6 +212,13 @@ a maximum over this period.
 
 RECENT_YEAR_CUTOFF = 7
 """The span over which the publication is considered as *RECENT*."""
+
+
+def get_recent_year_cutoff() -> int:
+    from datetime import datetime
+
+    return datetime.now().year - RECENT_YEAR_CUTOFF + 1
+
 
 CONDITION_B_MAX_QUARTILE = Quartile.Q3
 """The least favorable AIS quartile accepted for condition b."""
@@ -447,14 +451,12 @@ def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
 
 
 def make_score_summary(candidate: Candidate) -> ScoreSummary:
-    from datetime import datetime
-
     # TODO: will need to implement this
 
     assert not candidate.books
     assert not candidate.courses
 
-    recent_year_cutoff = datetime.now().year - RECENT_YEAR_CUTOFF
+    recent_year_cutoff = get_recent_year_cutoff()
 
     total_ais = 0.0
     recent_total_ais = 0.0
@@ -560,9 +562,8 @@ def export_publications_csv(
         raise FileExistsError(filename)
 
     import csv
-    from datetime import datetime
 
-    seven_years_ago = datetime.now().year - RECENT_YEAR_CUTOFF
+    recent_year_cutoff = get_recent_year_cutoff()
     summary = make_score_summary(candidate)
 
     with open(filename, "w", encoding=encoding) as f:
@@ -588,7 +589,7 @@ def export_publications_csv(
                         [
                             str(i + 1),
                             filter_csv_format_pub(pub),
-                            "X" if pub.year >= seven_years_ago else "",
+                            "X" if pub.year >= recent_year_cutoff else "",
                             f"{ais:.3f}",
                             str(len(pub.authors)),
                             f"{ais_per_author:.3f}",
