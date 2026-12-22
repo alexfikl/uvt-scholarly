@@ -15,10 +15,12 @@ from uvt_scholarly.uefiscdi.common import (
     UEFISCDI_CACHE_DIRNAME,
     UEFISCDI_DATABASE_URL,
     UEFISCDI_DEFAULT_PASSWORD,
+    UEFISCDI_LATEST_YEAR,
     CitationIndex,
     Database,
     Score,
     XLSXParser,
+    is_valid_issn,
     normalize_issn,
     to_float,
     to_int,
@@ -643,6 +645,36 @@ class ArticleInfluenceScoreDatabase(Database):
             )
 
         return None
+
+    def find_best_quartile_by_issn(
+        self, text: str | ISSN, *, past: int = 5
+    ) -> Quartile | None:
+        """Return the most favorable quartile over the latest *past* database years.
+
+        Returns *None* if no valid quartile is found.
+        """
+        if self.conn is None:
+            raise ValueError(f"not connected to database '{self.filename}'")
+
+        if not is_valid_issn(text):
+            raise ValueError(f"not a valid ISSN: '{text}'")
+
+        start_year = UEFISCDI_LATEST_YEAR - past + 1
+        result = self.conn.execute(
+            f"""
+            SELECT quartile
+            FROM {self.name}
+            WHERE (issn = ? OR eissn = ?) AND year BETWEEN ? AND ?
+            """,  # ruff:ignore[suspicious-sql-string-construction]
+            (str(text), str(text), start_year, UEFISCDI_LATEST_YEAR),
+        )
+
+        quartiles = [
+            quartile
+            for (value,) in result.fetchall()
+            if (quartile := to_quartile(value)) is not Quartile.NA
+        ]
+        return min(quartiles) if quartiles else None
 
 
 def store_article_influence_score(
