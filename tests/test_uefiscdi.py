@@ -369,6 +369,64 @@ def test_article_influence_score_database(tmp_path: pathlib.Path) -> None:
 # }}}
 
 
+# {{{ test_article_influence_score_database_best_quartile
+
+
+def test_article_influence_score_database_best_quartile(
+    tmp_path: pathlib.Path,
+) -> None:
+    from uvt_scholarly.scores import Quartile
+    from uvt_scholarly.uefiscdi.ais import (
+        ArticleInfluenceScore,
+        ArticleInfluenceScoreDatabase,
+    )
+    from uvt_scholarly.uefiscdi.common import UEFISCDI_LATEST_YEAR
+
+    dbfile = tmp_path / "uvt-scholarly-AIS.sqlite"
+
+    def make_score(year: int, issn: str, quartile: Quartile) -> ArticleInfluenceScore:
+        return ArticleInfluenceScore.from_strings(
+            "Journal",
+            issn,
+            "N/A",
+            "Mathematics",
+            "SCIE",
+            "1.0",
+            quartile.name,
+            1,
+        )
+
+    with ArticleInfluenceScoreDatabase(dbfile) as db:
+        # Outside the five-year window: should be ignored even though it is Q1.
+        db.insert(
+            UEFISCDI_LATEST_YEAR - 5,
+            [make_score(UEFISCDI_LATEST_YEAR - 5, "0960-7692", Quartile.Q1)],
+        )
+        # Oldest included year.
+        db.insert(
+            UEFISCDI_LATEST_YEAR - 4,
+            [make_score(UEFISCDI_LATEST_YEAR - 4, "0960-7692", Quartile.Q3)],
+        )
+        # Latest included year.
+        db.insert(
+            UEFISCDI_LATEST_YEAR,
+            [make_score(UEFISCDI_LATEST_YEAR, "0960-7692", Quartile.Q2)],
+        )
+
+        # A journal that only appears outside the window.
+        db.insert(
+            UEFISCDI_LATEST_YEAR - 5,
+            [make_score(UEFISCDI_LATEST_YEAR - 5, "1234-5679", Quartile.Q1)],
+        )
+
+    with ArticleInfluenceScoreDatabase(dbfile) as db:
+        assert db.find_best_quartile_by_issn("0960-7692") is Quartile.Q2
+        assert db.find_best_quartile_by_issn("1234-5679") is None
+
+
+# }}}
+
+
 # {{{ test_missing_issn
 
 

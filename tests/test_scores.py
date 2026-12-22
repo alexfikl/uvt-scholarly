@@ -13,7 +13,12 @@ import pytest
 from uvt_scholarly.identifiers import ISSN
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import DocumentType, Journal, Pages, Publication
-from uvt_scholarly.scores import JournalScore, add_journal_scores
+from uvt_scholarly.scores import (
+    JournalScore,
+    Quartile,
+    add_journal_quartiles,
+    add_journal_scores,
+)
 from uvt_scholarly.uefiscdi.common import Database, Score
 
 log = make_logger(__name__)
@@ -40,6 +45,23 @@ class FakeRISDatabase(FakeDatabase):
 
 class FakeRIFDatabase(FakeDatabase):
     score_type: ClassVar[JournalScore] = JournalScore.RIF
+
+
+class FakeAISDatabase(Database[Score]):
+    def __init__(
+        self, filename: pathlib.Path, *, value: Quartile | None = None
+    ) -> None:
+        super().__init__(filename)
+        self.value = value
+        self.calls: list[tuple[str | ISSN, int]] = []
+
+    score_type: ClassVar[JournalScore] = JournalScore.AIS
+
+    def find_best_quartile_by_issn(
+        self, text: str | ISSN, *, past: int = 5
+    ) -> Quartile | None:
+        self.calls.append((text, past))
+        return self.value
 
 
 def make_fake_publication(
@@ -130,6 +152,59 @@ def test_add_journal_scores() -> None:
     (pub_missing_result,) = add_journal_scores((pub_missing,), missing_db)
     assert pub_missing_result.journal.scores == {}
     assert missing_db.calls == [(pub_missing.journal.issn, 5)]
+
+
+# }}}
+
+
+# {{{ test_add_journal_quartiles
+
+
+def test_add_journal_quartiles() -> None:
+    filename = TMPDIR / "quartiles.sqlite"
+    pub = make_fake_publication(scores={JournalScore.AIS: 1.0})
+    ais_db = FakeAISDatabase(filename, value=Quartile.Q2)
+
+    # add a quartile while preserving existing scores
+    (pub_with_quartile,) = add_journal_quartiles((pub,), ais_db, past=3)
+    assert pub_with_quartile.journal.quartile == {JournalScore.AIS: Quartile.Q2}
+    assert pub_with_quartile.journal.scores == {JournalScore.AIS: 1.0}
+    assert ais_db.calls == [(pub.journal.issn, 3)]
+
+    # existing quartiles are not overwritten unless forced
+    ais_db.value = Quartile.Q1
+    (pub_again,) = add_journal_quartiles((pub_with_quartile,), ais_db)
+    assert pub_again.journal.quartile == {JournalScore.AIS: Quartile.Q2}
+    assert len(ais_db.calls) == 1
+
+    (pub_forced,) = add_journal_quartiles((pub_with_quartile,), ais_db, force=True)
+    assert pub_forced.journal.quartile == {JournalScore.AIS: Quartile.Q1}
+    assert len(ais_db.calls) == 2
+
+    # fall back to the eISSN
+    pub_eissn = make_fake_publication(issn=None, eissn="1234-5679")
+    eissn_db = FakeAISDatabase(filename, value=Quartile.Q3)
+    (pub_eissn_result,) = add_journal_quartiles((pub_eissn,), eissn_db)
+    assert pub_eissn_result.journal.quartile == {JournalScore.AIS: Quartile.Q3}
+    assert eissn_db.calls == [(pub_eissn.journal.eissn, 5)]
+
+    # publications without an ISSN are left unchanged
+    pub_no_issn = make_fake_publication(issn=None, eissn=None)
+    no_issn_db = FakeAISDatabase(filename, value=Quartile.Q1)
+    assert add_journal_quartiles((pub_no_issn,), no_issn_db) == (pub_no_issn,)
+    assert no_issn_db.calls == []
+
+    # publications missing from the database are left unchanged
+    pub_missing = make_fake_publication()
+    missing_db = FakeAISDatabase(filename, value=None)
+    (pub_missing_result,) = add_journal_quartiles((pub_missing,), missing_db)
+    assert pub_missing_result.journal.quartile == {}
+    assert missing_db.calls == [(pub_missing.journal.issn, 5)]
+
+    # only AIS databases are supported
+    ris_db = FakeRISDatabase(filename, value=2.5)
+    with pytest.raises(ValueError, match="expected an AIS database"):
+        add_journal_quartiles((pub,), ris_db)
 
 
 # }}}
