@@ -117,6 +117,9 @@ def is_valid_issn(text: str | ISSN) -> bool:
 
 # NOTE: This mostly has the last 5-ish years, since those are required for UEFISCDI,
 # CNATDCU, or university competitions and accreditations.
+# NOTE: The keys are the years in which UEFISCDI published the lists, which are
+# one greater than the corresponding AIS/JCR year (e.g. `2026` contains the
+# JCR 2025 AIS values).
 UEFISCDI_DATABASE_URL = {
     2026: {
         JournalScore.AIS: "https://uefiscdi.gov.ro/resource-832705-AIS.JCR2025.iunie2026.xlsx",
@@ -170,7 +173,7 @@ UEFISCDI_DEFAULT_PASSWORD = "uefiscdi"  # ruff:ignore[hardcoded-password-string]
 """Default password used in several UEFISCDI documents."""
 
 UEFISCDI_LATEST_YEAR = max(UEFISCDI_DATABASE_URL)
-"""The latest year supported by the library."""
+"""The latest UEFISCDI list year supported by the library."""
 
 
 # }}}
@@ -518,6 +521,11 @@ class Database[ScoreT: Score]:
         )
 
     def max_score_by_issn(self, text: str | ISSN, past: int = 5) -> float | None:
+        """Return the maximum score over the latest *past* UEFISCDI list years.
+
+        Database years are the years in which UEFISCDI published the lists and
+        are one greater than the corresponding AIS/JCR ranking years.
+        """
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
 
@@ -530,7 +538,7 @@ class Database[ScoreT: Score]:
             FROM {self.name}
             WHERE (issn = ? OR eissn = ?) AND year >= ?
             """,  # ruff:ignore[suspicious-sql-string-construction]
-            (str(text), str(text), UEFISCDI_LATEST_YEAR - past),
+            (str(text), str(text), UEFISCDI_LATEST_YEAR - past + 1),
         )
 
         row = result.fetchone()

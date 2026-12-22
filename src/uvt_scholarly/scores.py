@@ -76,8 +76,10 @@ def add_journal_scores(
     """Fill in the scores for each publication.
 
     Publications that do not have known scores in the database are left as is.
-    The score added to each publication will be the maximum over the past *past*
-    years. This function cannot add just the score from a specific year.
+    The score added to each publication will be the maximum over the latest
+    *past* UEFISCDI list years. This function cannot add just the score from a
+    specific year. Note that the UEFISCDI list year is one greater
+    than the corresponding ranking year.
 
     Parameters:
         past: The past number of years over which the score is taken.
@@ -187,6 +189,9 @@ def add_journal_category(
         else:
             # NOTE: older papers and things are published before these
             # databases -- use the closest available year.
+            # NOTE Database years are UEFISCDI list years, so the list for
+            # publication year `pub.year` is stored under `pub.year + 1` (e.g.
+            # 2026 has JCR 2025 scores).
             target = pub.year + 1
             year = min(database_years, key=lambda year: abs(year - target))
 
