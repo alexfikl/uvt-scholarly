@@ -165,7 +165,7 @@ def _publication_scoring(pub: Publication) -> tuple[Category, float]:
         rank = pub.conference_rank
         return CONFERENCE_RANK_TO_CRITERION[rank], PROCEEDINGS_CATEGORY_POINTS[rank]
 
-    category = pub.journal.quartile.get(JournalScore.AIS, JournalCategory.D)
+    category = pub.journal.category.get(JournalScore.AIS, JournalCategory.D)
     return JOURNAL_CATEGORY_TO_CRITERION[category], JOURNAL_CATEGORY_POINTS[category]
 
 

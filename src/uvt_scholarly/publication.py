@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
     from uvt_scholarly.core import ConferenceRank
     from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCID, ResearcherID
-    from uvt_scholarly.scores import JournalCategory, JournalScore
+    from uvt_scholarly.scores import JournalCategory, JournalScore, Quartile
 
 log = make_logger(__name__)
 
@@ -87,12 +87,10 @@ class Journal:
 
     scores: Mapping[JournalScore, float] = field(default_factory=dict)
     """A mapping of known scores for this journal, as available."""
-    quartile: Mapping[JournalScore, JournalCategory] = field(default_factory=dict)
-    """A mapping of known quartile categories for each score, as available."""
-    categories: tuple[SubjectArea, ...] = ()
-    """A list of categories the journal can be classified in. This generally
-    depends heavily on the source of the metadata (e.g. Web of Science categories).
-    """
+    category: Mapping[JournalScore, JournalCategory] = field(default_factory=dict)
+    """A mapping of known categories for each score, as available."""
+    quartile: Mapping[JournalScore, Quartile] = field(default_factory=dict)
+    """A mapping of known quartiles for each score, as available."""
 
     def __str__(self) -> str:
         return self.name

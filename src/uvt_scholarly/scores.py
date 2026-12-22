@@ -172,8 +172,8 @@ def add_journal_category(
     score = JournalScore.AIS
     result = []
     for pub in pubs:
-        # NOTE: do not overwrite existing quartiles
-        if not force and score in pub.journal.quartile:
+        # NOTE: do not overwrite existing categories
+        if not force and score in pub.journal.category:
             result.append(pub)
             continue
 
@@ -207,7 +207,7 @@ def add_journal_category(
                 pub,
                 journal=replace(
                     pub.journal,
-                    quartile={**pub.journal.quartile, score: category},
+                    category={**pub.journal.category, score: category},
                 ),
             )
         )

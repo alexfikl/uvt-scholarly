@@ -495,7 +495,6 @@ def read_from_csv(
                         issn=parse_issn(row.get("SN", "")),
                         eissn=parse_issn(row.get("EI", "")),
                         publisher=None,
-                        categories=parse_wos_categories(row["WC"]),
                     ),
                     year=int(row["PY"].strip()),
                     volume=row["VL"].strip(),
@@ -553,14 +552,16 @@ def read_from_bib(
 ) -> tuple[Publication, ...]:
     """Read publications from a Web of Science exported BibTeX file.
 
-    In the Web of Science export list, this is called a *BibTeX*.
+    In the Web of Science export list, this is called *BibTeX*.
     When exporting, it is recommended to use the **Full Record** option to ensure
     that all the required fields are available. However, this function only
     uses the fields required to fill out a [uvt_scholarly.publication.Publication][].
 
-    The optional ``UVT-CS-Category`` field can be used to override the forum
-    category for a publication. Accepted values are ``A*`` (or ``S``), ``A``,
-    ``B``, ``C`` and ``D``.
+    Optional custom fields:
+
+    * ``UVT-CS-Category``: field that matches [uvt_scholarly.scores.JournalCategory][]
+      and can take values ``A*`` (or ``S``), ``A``, ``B``, ``C`` and ``D``. This
+      can be used to override the automatically determined forum category.
 
     !!! info
 
@@ -615,16 +616,16 @@ def read_from_bib(
         issue = get(fields, "number", get(fields, "issue"))
         journal = clean(get(fields, "journal", get(fields, "booktitle")))
 
-        quartile = {}
-        category = get(fields, "uvt-cs-category")
-        if category:
+        category = {}
+        raw_category = get(fields, "uvt-cs-category")
+        if raw_category:
             try:
-                quartile[JournalScore.AIS] = JournalCategory.from_string(category)
+                category[JournalScore.AIS] = JournalCategory.from_string(raw_category)
             except ValueError:
                 log.warning(
                     "Entry '%s' has an unknown category: '%s'.",
                     entry.key,
-                    category,
+                    raw_category,
                 )
 
         try:
@@ -636,10 +637,7 @@ def read_from_bib(
                     issn=parse_issn(get(fields, "issn")),
                     eissn=parse_issn(get(fields, "eissn")),
                     publisher=None,
-                    quartile=quartile,
-                    categories=parse_wos_categories(
-                        clean(get(fields, "web-of-science-categories"))
-                    ),
+                    category=category,
                 ),
                 year=int(get(fields, "year", "0")),
                 volume=get(fields, "volume"),
