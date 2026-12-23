@@ -124,6 +124,7 @@ default.extend-ignore-re = [
 files.extend-exclude = [
     "tests/data",
     "src/uvt_scholarly/resources",
+    "docs/standards",
 ]
 
 [tool.pytest]
