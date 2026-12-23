@@ -13,7 +13,14 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from uvt_scholarly.core import ConferenceRank
-    from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCID, ResearcherID
+    from uvt_scholarly.identifiers import (
+        DOI,
+        ISBN13,
+        ISSN,
+        ORCID,
+        ResearcherID,
+        ScopusID,
+    )
     from uvt_scholarly.scores import JournalCategory, JournalScore, Quartile
 
 log = make_logger(__name__)
@@ -53,12 +60,16 @@ class Author:
 # }}}
 
 
-# {{{ Journal
+# {{{ SubjectArea
 
 
 @dataclass(frozen=True, slots=True)
 class SubjectArea:
-    """A subject area or category."""
+    """A subject area or category.
+
+    This is mainly used for Web of Science categories, but can be any sort of
+    subject area for a journal or publisher.
+    """
 
     name: str
     """The main name of the category, e.g. `Mathematics`."""
@@ -70,6 +81,12 @@ class SubjectArea:
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}('{self}')"
+
+
+# }}}
+
+
+# {{{ Journal
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,7 +103,7 @@ class Journal:
     eissn: ISSN | None
     """An electronic ISSN, if available."""
     publisher: str | None
-    """The publisher for this journal."""
+    """The name of the publisher this journal belongs to."""
 
     scores: Mapping[JournalScore, float] = field(default_factory=dict)
     """A mapping of known scores for this journal, as available."""
@@ -96,7 +113,8 @@ class Journal:
     """A mapping of known quartiles for each score, as available."""
 
     def __str__(self) -> str:
-        return self.name
+        issn = self.issn or self.eissn
+        return self.name if issn is None else f"{self.name} (ISSN: {issn})"
 
 
 # }}}
