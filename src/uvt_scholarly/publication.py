@@ -37,10 +37,6 @@ class Author:
     `von Neumann`.
     """
 
-    affiliations: tuple[str, ...] = ()
-    """A list of affiliations for the author. This is generally only meant for
-    a particular publication, not a general list over time.
-    """
     researcherid: ResearcherID | None = None
     """The [ResearcherID](https://en.wikipedia.org/wiki/ResearcherID) for the author."""
     orcid: ORCID | None = None
@@ -124,7 +120,7 @@ class Pages:
 # }}}
 
 
-# {{{ Publication
+# {{{ DocumentType
 
 
 @enum.unique
@@ -147,6 +143,9 @@ class DocumentType(enum.Enum):
     """A review paper."""
     Report = enum.auto()
     """A technical report."""
+
+
+# }}}
 
 
 @dataclass(frozen=True, slots=True)

@@ -317,7 +317,6 @@ def parse_wos_authors(
             Author(
                 first_name=first_name,
                 last_name=last_name,
-                affiliations=(),
                 researcherid=researcherids.get((last_name, initial)),
                 orcid=orcids.get((last_name, first_name)),
             )
