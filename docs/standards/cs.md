@@ -1,6 +1,6 @@
-Nr. UVT2026-092455 din 14.10.2026
+# Standarde minimale – Informatică
 
-# Standarde minimale și obligatorii în domeniul Informatică pentru ocuparea posturilor de asistent universitar, lector universitar, conferențiar universitar și profesor universitar și pentru obținerea atestatului de abilitare
+*Standarde minimale și obligatorii în domeniul Informatică pentru ocuparea posturilor de asistent universitar, lector universitar, conferențiar universitar și profesor universitar și pentru obținerea atestatului de abilitare*
 
 !!! note "Notă"
 

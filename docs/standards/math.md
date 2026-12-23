@@ -1,4 +1,6 @@
-# Standardele minimale și obligatorii necesare pentru ocuparea posturilor didactice și de cercetare în domeniul Matematică
+# Standarde minimale – Matematică
+
+*Standarde minimale și obligatorii necesare pentru ocuparea posturilor didactice și de cercetare în domeniul Matematică*
 
 !!! note "Notă"
 
@@ -38,7 +40,9 @@ ierarhizarea fiind calitativă și fiind exclusiv sarcina unei comisii de
 experți, care va stabili valoarea în matematică a rezultatelor lucrărilor
 fiecărui candidat.
 
-## Definiții (a se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025) {: data-toc-label="Definiții" }
+## Definiții
+
+A se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
 
 - $L$ este lista tuturor revistelor indexate în lista „Science Citation
   Index-Expanded” (pe scurt „SCIE”), cu excepția revistelor care în momentul
@@ -105,11 +109,13 @@ fiecărui candidat.
   științifice din lista $A$. Nu se iau în considerare citările provenind din
   articole care au ca autor sau coautor candidatul.
 
-## Standarde pentru Profesor universitar
+## Standarde pentru Profesor universitar {: data-toc-label="Profesor universitar" }
 
 Următoarele standarde trebuie îndeplinite cumulativ:
 
-### Indicatori precizați în Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025 {: data-toc-label="Indicatori naționali" }
+### Indicatori naționali
+
+Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
 
 - $N = 2Q_1 + Q_2 \ge 12$
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
@@ -133,7 +139,7 @@ Următoarele standarde trebuie îndeplinite cumulativ:
   - $N \ge 17$ **(C5_UVT)**;
   - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
-## Standarde pentru Cercetător științific I
+## Standarde pentru Cercetător științific I {: data-toc-label="Cercetător științific I" }
 
 Următoarele standarde trebuie îndeplinite cumulativ:
 
@@ -151,11 +157,13 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 - $N \ge 21$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
-## Standarde pentru Conferențiar universitar
+## Standarde pentru Conferențiar universitar {: data-toc-label="Conferențiar universitar" }
 
 Următoarele standarde trebuie îndeplinite cumulativ:
 
-### Indicatori precizați în Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025 {: data-toc-label="Indicatori naționali" }
+### Indicatori naționali
+
+Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
 
 - $N = 2Q_1 + Q_2 \ge 7$
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
@@ -177,7 +185,7 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 - $N \ge 10$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 4$ **(C5_UVT)**.
 
-## Standarde pentru Cercetător științific II
+## Standarde pentru Cercetător științific II {: data-toc-label="Cercetător științific II" }
 
 Următoarele standarde trebuie îndeplinite cumulativ:
 
@@ -193,7 +201,7 @@ Următoarele standarde trebuie îndeplinite cumulativ:
 - $N \ge 12$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
-## Standarde pentru Lector universitar
+## Standarde pentru Lector universitar {: data-toc-label="Lector universitar" }
 
 Este necesară întrunirea a cel puțin trei dintre următoarele standarde:
 
@@ -208,7 +216,7 @@ Este necesară întrunirea a cel puțin trei dintre următoarele standarde:
 - $N \ge 2$;
 - $N_{\text{recent}} \ge 1$.
 
-## Standarde pentru Cercetător științific III
+## Standarde pentru Cercetător științific III {: data-toc-label="Cercetător științific III" }
 
 Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 
@@ -217,7 +225,7 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 - $N \ge 4$;
 - $N_{\text{recent}} \ge 2$.
 
-## Standarde pentru Asistent universitar pe perioadă nedeterminată
+## Standarde pentru Asistent universitar pe perioadă nedeterminată {: data-toc-label="Asistent universitar (nedeterminat)" }
 
 Este necesară deținerea titlului de doctor și întrunirea a cel puțin două
 dintre următoarele standarde:
@@ -227,7 +235,7 @@ dintre următoarele standarde:
 - $N \ge 2$;
 - $N_{\text{recent}} \ge 1$.
 
-## Standarde pentru Asistent universitar pe perioadă determinată și Asistent de cercetare
+## Standarde pentru Asistent universitar pe perioadă determinată și Asistent de cercetare {: data-toc-label="Asistent universitar (determinat) și Asistent de cercetare" }
 
 Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunirea a
 cel puțin unuia dintre următoarele standarde:
