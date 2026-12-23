@@ -28,19 +28,26 @@ log = make_logger(__name__)
 @dataclass(frozen=True, slots=True)
 class Author:
     first_name: str | None
-    """First name of the author. This can contain multiple first names and initials,
-    as necessary. It can also be *None*, if the author does not have a first name,
-    for whatever reason.
+    """First name of the author.
+
+    This can contain multiple first names and initials, as necessary. It can
+    also be *None*, if the author does not have a first name, e.g. an article
+    written by an organization.
     """
     last_name: str
-    """Last name of the author. This can contain additional parts as well, e.g.
-    `von Neumann`.
+    """Last name of the author.
+
+    This can contain additional parts as well, e.g. `von Neumann`.
     """
 
     researcherid: ResearcherID | None = None
     """The [ResearcherID](https://en.wikipedia.org/wiki/ResearcherID) for the author."""
     orcid: ORCID | None = None
     """The [ORCID](https://orcid.org/) for the author."""
+    scopus_id: ScopusID | None = None
+    """The [Scopus Identifier](https://www.elsevier.support/scopus/answer/what-is-the-scopus-author-identifier)
+    for the author.
+    """
 
 
 # }}}
