@@ -7,6 +7,7 @@ repo_url = "https://github.com/alexfikl/uvt-scholarly"
 site_url = "https://uvt-scholarly.readthedocs.io"
 
 extra_javascript = ["js/mathjax.js", "https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"]
+extra_css = ["css/extra.css"]
 
 [[project.nav]]
 Home = "index.md"
@@ -25,6 +26,13 @@ Usage = [
 
 [[project.nav]]
 "API Reference" = "api.md"
+
+[[project.nav]]
+Standards = [
+    "standards.md",
+    {"Mathematics" = "standards/math.md"},
+    {"Computer Science" = "standards/cs.md"},
+]
 
 [project.theme]
 name = "catppuccin"
@@ -49,7 +57,7 @@ toggle.icon = "lucide/moon"
 toggle.name = "Dark"
 
 [[project.theme.palette]]
-scheme = "catppuccin-frappe"
+scheme = "catppuccin-mocha"
 toggle.icon = "lucide/sun"
 toggle.name = "Light"
 
@@ -65,6 +73,7 @@ link = "https://github.com/alexfikl/uvt-scholarly"
 [project.markdown_extensions.toc]
 toc_depth = 3
 permalink = true
+[project.markdown_extensions.attr_list]
 [project.markdown_extensions.tables]
 [project.markdown_extensions.admonition]
 [project.markdown_extensions.pymdownx.highlight]

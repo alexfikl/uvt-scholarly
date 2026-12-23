@@ -1,0 +1,41 @@
+.md-typeset .standards-table-wrapper {
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.md-typeset table.standards-table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  table-layout: fixed;
+  font-size: 0.64rem;
+  background-color: var(--md-default-bg-color);
+  border-collapse: collapse;
+}
+
+.md-typeset table.standards-table th,
+.md-typeset table.standards-table td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border: 0.05rem solid var(--md-typeset-table-color);
+}
+
+.md-typeset table.standards-table th {
+  font-weight: 700;
+}
+
+.md-typeset table.standards-table tbody tr:hover {
+  background-color: var(--md-typeset-table-color--light);
+}
+
+.md-typeset table.standards-table .standards-table__totals {
+  text-align: center;
+  font-weight: 700;
+}
+
+.md-typeset table.standards-table .standards-table__totals .arithmatex {
+  display: inline-block;
+  margin: 0 0.9rem;
+}
