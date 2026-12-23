@@ -55,14 +55,14 @@ Această perspectivă se evaluează prin publicații specifice domeniului Inform
 Lista pentru conferințe precum și împărțirea acestora în categorii, numită mai departe lista CORE, se bazează pe clasificarea internațională CORE (<http://www.core.edu.au>), cu următoarele amendamente:
 
 - categoria C va include și lucrările publicate în ACM, EPTCS și LNCS care nu sunt în categoriile A\*, A și B;
-- categoria D include conferințele care nu se regăsesc în categoriile A\*, A, B și C, dar care sunt indexate SCOPUS, IEEE, ACM, SPRINGER, DBLP, CiteSeerX, Zentralblatt, MathSciNet, COPERNICUS, EBSCO, ProQuest etc. (nu și forumuri de genul WSEAS, IAENG, DAAAM, sau care au fost indexate numai CoRR abs/arXiv);
+- categoria D include conferințele care nu se regăsesc în categoriile A\*, A, B și C, dar care sunt indexate SCOPUS, IEEE, ACM, SPRINGER, DBLP, CiteSeerX, Zentralblatt, MathSciNet, COPERNICUS, EBSCO, ProQuest etc. (nu și forumuri de genul WSEAS, IAENG, DAAAM sau care au fost indexate numai CoRR abs/arXiv);
 - workshop-urile/conferințele clasificate de CORE ca naționale sau regionale sunt considerate de categorie C;
 - workshop-urile neclasificate de CORE, posterele și demonstrațiile de sisteme asociate conferințelor de categorie A\* (respectiv A, B, C) sunt considerate de categorie C (respectiv C, C, D) și primesc 6 (respectiv 4, 2, 1) puncte;
 - în cazul inexistenței clasificării pentru anul publicării articolului se va utiliza clasificarea CORE din anul anterior cel mai apropiat.
 
-Lista pentru reviste, numită mai departe lista WoS, este lista revistelor din Journal Citation Report publicat de Clarivate ce specifică cuartilele funcție de factorul de impact (IF) sau scorul de influență a articolului (AIS) corespunzătoare anului publicării articolului (cea mai favorabilă dintre IF și AIS). În cazul inexistenței listei în anul respectiv se va lua lista din anul anterior cel mai apropiat. Categoriile în acest caz se obțin astfel:
+Lista pentru reviste, numită mai departe lista WoS, este lista revistelor din Journal Citation Reports publicat de Clarivate ce specifică cuartilele funcție de factorul de impact (IF) sau scorul de influență a articolului (AIS) corespunzătoare anului publicării articolului (cea mai favorabilă dintre IF și AIS). În cazul inexistenței listei în anul respectiv se va lua lista din anul anterior cel mai apropiat. Categoriile în acest caz se obțin astfel:
 
-- Categoria A\*: primele 20% reviste din zona Q1 a listei. Fie $x$ numărul acestora ($x$ se calculează ca parte întreagă superioară);
+- Categoria A\*: primele 20% dintre revistele din zona Q1 a listei. Fie $x$ numărul acestora ($x$ se calculează ca parte întreagă superioară);
 - Categoria A: revistele din zona Q1 a listei, ce nu intră în categoria A\*, și primele $x$ reviste din zona Q2 a listei;
 - Categoria B: revistele din zona Q2 a listei, ce nu intră în categoria A, și primele $x$ reviste din zona Q3 a listei;
 - Categoria C: revistele din zona Q3 a listei, ce nu intră în categoria B, revistele din zona Q4 a listei și revistele SCOPUS ce nu se găsesc în categoriile A\*, A, B și C;
@@ -81,7 +81,7 @@ $$
 unde:
 
 - $N$ este numărul de publicații;
-- $S_i$ reprezintă punctajul asociat forumului unde a apărut publicația $i$. Pentru obținerea acestui punctaj, candidatul va utiliza lista corespunzătoare forumului pentru anul apariției publicației sau, în caz că acest lucru nu este posibil, a listelor cele mai apropiate de anul apariției publicației. În cazul existenței a două liste cele mai apropiate, se va utiliza lista cea mai favorabilă candidatului;
+- $S_i$ reprezintă punctajul asociat forumului unde a apărut publicația $i$. Pentru obținerea acestui punctaj, candidatul va utiliza lista corespunzătoare forumului pentru anul apariției publicației sau, în cazul în care acest lucru nu este posibil, listele cele mai apropiate de anul apariției publicației. În cazul existenței a două liste cele mai apropiate, se va utiliza lista cea mai favorabilă candidatului;
 - $n_i$ este numărul de autori ai publicației $i$.
 
 Valorile minime și pragurile pentru perspectiva b) se găsesc în secțiunea „Valori minime și praguri”.
@@ -91,7 +91,7 @@ Valorile minime și pragurile pentru perspectiva b) se găsesc în secțiunea �
 Această perspectivă se evaluează pe baza citărilor, luându-se în considerare:
 
 - citările pentru oricare publicație științifică a candidatului (inclusiv teze de doctorat, rapoarte de cercetare, monografii, publicații în forumuri din afara listelor precizate);
-- citările provenind din publicații (care citează) în forumurile A\*, A, B, C sau D, precum și în teze de doctorat, rapoarte de cercetare, publicații în forumuri din afara listelor precizate, monografii sau cărți editate. În plus, publicațiile care citează nu trebuie să aibă niciunul din autori drept autor sau co-autor.
+- citările provenind din publicații (care citează) în forumurile A\*, A, B, C sau D, precum și în teze de doctorat, rapoarte de cercetare, publicații în forumuri din afara listelor precizate, monografii sau cărți editate. În plus, publicațiile care citează nu trebuie să aibă niciunul dintre autori drept autor sau co-autor.
 
 Punctajul citărilor se calculează după formula:
 
@@ -104,7 +104,7 @@ unde:
 - $N$ este numărul de publicații citate;
 - $n_i$ este numărul de autori ai publicației citate $i$;
 - $N_i$ este numărul de citări ale publicației $i$;
-- $S_j^i$ este punctajul asociat forumului în care apare a $j$-a publicație care citează publicația $i$. Pentru citări în forumuri de categoria A\*, A, B, C sau D, $S_j^i$ se obține ca și $S_i$ în formula de calcul a punctajului din perspectiva b) (inclusiv reducerile sau excluderile). Pentru citări în teze de doctorat, rapoarte de cercetare și publicații în forumuri din afara listelor precizate, $S_j^i$ va fi 1; pentru citări în monografii și cărți editate, $S_j^i$ va fi 12/ 8/ 4/ 2, în funcție de categoria editurii conform ultimului clasament SENSE (în ultima categorie incluzându-se editurile din categoriile D, E și nelistate).
+- $S_j^i$ este punctajul asociat forumului în care apare a $j$-a publicație care citează publicația $i$. Pentru citări în forumuri de categoria A\*, A, B, C sau D, $S_j^i$ se obține ca $S_i$ în formula de calcul a punctajului din perspectiva b) (inclusiv reducerile sau excluderile). Pentru citări în teze de doctorat, rapoarte de cercetare și publicații în forumuri din afara listelor precizate, $S_j^i$ va fi 1; pentru citări în monografii și cărți editate, $S_j^i$ va fi 12/8/4/2, în funcție de categoria editurii conform ultimului clasament SENSE (în ultima categorie incluzându-se editurile din categoriile D, E și nelistate).
 
 Clasamentul SENSE este ultima variantă a *Journal and book publisher rankings* din pagina <http://www.sense.nl> (la momentul redactării OM: <https://sense.nl/wp-content/uploads/2021/03/WASS-SENSE_book_publishers_list_2020.xlsx>).
 
@@ -116,7 +116,7 @@ Această perspectivă se evaluează după indicatorii din tabelul de mai jos ($n
 
 | Indicator | Punctaj | Unitate și limite |
 |---|---|---|
-| i). Cărți de autor/editate și capitole publicate în edituri de categoria (conform clasamentului SENSE): | cărți (A): $12/\max(1, n-2)$<br>cărți (B) sau capitole (A): $8/\max(1, n-2)$<br>cărți (C) sau capitole (B): $4/\max(1, n-2)$<br>cărți (D, E și nelistate) sau capitole (C): $2/\max(1, n-2)$<br>capitole (D, E și nelistate): $1/\max(1, n-2)$ | pe volum sau capitol |
+| i). Cărți de autor/editate și capitole publicate în edituri de orice categorie (conform clasamentului SENSE): | cărți (A): $12/\max(1, n-2)$<br>cărți (B) sau capitole (A): $8/\max(1, n-2)$<br>cărți (C) sau capitole (B): $4/\max(1, n-2)$<br>cărți (D, E și nelistate) sau capitole (C): $2/\max(1, n-2)$<br>capitole (D, E și nelistate): $1/\max(1, n-2)$ | pe volum sau capitol |
 | ii). Editor proceedings la conferințe de tip A\* \| A \| B \| C \| D | $(12 \mid 8 \mid 4 \mid 2 \mid 1)/\max(1, n-2)$ | pe volum |
 | iii). Publicarea unui curs universitar în format electronic | 2 | pe curs |
 | iv). Director/editor/membru în comitetul editorial al unei reviste de tip A\* \| A \| B \| C \| D<br>Editor invitat („guest editor”) al unei reviste de tip A\* \| A \| B \| C \| D | 36 \| 24 \| 12 \| 6 \| 3<br>9 \| 6 \| 3 \| 2 \| 1 | pe revistă |
@@ -152,7 +152,7 @@ Tabelul de mai jos reunește, pentru fiecare post, condițiile preliminare, valo
 | c) Prag A\*+A+B (forumul publicației care citează) | - | - | - | ≥ 12 | ≥ 26 | ≥ 40 |
 | c) Forumurile citărilor | - | - | - | - | citările care aduc sumele pentru valori și praguri provin din minimum 3 forumuri diferite | - |
 | d) Valoare minimă | - | - | ≥ 4 | ≥ 36 | ≥ 48 | ≥ 60 |
-| d) Prag | - | - | - | - | - | minimum un proiect de cercetare - dezvoltare - inovare (vezi „Proiectul de cercetare”) |
+| d) Prag | - | - | - | - | - | minimum un proiect de cercetare-dezvoltare-inovare (vezi „Proiectul de cercetare”) |
 
 \* Titlul de doctor, respectiv calitatea de doctorand, în Informatică sau în alt domeniu de știință relevant pentru disciplinele din postul scos la concurs.
 

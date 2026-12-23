@@ -25,17 +25,17 @@ Standardele minimale cantitative de mai jos trebuie înțelese ca o condiție pr
 ## Definiții (a se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025) {: data-toc-label="Definiții" }
 
 - $L$ este lista tuturor revistelor indexate în lista „Science Citation Index-Expanded” (pe scurt „SCIE”), cu excepția revistelor care în momentul depunerii dosarului au ca regulă generală plata unei taxe de procesare sau publicare (chiar dacă unele articole sunt scutite de plata taxei). Sunt incluse în $L$ revistele care oferă posibilitatea ca un articol acceptat să fie publicat online în regim open access cu plata unei taxe, dar autorii pot alege să publice în regim normal, fără taxă.
-- În cele ce urmează, „listele UEFISCDI” înseamnă peste tot clasamentele pe categoriile Web of Science care se realizează în funcție de factorii AIS și includ toate revistele indexate în Web of Science Core Collection, publicate de UEFISCDI în anii $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii dosarului, iar quartilele $Q_1, Q_2, Q_3$ la care se face referire sunt cele corespunzătoare acestor clasamente.
-- $M_1$ este lista revistelor din $L$ care în cel puțin una dintre listele UEFISCDI se găsesc în una dintre quartilele $Q_1, Q_2, Q_3$.
-- $M_2$ este lista revistelor din $L$ care în cel puțin una dintre listele UEFISCDI se găsesc în una dintre quartilele $Q_1, Q_2$.
+- În cele ce urmează, „listele UEFISCDI” înseamnă peste tot clasamentele pe categoriile Web of Science care se realizează în funcție de factorii AIS și includ toate revistele indexate în Web of Science Core Collection, publicate de UEFISCDI în anii $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii dosarului, iar cuartilele $Q_1, Q_2, Q_3$ la care se face referire sunt cele corespunzătoare acestor clasamente.
+- $M_1$ este lista revistelor din $L$ care în cel puțin una dintre listele UEFISCDI se găsesc în una dintre cuartilele $Q_1, Q_2, Q_3$.
+- $M_2$ este lista revistelor din $L$ care în cel puțin una dintre listele UEFISCDI se găsesc în una dintre cuartilele $Q_1, Q_2$.
 - $A$ este lista articolelor științifice publicate (în format tipărit sau online) de candidat ca autor sau coautor în reviste din $L$, indiferent de anul publicării articolelor.
 - $A_1$ este lista articolelor științifice publicate (în format tipărit sau online) de candidat ca autor sau coautor în reviste din $M_1$, indiferent de anul publicării articolelor.
 - $A_2$ este lista articolelor științifice publicate (în format tipărit sau online) de candidat ca autor sau coautor în reviste din $M_2$, indiferent de anul publicării articolelor.
 - $A_{\text{recent}}$ este lista articolelor din $A$, publicate (în format tipărit sau online) începând cu anul $t-7$, unde $t$ este anul depunerii dosarului, și până în momentul depunerii dosarului. Dacă în perioada $t, \dots, t-7$ candidatul(a) a beneficiat de concediu de maternitate sau de creștere a copilului pentru o perioadă de $n$ luni, $A_{\text{recent}}$ va conține articolele din $A$, publicate (în format tipărit sau online) începând cu anul $t-k$, unde $k = [(n+6)/12] + 7$, iar $[\cdot]$ reprezintă partea întreagă.
-- $Q_1$ este numărul articolelor din $A$ publicate în reviste care se găsesc în una dintre quartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
-- $Q_2$ este numărul articolelor din $A$ publicate în reviste care se găsesc în una dintre quartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
-- $Q_{1,\text{recent}}$ este numărul articolelor științifice din $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre quartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
-- $Q_{2,\text{recent}}$ este numărul articolelor științifice din $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre quartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
+- $Q_1$ este numărul articolelor din $A$ publicate în reviste care se găsesc în una dintre cuartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
+- $Q_2$ este numărul articolelor din $A$ publicate în reviste care se găsesc în una dintre cuartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
+- $Q_{1,\text{recent}}$ este numărul articolelor științifice din $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre cuartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
+- $Q_{2,\text{recent}}$ este numărul articolelor științifice din $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre cuartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
 - $s_i$ reprezintă maximul dintre scorurile AIS ale revistei științifice în care a fost publicat articolul $i$ din lista candidatului, calculat folosind tabelele cu scoruri AIS publicate de UEFISCDI sau Web of Science în anii $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii dosarului, indiferent de anul publicării articolului.
 - $n_i$ reprezintă numărul de autori ai articolului $i$ din lista candidatului.
 - $S_1 = \sum (s_i / n_i)$, unde suma se face după toate articolele $i$ din $A_1$.
@@ -55,7 +55,7 @@ Următoarele standarde trebuie îndeplinite cumulativ:
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
 - $Q_1 \ge 1$
 - $C_1 \ge 32$; $C_2 \ge 16$
-- candidatul deține atestatul de abilitare sau a obținut dreptul de a conduce doctorate în România înainte de intrarea în vigoare a Legii 199/2023.
+- candidatul deține atestatul de abilitare sau a obținut dreptul de a conduce doctorate în România înainte de intrarea în vigoare a Legii nr. 199/2023.
 - să fi ținut două cursuri (diferite) de un semestru la o universitate din țară sau din străinătate (se atașează în dosar dovezile necesare, de exemplu adeverințe, certificate, program).
 
 ### Indicatori suplimentari UVT
@@ -98,7 +98,7 @@ Următoarele standarde trebuie îndeplinite cumulativ:
 Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 
 - o carte/monografie de specialitate în domeniul postului pentru care candidează, publicată într-o editură de prestigiu **(C1_UVT)**;
-- un curs sau o culegere de probleme destinată studenților, în domeniul postului pentru care candidează, publicate într-o editură de prestigiu **(C2_UVT / C3_UVT)**;
+- un curs sau o culegere de probleme destinată studenților, în domeniul postului pentru care candidează, publicată într-o editură de prestigiu **(C2_UVT / C3_UVT)**;
 - $N \ge 10$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 4$ **(C5_UVT)**.
 
@@ -136,7 +136,7 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 
 ## Standarde pentru Asistent universitar pe perioadă nedeterminată
 
-Este necesară deținerea titlului de doctor și întrunirea a cel puțin două din următoarele standarde:
+Este necesară deținerea titlului de doctor și întrunirea a cel puțin două dintre următoarele standarde:
 
 - 3 articole publicate în reviste de specialitate indexate WoS sau Scopus sau în proceedings-uri de conferințe indexate WoS sau Scopus;
 - $N \ge 2$;
@@ -144,7 +144,7 @@ Este necesară deținerea titlului de doctor și întrunirea a cel puțin două 
 
 ## Standarde pentru Asistent universitar pe perioadă determinată și Asistent de cercetare
 
-Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunirea a cel puțin unuia din următoarele standarde:
+Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunirea a cel puțin unuia dintre următoarele standarde:
 
 - media de promovare a anilor de studii (licență și respectiv master) $\ge 9{,}30$;
 - publicarea a 2 articole în jurnale din lista $M_1$;
@@ -166,7 +166,7 @@ Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunir
     <tr>
       <th>Nr. Crt. Articol</th>
       <th>Articol, referință bibliografică, inclusiv ISSN sau e-ISSN al revistei</th>
-      <th>Quartila în care se află revista (Q1/Q2)/anul în care a fost publicat clasamentul</th>
+      <th>Cuartila în care se află revista (Q1/Q2)/anul în care a fost publicat clasamentul</th>
       <th>Articolul este în <span class="arithmatex">\(A_{\text{recent}}\)</span> (Da/Nu)</th>
     </tr>
   </thead>
@@ -217,7 +217,7 @@ Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunir
       <th>Nr. Crt.</th>
       <th>Articolul citat, referință bibliografică, inclusiv ISSN sau e-ISSN al revistei</th>
       <th>Revista și articolul în care a fost citat (inclusiv ISSN sau e-ISSN al revistei)</th>
-      <th>Quartila în care se află revista în care a fost citat articolul (Q1/Q2/Q3)/anul în care a fost publicat clasamentul</th>
+      <th>Cuartila în care se află revista în care a fost citat articolul (Q1/Q2/Q3)/anul în care a fost publicat clasamentul</th>
     </tr>
   </thead>
   <tbody>
@@ -245,7 +245,7 @@ Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunir
 </table>
 </div>
 
-În acest tabel, în ultima coloană se completează cu quartila în care se găsește revista în care a fost publicat articolul care citează, considerând cea mai bună clasare în listele UEFISCDI. Sunt considerate citări ale tuturor articolelor din lista $L$ publicate de candidat, indiferent de anul publicării, și doar citări în reviste din lista $M_1$, respectiv lista $M_2$.
+În acest tabel, în ultima coloană se completează cu cuartila în care se găsește revista în care a fost publicat articolul care citează, considerând cea mai bună clasare în listele UEFISCDI. Sunt considerate citări ale tuturor articolelor din lista $L$ publicate de candidat, indiferent de anul publicării, și doar citări în reviste din lista $M_1$, respectiv lista $M_2$.
 
 ### Pentru indicatorii $S_1$, $S_2$, $N$ și $N_{\text{recent}}$
 
@@ -266,7 +266,7 @@ Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunir
       <th>Nr. Crt. Articol</th>
       <th>Articol, referință bibliografică, inclusiv ISSN sau e-ISSN al revistei</th>
       <th>Articolul este în <span class="arithmatex">\(A_{\text{recent}}\)</span> (Da/Nu)</th>
-      <th>Quartila în care se află revista (Q1/Q2/Q3)/anul în care a fost publicat clasamentul</th>
+      <th>Cuartila în care se află revista (Q1/Q2/Q3)/anul în care a fost publicat clasamentul</th>
       <th><span class="arithmatex">\(s_i\)</span></th>
       <th>anul în care a fost calculat <span class="arithmatex">\(s_i\)</span></th>
       <th><span class="arithmatex">\(n_i\)</span></th>
