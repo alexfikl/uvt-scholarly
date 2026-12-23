@@ -6,14 +6,13 @@ Nr. UVT2026-092455 din 14.10.2026
 
 !!! note "Notă"
 
-    Această pagină conține standardele minimale și obligatorii în vigoare pentru domeniul Informatică (în limba română).
+    Această pagină conține standardele minimale și obligatorii pentru domeniul Informatică. Mai multe informații pot fi găsite pe site-ul [cariere.uvt.ro](https://cariere.uvt.ro/standarde-minimale-si-obligatorii/).
 
     **Documente oficiale**
 
-    - [Standarde minimale naționale – Informatică (OM 3.019/2025)](TODO)
-    - [Standarde minimale naționale pentru cercetători – Informatică (OM 4.688/2026)](TODO)
-    - [Standarde minimale UVT – Informatică](TODO)
-
+    - [Standarde minimale naționale - Informatică (OM 3.019/2025)](https://legislatie.just.ro/public/DetaliiDocument/294663) · [PDF](https://www.edu.ro/sites/default/files/fisiere%20articole/OMEC_3019-2025.pdf).
+    - [Standarde minimale naționale pentru cercetători - Informatică (OM 4.688/2026)](https://legislatie.just.ro/Public/DetaliiDocumentAfis/314419) · [PDF](https://cdn.edupedu.ro/wp-content/uploads/2026/08/Ordinul-nr.-4.6882026-Criterii-si-standarde-minimale-cercetatori-Monitorul-Oficial-Partea-I-nr.-690Bis.pdf).
+    - [Standarde minimale UVT - Informatică](http://cariere.uvt.ro/wp-content/uploads/2026/10/Standarde_minimale_si_obligatorii_Informatica_V2-1.pdf).
 
 ## Temei și domeniu de aplicare
 
