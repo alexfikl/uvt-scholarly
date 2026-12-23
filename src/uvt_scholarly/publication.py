@@ -173,18 +173,24 @@ class DocumentType(enum.Enum):
 # }}}
 
 
+# {{{ CitationReference
+
+
 @dataclass(frozen=True, slots=True)
-class CitedPublication:
+class CitationReference:
     """Stripped down publication metadata for cited references."""
 
-    first_author: str
-    """The last name of the first author."""
-    journal: str
-    """The (usually abbreviated) journal name."""
+    authors: tuple[Author, ...]
+    """A list of authors for the current publication."""
+    journal_name: str
+    """The name of the journal the publication is in."""
     year: int
     """The year of the publication."""
     doi: DOI
     """The Digital Object Identifier (DOI) for this publication."""
+
+
+# }}}
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,7 +232,7 @@ class Publication:
     cited_by: tuple[Publication, ...]
     """A list of publications that have cited this publication."""
 
-    citations: dict[DOI, CitedPublication]
+    citations: dict[DOI, CitationReference]
     """A list of publications cited by this publication."""
 
     conference_rank: ConferenceRank | None = None

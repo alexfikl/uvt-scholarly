@@ -10,7 +10,7 @@ from uvt_scholarly.identifiers import DOI, ISBN13, ISSN, ORCID, ResearcherID
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.publication import (
     Author,
-    CitedPublication,
+    CitationReference,
     DocumentType,
     Pages,
     Publication,
@@ -355,7 +355,7 @@ def parse_wos_categories(text: str) -> tuple[SubjectArea, ...]:
     return tuple(from_string(cat.strip()) for cat in text.split(";"))
 
 
-def parse_wos_citations(text: str, sep: str = ";") -> dict[DOI, CitedPublication]:
+def parse_wos_citations(text: str, sep: str = ";") -> dict[DOI, CitationReference]:
     text = text.strip()
     if not text:
         return {}
@@ -418,9 +418,9 @@ def parse_wos_citations(text: str, sep: str = ";") -> dict[DOI, CitedPublication
         else:
             last_name = author
 
-        pub = CitedPublication(
-            first_author=last_name,
-            journal=" ".join(f"{part}.".title() for part in journal.split()),
+        pub = CitationReference(
+            authors=(Author(first_name=None, last_name=last_name),),
+            journal_name=" ".join(f"{part}.".title() for part in journal.split()),
             year=int(year),
             doi=doi,
         )
