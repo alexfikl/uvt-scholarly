@@ -99,7 +99,8 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
         year = int(row[5])
 
         # if we already have a more recent entry, leave it
-        if (entry := result.get(code)) and entry.year > year:
+        entry = result.get(code)
+        if entry is not None and entry.year > year:
             continue
 
         # if the entry is Z, leave it so other code knows this is unlisted
@@ -111,11 +112,18 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
         name = name.strip() if (name := row[3]) else None
         if name is not None:
             name = _fix_windows_encoding(name)
+        location = location.strip() if (location := row[4]) else None
+
+        if entry is not None:
+            if name is None:
+                name = entry.name
+            if location is None:
+                location = entry.location
 
         result[code] = Publisher(
             code=code,
             name=name,
-            location=location.strip() if (location := row[4]) else None,
+            location=location,
             year=year,
             category=PublisherCategory[category],
         )
