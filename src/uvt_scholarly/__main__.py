@@ -67,70 +67,96 @@ def download(
     force: bool,  # ruff:ignore[boolean-annotated-positional-parameter]
 ) -> None:
     """Download required scores and rankings to generate documents."""
-    from uvt_scholarly.uefiscdi import UEFISCDI_CACHE_DIR, UEFISCDI_DB_FILE
+    # {{{ UEFISCDI
+
+    from uvt_scholarly.uefiscdi import UEFISCDI_DB_FILE
     from uvt_scholarly.utils import ScholarlyError
 
-    if not UEFISCDI_CACHE_DIR.exists():
-        log.info("Creating UEFISCDI cache directory: '%s'.", UEFISCDI_CACHE_DIR)
-        UEFISCDI_CACHE_DIR.mkdir(parents=True)
-
-    if UEFISCDI_DB_FILE.exists():
+    if UEFISCDI_DB_FILE.is_file():
         if force:
             log.info("Clearing database: '%s'.", UEFISCDI_DB_FILE)
             UEFISCDI_DB_FILE.unlink()
         else:
             log.warning("Database already exists: '%s'", UEFISCDI_DB_FILE)
+
+    if not UEFISCDI_DB_FILE.is_file():
+        from uvt_scholarly.uefiscdi.ris import store_relative_influence_score
+
+        try:
+            store_relative_influence_score(UEFISCDI_DB_FILE, force=force)
+        except ScholarlyError as exc:
+            log.error("Failed to download RIS scores.", exc_info=exc)
+
+            UEFISCDI_DB_FILE.unlink()
             ctx.exit(1)
 
-    from uvt_scholarly.uefiscdi.ris import store_relative_influence_score
+        from uvt_scholarly.uefiscdi.rif import store_relative_impact_factor
 
-    try:
-        store_relative_influence_score(UEFISCDI_DB_FILE, force=force)
-    except ScholarlyError as exc:
-        log.error("Failed to download RIS scores.", exc_info=exc)
+        try:
+            store_relative_impact_factor(UEFISCDI_DB_FILE, force=force)
+        except ScholarlyError as exc:
+            log.error("Failed to download RIF scores.", exc_info=exc)
 
-        UEFISCDI_DB_FILE.unlink()
-        ctx.exit(1)
+            UEFISCDI_DB_FILE.unlink()
+            ctx.exit(1)
 
-    from uvt_scholarly.uefiscdi.rif import store_relative_impact_factor
+        from uvt_scholarly.uefiscdi.ais import store_article_influence_score
 
-    try:
-        store_relative_impact_factor(UEFISCDI_DB_FILE, force=force)
-    except ScholarlyError as exc:
-        log.error("Failed to download RIF scores.", exc_info=exc)
+        try:
+            store_article_influence_score(
+                UEFISCDI_DB_FILE, a_star_percentage=20, force=force
+            )
+        except ScholarlyError as exc:
+            log.error("Failed to download AIS scores.", exc_info=exc)
 
-        UEFISCDI_DB_FILE.unlink()
-        ctx.exit(1)
+            UEFISCDI_DB_FILE.unlink()
+            ctx.exit(1)
 
-    from uvt_scholarly.uefiscdi.ais import store_article_influence_score
+    # }}}
 
-    try:
-        store_article_influence_score(
-            UEFISCDI_DB_FILE, a_star_percentage=20, force=force
-        )
-    except ScholarlyError as exc:
-        log.error("Failed to download AIS scores.", exc_info=exc)
-
-        UEFISCDI_DB_FILE.unlink()
-        ctx.exit(1)
+    # {{{ excludes
 
     from uvt_scholarly.excludes import EXCLUDES_DB_FILE, store_excludes
 
-    try:
-        store_excludes(EXCLUDES_DB_FILE, force=force)
-    except ScholarlyError as exc:
-        log.error("Failed to download exclusion lists.", exc_info=exc)
+    if EXCLUDES_DB_FILE.is_file():
+        if force:
+            log.info("Clearing database: '%s'.", EXCLUDES_DB_FILE)
+            EXCLUDES_DB_FILE.unlink()
+        else:
+            log.warning("Database already exists: '%s'", EXCLUDES_DB_FILE)
 
-        EXCLUDES_DB_FILE.unlink()
-        ctx.exit(1)
+    if not EXCLUDES_DB_FILE.is_file():
+        try:
+            store_excludes(EXCLUDES_DB_FILE, force=force)
+        except ScholarlyError as exc:
+            log.error("Failed to download exclusion lists.", exc_info=exc)
+
+            EXCLUDES_DB_FILE.unlink()
+            ctx.exit(1)
+
+    # }}}
+
+    # {{{ SENSE
 
     from uvt_scholarly.sense import SENSE_DB_FILE, store_sense_classification
 
-    try:
-        store_sense_classification(SENSE_DB_FILE, force=force)
-    except ScholarlyError as exc:
-        log.error("Failed to download SENSE classifications.", exc_info=exc)
-        ctx.exit(1)
+    if SENSE_DB_FILE.is_file():
+        if force:
+            log.info("Clearing database: '%s'.", SENSE_DB_FILE)
+            SENSE_DB_FILE.unlink()
+        else:
+            log.warning("Database already exists: '%s'", SENSE_DB_FILE)
+
+    if not SENSE_DB_FILE.is_file():
+        try:
+            store_sense_classification(SENSE_DB_FILE, force=force)
+        except ScholarlyError as exc:
+            log.error("Failed to download SENSE classifications.", exc_info=exc)
+            ctx.exit(1)
+
+    # }}}
+
+    # {{{ QS
 
     qs_xlsx = os.environ.get("UVT_SCHOLARLY_QS_XLSX")
     if qs_xlsx is not None:
@@ -138,15 +164,25 @@ def download(
         if qs_file.is_file():
             from uvt_scholarly.qs import QS_DB_FILE, store_qs_ranking
 
-            try:
-                store_qs_ranking(qs_file, QS_DB_FILE, force=force)
-            except (ScholarlyError, ValueError) as exc:
-                log.error("Failed to process QS rankings.", exc_info=exc)
-                ctx.exit(1)
+            if QS_DB_FILE.is_file():
+                if force:
+                    log.info("Clearing database: '%s'.", QS_DB_FILE)
+                    QS_DB_FILE.unlink()
+                else:
+                    log.warning("Database already exists: '%s'", QS_DB_FILE)
+
+            if not QS_DB_FILE.is_file():
+                try:
+                    store_qs_ranking(qs_file, QS_DB_FILE, force=force)
+                except (ScholarlyError, ValueError) as exc:
+                    log.error("Failed to process QS rankings.", exc_info=exc)
+                    ctx.exit(1)
         else:
             log.warning(
                 "'UVT_SCHOLARLY_QS_XLSX' does not point to a file: '%s'.", qs_xlsx
             )
+
+    # }}}
 
 
 # }}}
