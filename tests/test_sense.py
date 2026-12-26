@@ -29,7 +29,9 @@ def test_parse_sense_classification() -> None:
     download_file(SENSE_URL, filename)
     result = parse_sense_classification(filename)
 
-    assert len(result) == 1421
+    assert len(result) == 1413
+    for publisher in result:
+        assert publisher.name is not None
 
 
 # }}}

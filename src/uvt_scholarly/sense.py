@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from uvt_scholarly.logging import make_logger
@@ -93,12 +93,12 @@ _SENSE_MISSING_PUBLISHERS = {
     "9788793379": ("River Publishers", "Denmark"),
     "9789078240": ("Welfare Quality project", "Netherlands"),
     "9789079418": ("Johannes van Kessel Advising", "Netherlands"),
-    "97890804925": ("Stichting EuroResidue / c/o ARO-RIVM", "Netherlands"),
+    "97890804925": ("Stichting EuroResidue / c/o ARO-RIVM", "Netherlands"),  # spell: disable
     "97890805470": ("Hago Nederland B.V.", "Netherlands"),
-    "97890808545": ("Stichting Planologische Discussiedagen", "Netherlands"),
+    "97890808545": ("Stichting Planologische Discussiedagen", "Netherlands"),  # spell: disable
     "97890809159": ("Semico N.V.", "Belgium"),
     "97890809789": ("EWRS", "Netherlands"),
-    "97890811007": ("Instituut Landbouw - en Visserij ILVO", "Belgium"),
+    "97890811007": ("Instituut Landbouw- en Visserij ILVO", "Belgium"),
     "97890812015": ("Onderzoeksinstituut OTB", "Netherlands"),
     "97890813811": ("TU Delft Mediamatica", "Netherlands"),
     # NOTE: there seem to be multiple publishers with this prefix on GRP (possibly
@@ -142,7 +142,7 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
     #
     # so we just iterate through them
 
-    result: dict[str, Publisher] = {}
+    publishers: dict[str, Publisher] = {}
     for row in ws.iter_rows(min_row=7, max_col=7, values_only=True):
         if not row[0]:
             break
@@ -151,7 +151,7 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
         year = int(row[5])
 
         # if we already have a more recent entry, leave it
-        entry = result.get(code)
+        entry = publishers.get(code)
         if entry is not None and entry.year > year:
             continue
 
@@ -172,13 +172,33 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
             if location is None:
                 location = entry.location
 
-        result[code] = Publisher(
+        publishers[code] = Publisher(
             code=code,
             name=name,
             location=location,
             year=year,
             category=PublisherCategory[category],
         )
+
+    result = {}
+    for code, entry in tuple(publishers.items()):
+        value = _SENSE_MISSING_PUBLISHERS.get(code)
+
+        if entry.name is not None:
+            if value is not None:
+                log.warning(
+                    "SENSE publisher '%s' is not missing: '%s'.", code, entry.name
+                )
+
+            result[code] = entry
+            continue
+
+        if value is None:
+            log.warning("Publisher with prefix '%s' has no name.", entry.code)
+            continue
+
+        name, location = value
+        result[code] = replace(entry, name=name, location=location)
 
     return tuple(sorted(result.values(), key=lambda v: v.category))
 
