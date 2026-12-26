@@ -61,7 +61,7 @@ def test_store_sense_classification(
         ),
         Publisher(
             code="978-1",
-            name=None,
+            name="Publisher 2",
             location=None,
             year=2019,
             category=PublisherCategory.Unlisted,

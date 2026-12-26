@@ -4,8 +4,8 @@
 from __future__ import annotations
 
 import enum
-from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, TypedDict
 
 from uvt_scholarly.logging import make_logger
 from uvt_scholarly.utils import UVT_SCHOLARLY_CACHE_DIR, OrderedEnum, json_dump
@@ -26,7 +26,7 @@ SENSE_SCHEMA_VERSION = 1
 """Version of the JSON schema used by [SENSE_DB_FILE][]."""
 
 
-# {{{ parse_sense_classification
+# {{{ Publisher
 
 
 @enum.unique
@@ -45,7 +45,7 @@ class PublisherCategory(OrderedEnum):
 @dataclass(frozen=True, slots=True)
 class Publisher:
     code: str
-    name: str | None
+    name: str
     location: str | None
     year: int
     category: PublisherCategory
@@ -54,21 +54,10 @@ class Publisher:
         return str(isbn).startswith(self.code)
 
 
-def _fix_windows_encoding(text: str) -> str:
-    bs = bytearray()
-    for c in text:
-        try:
-            bs += c.encode("cp1252")
-        except UnicodeEncodeError:
-            if ord(c) < 256:
-                bs.append(ord(c))
-            else:
-                return text
+# }}}
 
-    try:
-        return bs.decode("utf-8")
-    except UnicodeDecodeError:
-        return text
+
+# {{{ parse_sense_classification
 
 
 # NOTE: these were found by manually looking them up (fun!) using
@@ -123,6 +112,31 @@ _SENSE_MISSING_PUBLISHERS = {
 # fmt: on
 
 
+class _Publisher(TypedDict):
+    code: str
+    name: str | None
+    location: str | None
+    year: int
+    category: PublisherCategory
+
+
+def _fix_windows_encoding(text: str) -> str:
+    bs = bytearray()
+    for c in text:
+        try:
+            bs += c.encode("cp1252")
+        except UnicodeEncodeError:
+            if ord(c) < 256:
+                bs.append(ord(c))
+            else:
+                return text
+
+    try:
+        return bs.decode("utf-8")
+    except UnicodeDecodeError:
+        return text
+
+
 def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
     import openpyxl
 
@@ -142,7 +156,7 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
     #
     # so we just iterate through them
 
-    publishers: dict[str, Publisher] = {}
+    publishers: dict[str, _Publisher] = {}
     for row in ws.iter_rows(min_row=7, max_col=7, values_only=True):
         if not row[0]:
             break
@@ -152,7 +166,7 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
 
         # if we already have a more recent entry, leave it
         entry = publishers.get(code)
-        if entry is not None and entry.year > year:
+        if entry is not None and entry["year"] > year:
             continue
 
         # if the entry is Z, leave it so other code knows this is unlisted
@@ -168,11 +182,11 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
 
         if entry is not None:
             if name is None:
-                name = entry.name
+                name = entry["name"]
             if location is None:
-                location = entry.location
+                location = entry["location"]
 
-        publishers[code] = Publisher(
+        publishers[code] = _Publisher(
             code=code,
             name=name,
             location=location,
@@ -180,25 +194,32 @@ def parse_sense_classification(filename: pathlib.Path) -> Sequence[Publisher]:
             category=PublisherCategory[category],
         )
 
-    result = {}
-    for code, entry in tuple(publishers.items()):
+    # NOTE: clean up the results: mostly update or remove publishers with no names
+    result: dict[str, Publisher] = {}
+    for code, entry in publishers.items():
         value = _SENSE_MISSING_PUBLISHERS.get(code)
+        name = entry["name"]
+        location = entry["location"]
 
-        if entry.name is not None:
+        if name is not None:
             if value is not None:
-                log.warning(
-                    "SENSE publisher '%s' is not missing: '%s'.", code, entry.name
-                )
+                log.warning("SENSE publisher '%s' is not missing: '%s'.", code, name)
+        else:
+            if value is None:
+                log.warning("Publisher with prefix '%s' has no name.", code)
+                continue
 
-            result[code] = entry
-            continue
+            name, location = value
+            if name is None:
+                raise RuntimeError(f"publisher with prefix '{code}' has no name")
 
-        if value is None:
-            log.warning("Publisher with prefix '%s' has no name.", entry.code)
-            continue
-
-        name, location = value
-        result[code] = replace(entry, name=name, location=location)
+        result[code] = Publisher(
+            code=code,
+            name=name,
+            location=location,
+            year=entry["year"],
+            category=entry["category"],
+        )
 
     return tuple(sorted(result.values(), key=lambda v: v.category))
 
