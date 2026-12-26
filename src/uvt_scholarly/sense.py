@@ -22,7 +22,7 @@ SENSE_URL = "https://sense.nl/wp-content/uploads/2021/03/WASS-SENSE_book_publish
 
 SENSE_DB_FILE = UVT_SCHOLARLY_CACHE_DIR / "sense.json"
 SENSE_CACHE_DIRNAME = "sense-cache"
-SENSE_SCHEMA_VERSION = 1
+SENSE_SCHEMA_VERSION = 2
 """Version of the JSON schema used by [SENSE_DB_FILE][]."""
 
 
