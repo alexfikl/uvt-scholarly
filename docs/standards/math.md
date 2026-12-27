@@ -21,7 +21,7 @@
 
     **Indicatori suplimentari UVT**
 
-    Denumirile acestor indicatori nu fac parte din documentația oficială UVT.
+    Denumirile acestor indicatori **nu fac parte din documentația oficială UVT**.
 
     - **C1_UVT** – Cărți de specialitate în domeniul postului, publicate într-o
       editură de prestigiu.
@@ -32,86 +32,89 @@
     - **C4_UVT** – Participare în granturi de cercetare-dezvoltare.
     - **C5_UVT** – Indicatorii cantitativi suplimentari.
 
-Standardele minimale cantitative de mai jos trebuie înțelese ca o condiție
-preliminară înscrierii la un concurs. Ele nu sunt suficiente pentru accederea
-la un post didactic sau de cercetare. Standardele cantitative care urmează nu
-trebuie folosite în ierarhizarea candidaților pe un post în concurs,
-ierarhizarea fiind calitativă și fiind exclusiv sarcina unei comisii de
-experți, care va stabili valoarea în matematică a rezultatelor lucrărilor
-fiecărui candidat.
+Standardele minimale cantitative de mai jos trebuie înțelese ca o
+**condiție preliminară** înscrierii la un concurs. **Ele nu sunt suficiente**
+pentru accederea la un post didactic sau de cercetare. Standardele cantitative
+care urmează **nu trebuie folosite în ierarhizarea candidaților** pe un post în
+concurs, **ierarhizarea fiind calitativă** și fiind exclusiv sarcina unei
+comisii de experți, care va stabili valoarea în matematică a rezultatelor
+lucrărilor fiecărui candidat.
 
 ## Definiții
 
 A se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
 
-- $L$ este lista tuturor revistelor indexate în lista „Science Citation
-  Index-Expanded” (pe scurt „SCIE”), cu excepția revistelor care în momentul
+- **$L$** este lista tuturor revistelor indexate în lista „Science Citation
+  Index-Expanded” (pe scurt „SCIE”), **cu excepția** revistelor care în momentul
   depunerii dosarului au ca regulă generală plata unei taxe de procesare sau
   publicare (chiar dacă unele articole sunt scutite de plata taxei). Sunt
   incluse în $L$ revistele care oferă posibilitatea ca un articol acceptat să
   fie publicat online în regim open access cu plata unei taxe, dar autorii pot
   alege să publice în regim normal, fără taxă.
-- În cele ce urmează, „listele UEFISCDI” înseamnă peste tot clasamentele pe
+- În cele ce urmează, „**listele UEFISCDI**” înseamnă peste tot clasamentele pe
   categoriile Web of Science care se realizează în funcție de factorii AIS și
   includ toate revistele indexate în Web of Science Core Collection, publicate
   de UEFISCDI în anii $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii
-  dosarului, iar cuartilele $Q_1, Q_2, Q_3$ la care se face referire sunt cele
+  dosarului, iar cuartilele Q1, Q2, Q3 la care se face referire sunt cele
   corespunzătoare acestor clasamente.
-- $M_1$ este lista revistelor din $L$ care în cel puțin una dintre listele
-  UEFISCDI se găsesc în una dintre cuartilele $Q_1, Q_2, Q_3$.
-- $M_2$ este lista revistelor din $L$ care în cel puțin una dintre listele
-  UEFISCDI se găsesc în una dintre cuartilele $Q_1, Q_2$.
-- $A$ este lista articolelor științifice publicate (în format tipărit sau
-  online) de candidat ca autor sau coautor în reviste din $L$, indiferent de
-  anul publicării articolelor.
-- $A_1$ este lista articolelor științifice publicate (în format tipărit sau
-  online) de candidat ca autor sau coautor în reviste din $M_1$, indiferent de
-  anul publicării articolelor.
-- $A_2$ este lista articolelor științifice publicate (în format tipărit sau
-  online) de candidat ca autor sau coautor în reviste din $M_2$, indiferent de
-  anul publicării articolelor.
-- $A_{\text{recent}}$ este lista articolelor din $A$, publicate (în format
+- **$M_1$** este lista revistelor din $L$ care în cel puțin una dintre listele
+  UEFISCDI se găsesc **în una dintre** cuartilele Q1, Q2, Q3.
+- **$M_2$** este lista revistelor din $L$ care în cel puțin una dintre listele
+  UEFISCDI se găsesc **în una dintre** cuartilele Q1, Q2.
+- **$A$** este lista articolelor științifice publicate (în format tipărit sau
+  online) de candidat ca autor sau coautor în reviste din $L$,
+  **indiferent de anul publicării** articolelor.
+- **$A_1$** este lista articolelor științifice publicate (în format tipărit sau
+  online) de candidat ca autor sau coautor în reviste din $M_1$,
+  **indiferent de anul publicării** articolelor.
+- **$A_2$** este lista articolelor științifice publicate (în format tipărit sau
+  online) de candidat ca autor sau coautor în reviste din $M_2$,
+  **indiferent de anul publicării** articolelor.
+- **$A_{\text{recent}}$** este lista articolelor din $A$, publicate (în format
   tipărit sau online) începând cu anul $t-7$, unde $t$ este anul depunerii
   dosarului, și până în momentul depunerii dosarului. Dacă în perioada $t,
   \dots, t-7$ candidatul(a) a beneficiat de concediu de maternitate sau de
-  creștere a copilului pentru o perioadă de $n$ luni, $A_{\text{recent}}$ va
-  conține articolele din $A$, publicate (în format tipărit sau online) începând
-  cu anul $t-k$, unde $k = [(n+6)/12] + 7$, iar $[\cdot]$ reprezintă partea
-  întreagă.
-- $Q_1$ este numărul articolelor din $A$ publicate în reviste care se găsesc în
-  una dintre cuartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
-- $Q_2$ este numărul articolelor din $A$ publicate în reviste care se găsesc în
-  una dintre cuartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
-- $Q_{1,\text{recent}}$ este numărul articolelor științifice din
+  creștere a copilului pentru o perioadă de **$n$ luni**,
+  $A_{\text{recent}}$ va conține articolele din $A$, publicate (în format
+  tipărit sau online) începând cu anul $t-k$, unde
+  **$k = [(n+6)/12] + 7$**, iar $[\cdot]$ reprezintă **partea întreagă**.
+- **$Q_1$** este numărul articolelor din $A$ publicate în reviste care se
+  găsesc în una dintre cuartilele Q1, **în cel puțin una** dintre listele
+  UEFISCDI.
+- **$Q_2$** este numărul articolelor din $A$ publicate în reviste care se
+  găsesc în una dintre cuartilele Q2, **în cel puțin una** dintre listele
+  UEFISCDI.
+- **$Q_{1,\text{recent}}$** este numărul articolelor științifice din
   $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre
-  cuartilele $Q_1$, în cel puțin una dintre listele UEFISCDI.
-- $Q_{2,\text{recent}}$ este numărul articolelor științifice din
+  cuartilele Q1, **în cel puțin una** dintre listele UEFISCDI.
+- **$Q_{2,\text{recent}}$** este numărul articolelor științifice din
   $A_{\text{recent}}$ publicate în reviste care se găsesc în una dintre
-  cuartilele $Q_2$, în cel puțin una dintre listele UEFISCDI.
-- $s_i$ reprezintă maximul dintre scorurile AIS ale revistei științifice în
+  cuartilele Q2, **în cel puțin una** dintre listele UEFISCDI.
+- **$s_i$** reprezintă maximul dintre scorurile AIS ale revistei științifice în
   care a fost publicat articolul $i$ din lista candidatului, calculat folosind
   tabelele cu scoruri AIS publicate de UEFISCDI sau Web of Science în anii
-  $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii dosarului, indiferent
-  de anul publicării articolului.
-- $n_i$ reprezintă numărul de autori ai articolului $i$ din lista candidatului.
-- $S_1 = \sum (s_i / n_i)$, unde suma se face după toate articolele $i$ din
+  $t-1, t-2, t-3, t-4, t-5$, unde $t$ este anul depunerii dosarului,
+  **indiferent de anul publicării** articolului.
+- **$n_i$** reprezintă numărul de autori ai articolului $i$ din lista
+  candidatului.
+- **$S_1 = \sum (s_i / n_i)$**, unde suma se face după toate articolele $i$ din
   $A_1$.
-- $S_2 = \sum (s_i / n_i)$, unde suma se face după toate articolele $i$ din
+- **$S_2 = \sum (s_i / n_i)$**, unde suma se face după toate articolele $i$ din
   $A_2$.
-- $N = 2Q_1 + Q_2$
-- $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}}$
-- $C_1$ este numărul de citări care provin din articole publicate (în format
+- **$N = 2Q_1 + Q_2$**
+- **$N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}}$**
+- **$C_1$** este numărul de citări care provin din articole publicate (în format
   tipărit sau online) în reviste din lista $M_1$ și care citează articole
-  științifice din lista $A$. Nu se iau în considerare citările provenind din
-  articole care au ca autor sau coautor candidatul.
-- $C_2$ este numărul de citări care provin din articole publicate (în format
+  științifice din lista $A$. **Nu se iau în considerare** citările provenind
+  din articole care au ca autor sau coautor candidatul.
+- **$C_2$** este numărul de citări care provin din articole publicate (în format
   tipărit sau online) în reviste din lista $M_2$ și care citează articole
-  științifice din lista $A$. Nu se iau în considerare citările provenind din
-  articole care au ca autor sau coautor candidatul.
+  științifice din lista $A$. **Nu se iau în considerare** citările provenind
+  din articole care au ca autor sau coautor candidatul.
 
 ## Standarde pentru Profesor universitar {: data-toc-label="Profesor universitar" }
 
-Următoarele standarde trebuie îndeplinite cumulativ:
+Următoarele standarde trebuie îndeplinite **cumulativ**:
 
 ### Indicatori naționali
 
@@ -123,8 +126,8 @@ Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației 
 - $C_1 \ge 32$; $C_2 \ge 16$
 - candidatul deține atestatul de abilitare sau a obținut dreptul de a conduce
   doctorate în România înainte de intrarea în vigoare a Legii nr. 199/2023.
-- să fi ținut două cursuri (diferite) de un semestru la o universitate din țară
-  sau din străinătate (se atașează în dosar dovezile necesare, de exemplu
+- să fi ținut **două cursuri (diferite) de un semestru** la o universitate din
+  țară sau din străinătate (se atașează în dosar dovezile necesare, de exemplu
   adeverințe, certificate, program).
 
 ### Indicatori suplimentari UVT
@@ -133,33 +136,33 @@ Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației 
   candidează, publicată într-o editură de prestigiu **(C1_UVT)**;
 - un curs în domeniul postului pentru care candidează, publicat într-o editură
   de prestigiu **(C2_UVT)**;
-- întrunirea a cel puțin două dintre următoarele standarde:
+- întrunirea a **cel puțin două** dintre următoarele standarde:
   - director al unui proiect de cercetare-dezvoltare care a avut minim 3 membri
-    (nu se iau în considerare cele de tip Postdoctoral) **(C4_UVT)**;
+    (**nu se iau în considerare cele de tip Postdoctoral**) **(C4_UVT)**;
   - $N \ge 17$ **(C5_UVT)**;
   - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
 ## Standarde pentru Cercetător științific I {: data-toc-label="Cercetător științific I" }
 
-Următoarele standarde trebuie îndeplinite cumulativ:
+Următoarele standarde trebuie îndeplinite **cumulativ**:
 
 - Indicatorii pentru Profesor universitar precizați în Anexa 1 la Ordinul
   Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în
-  Monitorul Oficial, Partea I, nr. 121bis/11.02.2025, mai puțin cel referitor
-  la susținerea de cursuri
+  Monitorul Oficial, Partea I, nr. 121bis/11.02.2025,
+  **mai puțin cel referitor la susținerea de cursuri**
 
 ### Indicatori suplimentari UVT
 
-Este necesară întrunirea a cel puțin două dintre următoarele standarde:
+Este necesară întrunirea a **cel puțin două** dintre următoarele standarde:
 
 - director al unui proiect de cercetare-dezvoltare care a avut minim 3 membri
-  (nu se iau în considerare cele de tip Postdoctoral) **(C4_UVT)**;
+  (**nu se iau în considerare cele de tip Postdoctoral**) **(C4_UVT)**;
 - $N \ge 21$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
 ## Standarde pentru Conferențiar universitar {: data-toc-label="Conferențiar universitar" }
 
-Următoarele standarde trebuie îndeplinite cumulativ:
+Următoarele standarde trebuie îndeplinite **cumulativ**:
 
 ### Indicatori naționali
 
@@ -169,13 +172,13 @@ Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației 
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
 - $S_1 \ge 2{,}5$, $S_2 \ge 1{,}75$
 - $C_1 \ge 16$; $C_2 \ge 8$
-- să fi ținut două cursuri (diferite) de un semestru la o universitate din țară
-  sau din străinătate (se atașează în dosar dovezile necesare, de exemplu
+- să fi ținut **două cursuri (diferite) de un semestru** la o universitate din
+  țară sau din străinătate (se atașează în dosar dovezile necesare, de exemplu
   adeverințe, certificate, program).
 
 ### Indicatori suplimentari UVT
 
-Este necesară întrunirea a cel puțin două dintre următoarele standarde:
+Este necesară întrunirea a **cel puțin două** dintre următoarele standarde:
 
 - o carte/monografie de specialitate în domeniul postului pentru care
   candidează, publicată într-o editură de prestigiu **(C1_UVT)**;
@@ -187,23 +190,23 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 
 ## Standarde pentru Cercetător științific II {: data-toc-label="Cercetător științific II" }
 
-Următoarele standarde trebuie îndeplinite cumulativ:
+Următoarele standarde trebuie îndeplinite **cumulativ**:
 
 - Indicatorii pentru Conferențiar universitar precizați în Anexa 1 la Ordinul
   Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în
-  Monitorul Oficial, Partea I, nr. 121bis/11.02.2025, mai puțin cel referitor
-  la susținerea de cursuri
+  Monitorul Oficial, Partea I, nr. 121bis/11.02.2025,
+  **mai puțin cel referitor la susținerea de cursuri**
 
 ### Indicatori suplimentari UVT
 
-Întrunirea următoarelor standarde:
+**Întrunirea următoarelor standarde**:
 
 - $N \ge 12$ **(C5_UVT)**;
 - $N_{\text{recent}} \ge 5$ **(C5_UVT)**.
 
 ## Standarde pentru Lector universitar {: data-toc-label="Lector universitar" }
 
-Este necesară întrunirea a cel puțin trei dintre următoarele standarde:
+Este necesară întrunirea a **cel puțin trei** dintre următoarele standarde:
 
 - o carte/monografie de specialitate în domeniul postului pentru care
   candidează, publicată într-o editură de prestigiu;
@@ -218,7 +221,7 @@ Este necesară întrunirea a cel puțin trei dintre următoarele standarde:
 
 ## Standarde pentru Cercetător științific III {: data-toc-label="Cercetător științific III" }
 
-Este necesară întrunirea a cel puțin două dintre următoarele standarde:
+Este necesară întrunirea a **cel puțin două** dintre următoarele standarde:
 
 - 5 articole publicate în reviste de specialitate indexate WoS sau Scopus sau
   în proceedings-uri de conferințe indexate WoS sau Scopus;
@@ -227,8 +230,8 @@ Este necesară întrunirea a cel puțin două dintre următoarele standarde:
 
 ## Standarde pentru Asistent universitar pe perioadă nedeterminată {: data-toc-label="Asistent universitar (nedeterminat)" }
 
-Este necesară deținerea titlului de doctor și întrunirea a cel puțin două
-dintre următoarele standarde:
+Este necesară deținerea titlului de doctor și întrunirea a
+**cel puțin două** dintre următoarele standarde:
 
 - 3 articole publicate în reviste de specialitate indexate WoS sau Scopus sau
   în proceedings-uri de conferințe indexate WoS sau Scopus;
@@ -238,7 +241,7 @@ dintre următoarele standarde:
 ## Standarde pentru Asistent universitar pe perioadă determinată și Asistent de cercetare {: data-toc-label="Asistent universitar (determinat) și Asistent de cercetare" }
 
 Este necesar să fie doctorand sau doctor în domeniul Matematică și întrunirea a
-cel puțin unuia dintre următoarele standarde:
+**cel puțin unuia** dintre următoarele standarde:
 
 - media de promovare a anilor de studii (licență și respectiv master) $\ge
   9{,}30$;
