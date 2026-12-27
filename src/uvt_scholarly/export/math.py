@@ -291,8 +291,8 @@ MIN_CRITERIA_FOR_POSITION = {
         min_c5_uvt_recommendations=2,
         c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
-    Position.AssistantProfessor: Criteria(
-        position=Position.AssistantProfessor,
+    Position.Lecturer: Criteria(
+        position=Position.Lecturer,
         min_ais=1.0,
         min_recent_ais=0.0,
         min_citations=0,
@@ -318,8 +318,8 @@ MIN_CRITERIA_FOR_POSITION = {
         c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
     # research
-    Position.SeniorResearcher: Criteria(
-        position=Position.SeniorResearcher,
+    Position.ResearcherI: Criteria(
+        position=Position.ResearcherI,
         min_ais=5.0,
         min_recent_ais=2.5,
         min_citations=12,
@@ -331,8 +331,8 @@ MIN_CRITERIA_FOR_POSITION = {
         min_c5_uvt_recommendations=2,
         c5_uvt_recommender_positions=(Position.Professor,),
     ),
-    Position.Researcher: Criteria(
-        position=Position.Researcher,
+    Position.ResearcherII: Criteria(
+        position=Position.ResearcherII,
         min_ais=2.5,
         min_recent_ais=1.5,
         min_citations=6,
@@ -344,8 +344,8 @@ MIN_CRITERIA_FOR_POSITION = {
         min_c5_uvt_recommendations=2,
         c5_uvt_recommender_positions=(Position.Professor, Position.AssociateProfessor),
     ),
-    Position.JuniorResearcher: Criteria(
-        position=Position.JuniorResearcher,
+    Position.ResearcherIII: Criteria(
+        position=Position.ResearcherIII,
         min_ais=1.0,
         min_recent_ais=0.0,
         min_citations=0,
@@ -369,8 +369,8 @@ AVERAGED_AIS_POSITIONS = {
     Position.Professor,
     Position.AssociateProfessor,
     Position.Assistant,
-    Position.SeniorResearcher,
-    Position.Researcher,
+    Position.ResearcherI,
+    Position.ResearcherII,
 }
 """A set of positions whose total and recent scores are averaged per number of
 authors of each publication.

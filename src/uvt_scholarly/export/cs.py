@@ -667,8 +667,8 @@ MIN_CRITERIA_FOR_POSITION = {
         36,
         116,
     ),
-    Position.AssistantProfessor: Criteria(
-        Position.AssistantProfessor,
+    Position.Lecturer: Criteria(
+        Position.Lecturer,
         {Category.D: 12},
         {Category.D: 10},
         4,
@@ -682,22 +682,22 @@ MIN_CRITERIA_FOR_POSITION = {
         2,
     ),
     # research
-    Position.SeniorResearcher: Criteria(
-        Position.SeniorResearcher,
+    Position.ResearcherI: Criteria(
+        Position.ResearcherI,
         {Category.A: 24, Category.B: 40, Category.C: 56},
         {Category.B: 40, Category.D: 120},
         60,
         236,
     ),
-    Position.Researcher: Criteria(
-        Position.Researcher,
+    Position.ResearcherII: Criteria(
+        Position.ResearcherII,
         {Category.B: 16, Category.C: 32},
         {Category.B: 12, Category.D: 48},
         36,
         116,
     ),
-    Position.JuniorResearcher: Criteria(
-        Position.JuniorResearcher,
+    Position.ResearcherIII: Criteria(
+        Position.ResearcherIII,
         {Category.D: 12},
         {Category.D: 10},
         4,

@@ -42,45 +42,60 @@ def _parse_period_v1(period: object) -> tuple[int, int]:
 class Position(enum.Enum):
     Professor = enum.auto()
     AssociateProfessor = enum.auto()
-    AssistantProfessor = enum.auto()
-    Assistant = enum.auto()
+    Lecturer = enum.auto()
 
-    SeniorResearcher = enum.auto()
-    Researcher = enum.auto()
-    JuniorResearcher = enum.auto()
+    ResearcherI = enum.auto()
+    ResearcherII = enum.auto()
+    ResearcherIII = enum.auto()
+
+    Assistant = enum.auto()
+    TemporaryAssistant = enum.auto()
+    ResearchAssistant = enum.auto()
 
 
 POSITION_NAME = {
     # academic
     Position.Professor: "Profesor Universitar",  # spell: disable
     Position.AssociateProfessor: "Conferențiar",
-    Position.AssistantProfessor: "Lector",
-    Position.Assistant: "Asistent Universitar",
+    Position.Lecturer: "Lector",
     # research
-    Position.SeniorResearcher: "Cercetător Științific I",
-    Position.Researcher: "Cercetător Științific II",
-    Position.JuniorResearcher: "Cercetător Științific III",
+    Position.ResearcherI: "Cercetător Științific I",
+    Position.ResearcherII: "Cercetător Științific II",
+    Position.ResearcherIII: "Cercetător Științific III",
+    # assistant
+    Position.Assistant: "Asistent Universitar (perioadă nedeterminată)",
+    Position.TemporaryAssistant: "Asistent Universitar (perioadă determinată)",
+    Position.ResearchAssistant: "Asistent de Cercetare",
 }
 
 POSITION_SHORT_NAME = {
+    # academic
     Position.Professor: "Prof. Dr.",
     Position.AssociateProfessor: "Conf. Dr.",
-    Position.AssistantProfessor: "Lect. Dr.",
-    Position.Assistant: "Ass.",
+    Position.Lecturer: "Lect. Dr.",
     # research
-    Position.SeniorResearcher: "C.S. I",
-    Position.Researcher: "C.S. II",
-    Position.JuniorResearcher: "C.S. III",
+    Position.ResearcherI: "C.S. I",
+    Position.ResearcherII: "C.S. II",
+    Position.ResearcherIII: "C.S. III",
+    # assistant
+    Position.Assistant: "Ass.",
+    Position.TemporaryAssistant: "Ass.",
+    Position.ResearchAssistant: "Ass.",
 }
 
 ID_TO_POSITION = {
+    # academic
     "prof": Position.Professor,
     "conf": Position.AssociateProfessor,
-    "lect": Position.AssistantProfessor,
-    "assi": Position.Assistant,
-    "cs1": Position.SeniorResearcher,
-    "cs2": Position.Researcher,
-    "cs3": Position.JuniorResearcher,
+    "lect": Position.Lecturer,
+    # research
+    "cs1": Position.ResearcherI,
+    "cs2": Position.ResearcherII,
+    "cs3": Position.ResearcherIII,
+    # assistant
+    "assn": Position.Assistant,
+    "assd": Position.TemporaryAssistant,
+    "assr": Position.ResearchAssistant,
 }
 
 POSITION_TO_ID = {v: k for k, v in ID_TO_POSITION.items()}
@@ -786,7 +801,7 @@ def _read_candidate_v1(
 
     first_name = candidate.get("first_name", "#FirstName#")
     last_name = candidate.get("last_name", "#LastName#")
-    target_raw = str(candidate.get("target", "assi")).strip().lower()
+    target_raw = str(candidate.get("target", "assd")).strip().lower()
     email = candidate.get("email", "candidate@example.com")
     orcid_raw = candidate.get("orcid")
     researcher_id_raw = candidate.get("researcher_id")
@@ -796,7 +811,7 @@ def _read_candidate_v1(
     try:
         target = ID_TO_POSITION[target_raw]
     except KeyError:
-        target = Position.Assistant
+        target = Position.TemporaryAssistant
 
     orcid = None
     if orcid_raw is not None:
