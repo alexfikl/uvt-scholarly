@@ -12,9 +12,9 @@ et-xmlfile==2.0.0
     # via openpyxl
 h11==0.16.0 ; sys_platform != 'emscripten'
     # via httpcore2
-httpcore2==2.18.1 ; sys_platform != 'emscripten'
+httpcore2==2.18.2 ; sys_platform != 'emscripten'
     # via httpx2
-httpx2==2.18.1
+httpx2==2.18.2
     # via uvt-scholarly (pyproject.toml)
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
@@ -40,7 +40,7 @@ platformdirs==4.16.0
     # via uvt-scholarly (pyproject.toml)
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
-pygments==2.21.0
+pygments==2.21.1
     # via rich
 pylatexenc==2.11
     # via uvt-scholarly (pyproject.toml)

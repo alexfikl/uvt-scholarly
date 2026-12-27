@@ -2,7 +2,7 @@
 #    uv pip compile --universal --python-version 3.12 --group test --group bibtex -o .ci/requirements-test.txt pyproject.toml
 anyio==4.16.0 ; sys_platform != 'emscripten'
     # via httpx2
-bibtexparser==2.1.0
+bibtexparser==2.1.1
     # via uvt-scholarly (pyproject.toml:bibtex)
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
@@ -16,9 +16,9 @@ et-xmlfile==2.0.0
     # via openpyxl
 h11==0.16.0 ; sys_platform != 'emscripten'
     # via httpcore2
-httpcore2==2.18.1 ; sys_platform != 'emscripten'
+httpcore2==2.18.2 ; sys_platform != 'emscripten'
     # via httpx2
-httpx2==2.18.1
+httpx2==2.18.2
     # via uvt-scholarly (pyproject.toml)
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
@@ -50,7 +50,7 @@ pluggy==1.7.0
     # via pytest
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   pytest
     #   rich

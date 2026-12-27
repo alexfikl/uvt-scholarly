@@ -2,7 +2,7 @@
 #    uv pip compile --universal --python-version 3.12 --group docs -o docs/requirements.txt pyproject.toml
 anyio==4.16.0 ; sys_platform != 'emscripten'
     # via httpx2
-catppuccin-zensical==0.3.2
+catppuccin-zensical==0.3.3
     # via uvt-scholarly (pyproject.toml:docs)
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
@@ -19,13 +19,13 @@ et-xmlfile==2.0.0
     # via openpyxl
 ghp-import==2.1.0
     # via mkdocs
-griffelib==2.4.1
+griffelib==2.5.0
     # via mkdocstrings-python
 h11==0.16.0 ; sys_platform != 'emscripten'
     # via httpcore2
-httpcore2==2.18.1 ; sys_platform != 'emscripten'
+httpcore2==2.18.2 ; sys_platform != 'emscripten'
     # via httpx2
-httpx2==2.18.1
+httpx2==2.18.2
     # via uvt-scholarly (pyproject.toml)
 httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via httpx2
@@ -39,7 +39,7 @@ jinja2==3.1.6
     #   mkdocs
     #   mkdocstrings
     #   zensical
-markdown==3.11.4
+markdown==3.11.5
     # via
     #   mkdocs
     #   mkdocs-autorefs
@@ -72,7 +72,7 @@ mkdocs-get-deps==0.2.2
     # via mkdocs
 mkdocstrings==1.0.8
     # via mkdocstrings-python
-mkdocstrings-python==2.0.11
+mkdocstrings-python==2.0.12
     # via uvt-scholarly (pyproject.toml:docs)
 msoffcrypto-tool==6.1.2
     # via uvt-scholarly (pyproject.toml)
@@ -92,7 +92,7 @@ platformdirs==4.16.0
     #   mkdocs-get-deps
 pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   rich
     #   zensical
@@ -133,9 +133,9 @@ tzdata==2026.6
     # via python-dateutil
 watchdog==7.1.1
     # via mkdocs
-zensical==0.1.7
+zensical==0.1.8
     # via
     #   uvt-scholarly (pyproject.toml:docs)
     #   catppuccin-zensical
-zensical-ui==0.0.46
+zensical-ui==0.0.47
     # via zensical
