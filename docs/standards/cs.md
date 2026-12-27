@@ -35,6 +35,11 @@ anumit post. Pentru conferențiar, abilitare și profesor, valorile minime și
 pragurile sunt cele din OM 3.019/2025. Pentru asistent și lector, valorile
 minime **sunt stabilite la nivelul facultății**.
 
+!!! note "Standarde pentru cercetători"
+
+    OM 4.688/2026 stabilește standarde pentru R4 și R3, dar standardul UVT
+    pentru Informatică reprodus aici nu include poziții de cercetare.
+
 ## Principii și perspective ale evaluării
 
 Evaluarea trebuie să reflecte nivelul implicării candidatului în activitatea de
@@ -60,6 +65,12 @@ integral, pe care le consideră reprezentative pentru activitatea lor
 științifică.
 
 ## Metodologie
+
+!!! info "Sursă națională"
+
+    Principiile, metodologia și perspectivele a)–d) de mai jos reproduc
+    secțiunile comune din OM 3.019/2025, Anexele nr. 1–3, Comisia 2.
+    Informatică.
 
 Fiecare dintre perspectivele a)-d) se evaluează cu unul din calificativele:
 îndeplinit, neîndeplinit. Standardele minimale se consideră îndeplinite dacă
@@ -135,6 +146,12 @@ forumuri de categoriile A\*, A, B sau C. Pentru posturile de asistent
 universitar și lector universitar se iau în considerare
 **și publicațiile apărute în forumuri de categoria D**.
 
+!!! info "Extindere UVT"
+
+    Acceptarea publicațiilor din categoria D pentru posturile de asistent
+    universitar și lector universitar este specifică standardului UVT; OM
+    3.019/2025 acoperă doar conferențiar, profesor și abilitare.
+
 Punctajul publicațiilor se calculează după formula:
 
 $$
@@ -188,6 +205,14 @@ unde:
   ultimului clasament SENSE (în ultima categorie incluzându-se editurile din
   **categoriile D, E și nelistate**).
 
+!!! warning "Diferență față de standardul național"
+
+    Pentru citări în monografii și cărți editate, OM 3.019/2025 prevede
+    12/8/4/2/1 în Anexa nr. 2 (profesor) și 12/8/4/2 în Anexele nr. 1 și nr. 3
+    (conferențiar și abilitare). Textul de mai sus folosește 12/8/4/2 pentru
+    toate pozițiile. OM 4.688/2026 păstrează aceeași distincție: R4 —
+    12/8/4/2/1; R3 — 12/8/4/2.
+
 **Clasamentul SENSE** este **ultima variantă** a *Journal and book publisher rankings*
 din pagina <http://www.sense.nl> (la momentul redactării OM:
 <https://sense.nl/wp-content/uploads/2021/03/WASS-SENSE_book_publishers_list_2020.xlsx>).
@@ -233,6 +258,12 @@ Valorile minime și pragurile pentru perspectiva d) se găsesc în secțiunea
 Tabelul de mai jos reunește, pentru fiecare post, condițiile preliminare,
 valorile minime și pragurile. Semnul „-” arată că nu se impune o valoare minimă
 sau un prag.
+
+!!! info "Sursă națională"
+
+    Coloanele Conferențiar, Abilitare și Profesor reproduc valorile minime și
+    pragurile din OM 3.019/2025, Anexele nr. 1, 3 și 2. Coloanele Asistent și
+    Lector sunt stabilite la nivelul facultății și nu au corespondent național.
 
 | Criteriu | Asistent univ. (perioadă determinată) | Asistent univ. (perioadă nedeterminată) | Lector univ. | Conferențiar univ. | Abilitare | Profesor univ. |
 |---|---|---|---|---|---|---|

@@ -43,7 +43,11 @@ lucrărilor fiecărui candidat.
 ## Definiții
 
 !!! info "Sursă națională"
-    A se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025. Aceleași definiții apar în OM 4.688/2026, Comisia 1. Matematică, secțiunea 3.
+
+    A se vedea Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019
+    din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr.
+    121bis/11.02.2025. Aceleași definiții apar în OM 4.688/2026, Comisia 1.
+    Matematică, secțiunea 3.
 
 - **$L$** este lista tuturor revistelor indexate în lista „Science Citation
   Index-Expanded” (pe scurt „SCIE”), **cu excepția** revistelor care în momentul
@@ -120,7 +124,10 @@ Următoarele standarde trebuie îndeplinite **cumulativ**:
 ### Indicatori naționali
 
 !!! info "Sursă națională"
-    Se aplică indicatorii precizați în Anexa nr. 2 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
+
+    Se aplică indicatorii precizați în Anexa nr. 2 la Ordinul Ministrului
+    Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul
+    Oficial, Partea I, nr. 121bis/11.02.2025.
 
 - $N = 2Q_1 + Q_2 \ge 12$
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
@@ -154,8 +161,9 @@ Următoarele standarde trebuie îndeplinite **cumulativ**:
   **mai puțin cel referitor la susținerea de cursuri**
 
 !!! warning "Referință națională separată — OM 4.688/2026 (R4)"
-    **Notă:** standardul UVT din această secțiune nu aplică aceste criterii R4; el
-    preia indicatorii pentru Profesor din OM 3.019/2025, Anexa nr. 2, fără
+
+    **Notă:** standardul UVT din această secțiune nu aplică aceste criterii R4;
+    el preia indicatorii pentru Profesor din OM 3.019/2025, Anexa nr. 2, fără
     cerința de susținere a cursurilor.
 
     - $N = 2Q_1 + Q_2 \ge 15$.
@@ -165,13 +173,14 @@ Următoarele standarde trebuie îndeplinite **cumulativ**:
     - $C_1 \ge 32$.
     - $C_2 \ge 16$.
     - $Q_1 \ge 3$.
-    - Candidatul deține atestatul de abilitare sau a obținut dreptul de a conduce
-      doctorate în România înainte de intrarea în vigoare a Legii nr. 199/2023.
+    - Candidatul deține atestatul de abilitare sau a obținut dreptul de a
+      conduce doctorate în România înainte de intrarea în vigoare a Legii nr.
+      199/2023.
     - Să fi participat în calitate de director/investigator principal într-un
-      proiect de cercetare, câștigat prin competiție națională sau internațională,
-      sau să fi participat în calitate de membru în minim 3 granturi/proiecte de
-      cercetare-dezvoltare-inovare, câștigate prin competiții naționale sau
-      internaționale.
+      proiect de cercetare, câștigat prin competiție națională sau
+      internațională, sau să fi participat în calitate de membru în minim 3
+      granturi/proiecte de cercetare-dezvoltare-inovare, câștigate prin
+      competiții naționale sau internaționale.
 
 ### Indicatori suplimentari UVT
 
@@ -189,12 +198,16 @@ Următoarele standarde trebuie îndeplinite **cumulativ**:
 ### Indicatori naționali
 
 !!! info "Sursă națională"
-    Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial, Partea I, nr. 121bis/11.02.2025.
+
+    Se aplică indicatorii precizați în Anexa 1 la Ordinul Ministrului Educației
+    și Cercetării nr. 3019 din 13.01.2025, publicată în Monitorul Oficial,
+    Partea I, nr. 121bis/11.02.2025.
 
 !!! warning "Diferență față de standardul național"
+
     Textul național cere „să fi ținut un curs de un semestru la o universitate
-    din țară sau din străinătate…”; standardul UVT cere două cursuri diferite de
-    un semestru.
+    din țară sau din străinătate…”; standardul UVT cere două cursuri diferite
+    de un semestru.
 
 - $N = 2Q_1 + Q_2 \ge 7$
 - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 2$
@@ -226,9 +239,10 @@ Următoarele standarde trebuie îndeplinite **cumulativ**:
   **mai puțin cel referitor la susținerea de cursuri**
 
 !!! warning "Referință națională separată — OM 4.688/2026 (R3)"
-    **Notă:** standardul UVT din această secțiune nu aplică aceste criterii R3; el
-    preia indicatorii pentru Conferențiar din OM 3.019/2025, Anexa nr. 1, fără
-    cerința de susținere a cursurilor.
+
+    **Notă:** standardul UVT din această secțiune nu aplică aceste criterii R3;
+    el preia indicatorii pentru Conferențiar din OM 3.019/2025, Anexa nr. 1,
+    fără cerința de susținere a cursurilor.
 
     - $N = 2Q_1 + Q_2 \ge 10$.
     - $N_{\text{recent}} = 2Q_{1,\text{recent}} + Q_{2,\text{recent}} \ge 4$.
