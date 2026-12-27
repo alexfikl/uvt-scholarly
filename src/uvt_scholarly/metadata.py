@@ -40,17 +40,31 @@ def _parse_period_v1(period: object) -> tuple[int, int]:
 
 @enum.unique
 class Position(enum.Enum):
+    """An enum of known positions.
+
+    See [POSITION_NAME][] for the official Romanian names, in case these are confusing.
+    """
+
     Professor = enum.auto()
+    """Professor position."""
     AssociateProfessor = enum.auto()
+    """Associate Professor position."""
     Lecturer = enum.auto()
+    """Lecturer position."""
 
     ResearcherI = enum.auto()
+    """Researcher I position."""
     ResearcherII = enum.auto()
+    """Researcher II position."""
     ResearcherIII = enum.auto()
+    """Researcher III position."""
 
     Assistant = enum.auto()
+    """Permanent Assistant position."""
     TemporaryAssistant = enum.auto()
+    """Temporary Assistant position."""
     ResearchAssistant = enum.auto()
+    """Research Assistant position."""
 
 
 POSITION_NAME = {
@@ -67,6 +81,7 @@ POSITION_NAME = {
     Position.TemporaryAssistant: "Asistent Universitar (perioadă determinată)",
     Position.ResearchAssistant: "Asistent de Cercetare",
 }
+"""A mapping from [Position][] to user facing names."""
 
 POSITION_SHORT_NAME = {
     # academic
@@ -82,6 +97,7 @@ POSITION_SHORT_NAME = {
     Position.TemporaryAssistant: "Ass.",
     Position.ResearchAssistant: "Ass.",
 }
+"""A mapping from [Position][] to user facing short names."""
 
 ID_TO_POSITION = {
     # academic
@@ -97,8 +113,10 @@ ID_TO_POSITION = {
     "assd": Position.TemporaryAssistant,
     "assr": Position.ResearchAssistant,
 }
+"""A mapping from IDs to [Position][] values. This is mainly used for configuration."""
 
 POSITION_TO_ID = {v: k for k, v in ID_TO_POSITION.items()}
+"""A mapping from [Position][] to IDs."""
 
 # }}}
 
@@ -111,8 +129,11 @@ class Scope(enum.Enum):
     """Geographic scope of a role or activity."""
 
     International = enum.auto()
+    """An international role or activity."""
     National = enum.auto()
+    """A national role or activity."""
     Local = enum.auto()
+    """A local (city or university) role or activity."""
 
 
 ID_TO_SCOPE = {
@@ -120,7 +141,7 @@ ID_TO_SCOPE = {
     "national": Scope.National,
     "local": Scope.Local,
 }
-
+"""A mapping from identifiers to [Scope][] values."""
 
 # }}}
 
@@ -130,10 +151,16 @@ ID_TO_SCOPE = {
 
 @enum.unique
 class JournalPosition(enum.Enum):
+    """Position in an academic journal."""
+
     EditorInChief = enum.auto()
+    """The candidate is an Editor-in-Chief."""
     Editor = enum.auto()
+    """The candidate is an editor."""
     BoardMember = enum.auto()
+    """The candidate is part of the journal board."""
     GuestEditor = enum.auto()
+    """The candidate is a guest editor."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,11 +168,17 @@ class JournalAffiliation:
     """An editorial role at a journal."""
 
     journal: str
+    """The full name of the journal."""
     role: JournalPosition
+    """The position occupied by the candidate in the journal."""
     category: JournalCategory
+    """The category (or quartile) of the journal."""
     year: int | None = None
+    """The year the candidate held the position at the journal."""
     issn: str | None = None
+    """The ISSN or eISSN of the journal, if available."""
     url: str | None = None
+    """An URL for the journal (preferably to the position listing)."""
 
 
 def _parse_journals_v1(
@@ -162,8 +195,12 @@ def _parse_journals_v1(
 
 @enum.unique
 class GrantRole(enum.Enum):
+    """A role in a research grant."""
+
     Director = enum.auto()
+    """Director (or Principal Investigator) of a research grant."""
     Member = enum.auto()
+    """Member (in any capacity) of a research grant."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,7 +208,9 @@ class Organization:
     """A named organization, optionally with a unique identifier."""
 
     name: str
+    """The official name of the organization."""
     identifier: str | None = None
+    """A unique identifier (e.g. acronym) for the organization, if any."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +218,9 @@ class Money:
     """A monetary amount."""
 
     value: float
+    """The monetary value."""
     currency: str = "EUR"
+    """The currency for the monetary value."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,11 +249,13 @@ ID_TO_GRANT_ROLE = {
     "director": GrantRole.Director,
     "member": GrantRole.Member,
 }
+"""A mapping from IDs to [GrantRole][]."""
 
 GRANT_ROLE_NAME = {
     GrantRole.Director: "Director",
     GrantRole.Member: "Membru",
 }
+"""A mapping from [GrantRole][] to user-facing display names."""
 
 
 def _parse_grants_v1(entries: Sequence[dict[str, Any]]) -> tuple[Grant, ...]:
@@ -297,12 +340,25 @@ class EventKind(enum.Enum):
 @enum.unique
 class EventRole(enum.Enum):
     Director = enum.auto()
+    """The candidate has a Director role in the event."""
     OrganizingCommittee = enum.auto()
+    """The candidate is part of the Organizing Committee of the event, e.g.
+    summer schools or workshops.
+    """
     ProgramCommittee = enum.auto()
+    """The candidate is part of some Program Committee in the event, e.g. for
+    a conference.
+    """
     ScientificCommittee = enum.auto()
+    """The candidate is part of the Scientific Committee of the event, e.g.
+    for a conference.
+    """
     Keynote = enum.auto()
+    """The candidate has given a keynote at the event."""
     Invited = enum.auto()
+    """The candidate has given an invited talk at the event."""
     Professor = enum.auto()
+    """The candidate was an invited faculty for an event."""
 
 
 @dataclass(frozen=True, slots=True)

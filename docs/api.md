@@ -1,14 +1,18 @@
 # API Reference
 
-## Identifiers
+## Candidate
 
-::: uvt_scholarly.identifiers
+::: uvt_scholarly.metadata
 
 ## Publication
 
 ::: uvt_scholarly.publication
 
 ::: uvt_scholarly.citations
+
+## Identifiers
+
+::: uvt_scholarly.identifiers
 
 ## Scores
 
