@@ -18,6 +18,7 @@ TMPDIR = pathlib.Path(tempfile.gettempdir())
 # {{{ test_parse_research_classification
 
 
+@pytest.mark.skip("abs.gov.eu site is down until 2027-01-04")
 @pytest.mark.xfail(raises=httpx2.ReadTimeout)
 def test_parse_research_classification() -> None:
     pytest.importorskip("openpyxl")
