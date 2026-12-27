@@ -217,7 +217,7 @@ RECENT_YEAR_CUTOFF = 7
 def get_recent_year_cutoff() -> int:
     from datetime import datetime
 
-    return datetime.now().year - RECENT_YEAR_CUTOFF + 1
+    return datetime.now().year - RECENT_YEAR_CUTOFF
 
 
 CONDITION_B_MAX_QUARTILE = Quartile.Q3
