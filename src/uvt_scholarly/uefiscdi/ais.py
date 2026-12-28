@@ -15,7 +15,6 @@ from uvt_scholarly.uefiscdi.common import (
     UEFISCDI_CACHE_DIRNAME,
     UEFISCDI_DATABASE_URL,
     UEFISCDI_DEFAULT_PASSWORD,
-    UEFISCDI_LATEST_YEAR,
     CitationIndex,
     Database,
     Score,
@@ -647,12 +646,13 @@ class ArticleInfluenceScoreDatabase(Database):
         return None
 
     def find_best_quartile_by_issn(
-        self, text: str | ISSN, *, past: int = 5
+        self, text: str | ISSN, *, window: tuple[int, int]
     ) -> tuple[Quartile, int] | None:
-        """Return the most favorable quartile and its database year over the
-        latest *past* database years.
+        """Return the most favorable quartile and its database year over *window*.
 
-        Returns *None* if no valid quartile is found.
+        The *window* is a half-open ``(start, end)`` tuple of list publication
+        years, equivalent to ``range(start, end)``. Returns *None* if no valid
+        quartile is found.
         """
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
@@ -660,14 +660,14 @@ class ArticleInfluenceScoreDatabase(Database):
         if not is_valid_issn(text):
             raise ValueError(f"not a valid ISSN: '{text}'")
 
-        start_year = UEFISCDI_LATEST_YEAR - past + 1
+        start_year, end_year = window
         result = self.conn.execute(
             f"""
             SELECT quartile, year
             FROM {self.name}
-            WHERE (issn = ? OR eissn = ?) AND year BETWEEN ? AND ?
+            WHERE (issn = ? OR eissn = ?) AND year >= ? AND year < ?
             """,  # ruff:ignore[suspicious-sql-string-construction]
-            (str(text), str(text), start_year, UEFISCDI_LATEST_YEAR),
+            (str(text), str(text), start_year, end_year),
         )
 
         # NOTE: cannot put this in an `ORDER BY quartile` statement in the

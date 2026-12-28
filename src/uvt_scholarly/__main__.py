@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import pathlib
 from dataclasses import replace
+from datetime import datetime
 from importlib import metadata
 
 import click
@@ -233,11 +234,22 @@ def math_generate(
 ) -> None:
     """Generate citation data for the Mathematics Department."""
 
-    from uvt_scholarly.uefiscdi import UEFISCDI_DB_FILE
+    from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
+    from uvt_scholarly.uefiscdi import UEFISCDI_DATABASE_URL, UEFISCDI_DB_FILE
 
     if not UEFISCDI_DB_FILE.exists():
         log.error("UEFISCDI database file does not exist: '%s'.", UEFISCDI_DB_FILE)
         log.info("Run 'uvtscholarly download' to generate the database.")
+        ctx.exit(1)
+
+    submission_year = datetime.now().year
+    window = (submission_year - PAST_YEAR_CUTOFF, submission_year)
+    required_years = set(range(*window))
+    if missing := required_years - set(UEFISCDI_DATABASE_URL):
+        log.error(
+            "UEFISCDI database URL is missing required years: %s.",
+            ", ".join(str(year) for year in sorted(missing)),
+        )
         ctx.exit(1)
 
     from uvt_scholarly.metadata import POSITION_TO_ID, read_candidate
@@ -259,7 +271,6 @@ def math_generate(
         load_excludes,
         store_excludes,
     )
-    from uvt_scholarly.export.math import PAST_YEAR_CUTOFF
 
     if force_exclude and not EXCLUDES_DB_FILE.exists():
         store_excludes(EXCLUDES_DB_FILE)
@@ -272,12 +283,20 @@ def math_generate(
 
     # clean up publications
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
+        if missing := required_years - db.available_years():
+            log.error(
+                "UEFISCDI database is missing required years: %s.",
+                ", ".join(str(year) for year in sorted(missing)),
+            )
+            log.info("Run 'uvtscholarly download --force' to regenerate the database.")
+            ctx.exit(1)
+
         pubs = candidate.publications
         if force_exclude:
             pubs = exclude_publications(pubs, excluded_journals, excluded_publishers)
 
-        pubs = add_journal_scores(pubs, db, past=PAST_YEAR_CUTOFF)
-        pubs = add_journal_quartiles(pubs, db, past=PAST_YEAR_CUTOFF)
+        pubs = add_journal_scores(pubs, db, window=window)
+        pubs = add_journal_quartiles(pubs, db, window=window)
 
         # add citations
         cites = candidate.citations
@@ -287,7 +306,7 @@ def math_generate(
                     cites, excluded_journals, excluded_publishers
                 )
 
-            cites = add_journal_scores(cites, db, past=PAST_YEAR_CUTOFF)
+            cites = add_journal_scores(cites, db, window=window)
 
             pubs = add_cited_by(pubs, cites)
 
@@ -410,6 +429,14 @@ def cs_generate(
     from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
 
     with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
+        if not db.available_years():
+            log.error(
+                "UEFISCDI database does not contain any years: '%s'.",
+                UEFISCDI_DB_FILE,
+            )
+            log.info("Run 'uvtscholarly download --force' to regenerate the database.")
+            ctx.exit(1)
+
         # clean up publications
         pubs = candidate.publications
         if force_exclude:
@@ -570,11 +597,14 @@ def wos_filter(
         from uvt_scholarly.uefiscdi.ais import ArticleInfluenceScoreDatabase
         from uvt_scholarly.wos import filter_csv_publications
 
+        submission_year = datetime.now().year
+        window = (submission_year - 5, submission_year)
         with ArticleInfluenceScoreDatabase(UEFISCDI_DB_FILE) as db:
             filter_csv_publications(
                 filename,
                 outfile,
                 db=db,
+                window=window,
                 overwrite=force,
             )
     else:

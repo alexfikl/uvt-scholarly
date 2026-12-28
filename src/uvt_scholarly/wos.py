@@ -818,6 +818,7 @@ def filter_csv_publications(
     outfile: pathlib.Path,
     *,
     db: Database | None = None,
+    window: tuple[int, int] | None = None,
     overwrite: bool = False,
 ) -> None:
     """Filter out publications from *filename*.
@@ -837,6 +838,8 @@ def filter_csv_publications(
         outfile: The output CSV file to write the results to.
         db: If given, an UEFISCDI AIS [Database][uvt_scholarly.uefiscdi.Database]
             used to check that each journal has a score.
+        window: Half-open ``(start, end)`` tuple of list publication years
+            used to look up scores in *db*. Required if *db* is given.
         overwrite: If *False*, raise if *outfile* already exists.
 
     Raises:
@@ -906,8 +909,10 @@ def filter_csv_publications(
             if db is not None:
                 issn = issn or eissn
                 assert issn is not None
+                if window is None:
+                    raise ValueError("must provide a window when using a database")
 
-                score = db.max_score_by_issn(issn)
+                score = db.max_score_by_issn(issn, window=window)
                 if score is None:
                     log.warning(
                         "Entry does not appear in the %s database:\n\t'%s'\n\t%s",

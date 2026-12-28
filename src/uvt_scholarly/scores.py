@@ -70,17 +70,17 @@ def add_journal_scores(
     pubs: tuple[Publication, ...],
     db: Database,
     *,
-    past: int = 5,
+    window: tuple[int, int],
     force: bool = False,
 ) -> tuple[Publication, ...]:
     """Fill in the scores for each publication.
 
     Publications that do not have known scores in the database are left as is.
-    The score added to each publication will be the maximum over the latest
-    *past* years. This function cannot add just the score from a specific year.
+    The score added to each publication is the maximum over *window*.
 
     Parameters:
-        past: The number of latest database years over which the score is taken.
+        window: Half-open ``(start, end)`` tuple of list publication years over
+            which the score is taken, equivalent to ``range(start, end)``.
     """
     result = []
     for pub in pubs:
@@ -97,7 +97,7 @@ def add_journal_scores(
             result.append(pub)
             continue
 
-        value = db.max_score_by_issn(issn, past=past)
+        value = db.max_score_by_issn(issn, window=window)
         if value is not None:
             new_scores = {**pub.journal.scores, db.score_type: value}
             new_pub = replace(pub, journal=replace(pub.journal, scores=new_scores))
@@ -126,13 +126,14 @@ def add_journal_quartiles(
     pubs: tuple[Publication, ...],
     db: Database,
     *,
-    past: int = 5,
+    window: tuple[int, int],
     force: bool = False,
 ) -> tuple[Publication, ...]:
     """Fill in the AIS quartile of each journal.
 
-    The quartile is the most favorable one found in the latest *past* database
-    years. Publications whose journal cannot be found are left unchanged.
+    The quartile is the most favorable one found in *window*, a half-open
+    ``(start, end)`` tuple of list publication years. Publications whose
+    journal cannot be found are left unchanged.
     """
     if db.score_type != JournalScore.AIS:
         raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
@@ -153,7 +154,7 @@ def add_journal_quartiles(
             result.append(pub)
             continue
 
-        quartile = db.find_best_quartile_by_issn(issn, past=past)
+        quartile = db.find_best_quartile_by_issn(issn, window=window)
         if quartile is None:
             log.warning(
                 "Cannot find quartile for journal '%s' with ISSN '%s'.",
@@ -217,18 +218,16 @@ def add_journal_category(
     *,
     force: bool = False,
 ) -> tuple[Publication, ...]:
-    """Fill in the category of each journal from the closest database.
+    """Fill in the category of each journal from the closest previous database.
 
     The category is determined using the UEFISCDI AIS list corresponding to
     the publication year, following the methodology. If that list is not
-    available, the closest available list is used.
+    available, the closest previous available list is used.
     """
-    from uvt_scholarly.uefiscdi.common import UEFISCDI_DATABASE_URL
-
-    database_years = sorted(UEFISCDI_DATABASE_URL)
     if db.score_type != JournalScore.AIS:
         raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
 
+    database_years = sorted(db.available_years())
     score = JournalScore.AIS
     result = []
     for pub in pubs:
@@ -237,11 +236,20 @@ def add_journal_category(
             result.append(pub)
             continue
 
-        # NOTE: older papers and things are published before these
-        # databases -- use the closest available year.
         # NOTE: `target` is the database year for `pub.year`.
         target = pub.year + 1
-        year = min(database_years, key=lambda year: abs(year - target))
+        candidates = [year for year in database_years if year <= target]
+        year = max(candidates) if candidates else None
+
+        if year is None:
+            log.warning(
+                "No UEFISCDI list available on or before %d for publication "
+                "published in %d.",
+                target,
+                pub.year,
+            )
+            result.append(pub)
+            continue
 
         issn = pub.journal.issn or pub.journal.eissn
         if issn is None:

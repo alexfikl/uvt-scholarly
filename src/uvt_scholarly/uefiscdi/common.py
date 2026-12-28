@@ -173,7 +173,7 @@ UEFISCDI_DEFAULT_PASSWORD = "uefiscdi"  # ruff:ignore[hardcoded-password-string]
 """Default password used in several UEFISCDI documents."""
 
 UEFISCDI_LATEST_YEAR = max(UEFISCDI_DATABASE_URL)
-"""The latest UEFISCDI database year supported by the library."""
+"""The latest UEFISCDI list publication year supported by the library."""
 
 
 # }}}
@@ -481,6 +481,16 @@ class Database[ScoreT: Score]:
             ((year, *astuple(r)) for r in rif),
         )
 
+    def available_years(self) -> set[int]:
+        """Return the list publication years present in the database."""
+        if self.conn is None:
+            raise ValueError(f"not connected to database '{self.filename}'")
+
+        result = self.conn.execute(
+            f"SELECT DISTINCT year FROM {self.name}"  # ruff:ignore[suspicious-sql-string-construction]
+        )
+        return {int(year) for (year,) in result.fetchall()}
+
     def find_category(self, text: str | ISSN, year: int) -> JournalCategory | None:
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
@@ -521,10 +531,12 @@ class Database[ScoreT: Score]:
         )
 
     def max_score_by_issn(
-        self, text: str | ISSN, past: int = 5
+        self, text: str | ISSN, *, window: tuple[int, int]
     ) -> tuple[float, int] | None:
-        """Return the maximum score and its database year over the latest *past*
-        database years.
+        """Return the maximum score and its database year over *window*.
+
+        The *window* is a half-open ``(start, end)`` tuple of list publication
+        years, equivalent to ``range(start, end)``.
         """
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
@@ -532,28 +544,29 @@ class Database[ScoreT: Score]:
         if not is_valid_issn(text):
             raise ValueError(f"not a valid ISSN: '{text}'")
 
-        start_year = UEFISCDI_LATEST_YEAR - past + 1
+        start_year, end_year = window
         result = self.conn.execute(
             f"""
             SELECT score, year
             FROM {self.name}
-            WHERE (issn = ? OR eissn = ?) AND year BETWEEN ? AND ?
+            WHERE (issn = ? OR eissn = ?) AND year >= ? AND year < ?
             ORDER BY score DESC, year DESC
             LIMIT 1
             """,  # ruff:ignore[suspicious-sql-string-construction]
-            (str(text), str(text), start_year, UEFISCDI_LATEST_YEAR),
+            (str(text), str(text), start_year, end_year),
         )
 
         row = result.fetchone()
         return (float(row[0]), int(row[1])) if row is not None else None
 
     def find_best_quartile_by_issn(
-        self, text: str | ISSN, *, past: int = 5
+        self, text: str | ISSN, *, window: tuple[int, int]
     ) -> tuple[Quartile, int] | None:
-        """Return the most favorable quartile and its database year over the
-        latest *past* database years.
+        """Return the most favorable quartile and its database year over *window*.
 
-        Returns *None* if no valid quartile is found.
+        The *window* is a half-open ``(start, end)`` tuple of list publication
+        years, equivalent to ``range(start, end)``. Returns *None* if no valid
+        quartile is found.
         """
         raise NotImplementedError(
             f"{type(self)} does not implement 'find_best_quartile_by_issn'"

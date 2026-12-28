@@ -208,7 +208,8 @@ MIN_AIS_SCORE = 0
 
 PAST_YEAR_CUTOFF = 5
 """The span over which the AIS should be considered. The presented score is
-a maximum over this period.
+a maximum over list publication years ``t-1 ... t-5`` (ranking years
+``t-2 ... t-6``), where ``t`` is the submission year.
 """
 
 RECENT_YEAR_CUTOFF = 7
