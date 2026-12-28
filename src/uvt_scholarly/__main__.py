@@ -307,6 +307,7 @@ def math_generate(
                 )
 
             cites = add_journal_scores(cites, db, window=window)
+            cites = add_journal_quartiles(cites, db, window=window)
 
             pubs = add_cited_by(pubs, cites)
 
