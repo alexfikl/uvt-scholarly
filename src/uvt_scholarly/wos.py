@@ -857,6 +857,9 @@ def filter_csv_publications(
     if db is not None and db.score_type != JournalScore.AIS:
         raise ValueError(f"unsupported database: {db!r} (expected an AIS database)")
 
+    if db is not None and window is None:
+        raise ValueError("must provide a window when using a database")
+
     import csv
 
     with open(filename, encoding="utf-8") as f:
@@ -909,8 +912,7 @@ def filter_csv_publications(
             if db is not None:
                 issn = issn or eissn
                 assert issn is not None
-                if window is None:
-                    raise ValueError("must provide a window when using a database")
+                assert window is not None
 
                 score = db.max_score_by_issn(issn, window=window)
                 if score is None:
