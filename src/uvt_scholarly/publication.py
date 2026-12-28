@@ -105,12 +105,14 @@ class Journal:
     publisher: str | None
     """The name of the publisher this journal belongs to."""
 
-    scores: Mapping[JournalScore, float] = field(default_factory=dict)
-    """A mapping of known scores for this journal, as available."""
-    category: Mapping[JournalScore, JournalCategory] = field(default_factory=dict)
-    """A mapping of known categories for each score, as available."""
-    quartile: Mapping[JournalScore, Quartile] = field(default_factory=dict)
-    """A mapping of known quartiles for each score, as available."""
+    scores: Mapping[JournalScore, tuple[float, int]] = field(default_factory=dict)
+    """A mapping of known scores for this journal to a ``(value, year)`` tuple."""
+    category: Mapping[JournalScore, tuple[JournalCategory, int]] = field(
+        default_factory=dict
+    )
+    """A mapping of known scores for this journal to a ``(category, year)`` tuple."""
+    quartile: Mapping[JournalScore, tuple[Quartile, int]] = field(default_factory=dict)
+    """A mapping of known scores for this journal to a ``(quartile, year)`` tuple."""
 
     def __str__(self) -> str:
         issn = self.issn or self.eissn

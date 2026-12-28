@@ -53,6 +53,27 @@ def test_read_from_bib(filename: str) -> None:
 # }}}
 
 
+# {{{ test_parse_bib_category
+
+
+def test_parse_bib_category() -> None:
+    from uvt_scholarly.scores import JournalCategory
+    from uvt_scholarly.wos import parse_bib_category
+
+    assert parse_bib_category("A*:2025") == (JournalCategory.S, 2025)
+    assert parse_bib_category("B:2026") == (JournalCategory.B, 2026)
+    assert parse_bib_category("C") is None
+
+    with pytest.raises(ValueError, match="'year' is not an integer"):
+        parse_bib_category("A*:20xx")
+
+    with pytest.raises(ValueError, match="unknown category"):
+        parse_bib_category("X:2025")
+
+
+# }}}
+
+
 # {{{ test_parse_isbn
 
 

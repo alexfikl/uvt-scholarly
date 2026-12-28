@@ -237,6 +237,12 @@ def add_journal_category(
             result.append(pub)
             continue
 
+        # NOTE: older papers and things are published before these
+        # databases -- use the closest available year.
+        # NOTE: `target` is the database year for `pub.year`.
+        target = pub.year + 1
+        year = min(database_years, key=lambda year: abs(year - target))
+
         issn = pub.journal.issn or pub.journal.eissn
         if issn is None:
             log.error(
@@ -245,12 +251,6 @@ def add_journal_category(
             )
             category = JournalCategory.D
         else:
-            # NOTE: older papers and things are published before these
-            # databases -- use the closest available year.
-            # NOTE: `target` is the database year for `pub.year`.
-            target = pub.year + 1
-            year = min(database_years, key=lambda year: abs(year - target))
-
             category = db.find_category(issn, year=year)
             if category is None:
                 log.warning(
@@ -267,7 +267,7 @@ def add_journal_category(
                 pub,
                 journal=replace(
                     pub.journal,
-                    category={**pub.journal.category, score: category},
+                    category={**pub.journal.category, score: (category, year)},
                 ),
             )
         )

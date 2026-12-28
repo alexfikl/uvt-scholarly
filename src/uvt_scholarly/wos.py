@@ -530,6 +530,22 @@ def read_from_csv(
 # {{{ import BibTeX
 
 
+def parse_bib_category(text: str) -> tuple[JournalCategory, int] | None:
+    if ":" not in text:
+        return None
+
+    raw_category, raw_year = text.split(":", maxsplit=1)
+
+    raw_year = raw_year.strip()
+    if not raw_year.isdigit():
+        raise ValueError(f"'year' is not an integer: {raw_year!r}")
+
+    year = int(raw_year)
+    category = JournalCategory.from_string(raw_category)
+
+    return category, year
+
+
 def parse_bib_pages(pages: str) -> Pages:
     if "-" not in pages:
         return Pages(pages.strip().upper(), None, None)
@@ -559,8 +575,9 @@ def read_from_bib(
     Optional custom fields:
 
     * ``UVT-CS-Category``: field that matches [uvt_scholarly.scores.JournalCategory][]
-      and can take values ``A*`` (or ``S``), ``A``, ``B``, ``C`` and ``D``. This
-      can be used to override the automatically determined forum category.
+      and the database year, separated by ``:``, e.g. ``A*:2025``. The category
+      can take values ``A*`` (or ``S``), ``A``, ``B``, ``C`` and ``D``. This can
+      be used to override the automatically determined forum category.
 
     !!! info
 
@@ -616,15 +633,16 @@ def read_from_bib(
         journal = clean(get(fields, "journal", get(fields, "booktitle")))
 
         category = {}
-        raw_category = get(fields, "uvt-cs-category")
-        if raw_category:
+        uvt_cs_category = get(fields, "uvt-cs-category")
+        if uvt_cs_category:
             try:
-                category[JournalScore.AIS] = JournalCategory.from_string(raw_category)
+                if (value := parse_bib_category(uvt_cs_category)) is not None:
+                    category = {JournalScore.AIS: value}
             except ValueError:
                 log.warning(
-                    "Entry '%s' has an unknown category: '%s'.",
+                    "Entry '%s' has an invalid category: '%s'.",
                     entry.key,
-                    raw_category,
+                    uvt_cs_category,
                 )
 
         try:

@@ -101,8 +101,10 @@ def test_ris_database() -> None:
 
         # NOTE scores seem to have 3-4 digits max, but they're floating point
         # numbers, so we compare them with abs for safety.
-        db_score = db.max_score_by_issn(search_issn)
-        assert db_score is not None
+        db_score_year = db.max_score_by_issn(search_issn)
+        assert db_score_year is not None
+        db_score, db_year = db_score_year
+        assert db_year == year
         assert abs(db_score - search_result.score) < 1.0e-14
 
         # NOTE: it's hard to find an unused ISSN that is also valid
@@ -350,7 +352,10 @@ def test_article_influence_score_database(tmp_path: pathlib.Path) -> None:
         assert result.category is None
 
         assert db.find_category("2054-4251", year) is JournalCategory.A
-        assert db.max_score_by_issn("0960-7692") == pytest.approx(2.207)
+        score_year = db.max_score_by_issn("0960-7692")
+        assert score_year is not None
+        assert score_year[0] == pytest.approx(2.207)
+        assert score_year[1] == year
         assert db.find_by_issn("9999-9994", year) is None
 
         with pytest.raises(ValueError, match="valid ISSN"):
@@ -413,6 +418,16 @@ def test_article_influence_score_database_best_quartile(
             [make_score(UEFISCDI_LATEST_YEAR, "0960-7692", Quartile.Q2)],
         )
 
+        # Same quartile in multiple years: the earliest year should be returned.
+        db.insert(
+            UEFISCDI_LATEST_YEAR - 4,
+            [make_score(UEFISCDI_LATEST_YEAR - 4, "0210-3702", Quartile.Q2)],
+        )
+        db.insert(
+            UEFISCDI_LATEST_YEAR,
+            [make_score(UEFISCDI_LATEST_YEAR, "0210-3702", Quartile.Q2)],
+        )
+
         # A journal that only appears outside the window.
         db.insert(
             UEFISCDI_LATEST_YEAR - 5,
@@ -420,7 +435,14 @@ def test_article_influence_score_database_best_quartile(
         )
 
     with ArticleInfluenceScoreDatabase(dbfile) as db:
-        assert db.find_best_quartile_by_issn("0960-7692") is Quartile.Q2
+        assert db.find_best_quartile_by_issn("0960-7692") == (
+            Quartile.Q2,
+            UEFISCDI_LATEST_YEAR,
+        )
+        assert db.find_best_quartile_by_issn("0210-3702") == (
+            Quartile.Q2,
+            UEFISCDI_LATEST_YEAR - 4,
+        )
         assert db.find_best_quartile_by_issn("1234-5679") is None
 
 

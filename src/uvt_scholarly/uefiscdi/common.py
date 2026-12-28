@@ -520,30 +520,38 @@ class Database[ScoreT: Score]:
             text if isinstance(text, ISSN) else ISSN.from_string(text), year
         )
 
-    def max_score_by_issn(self, text: str | ISSN, past: int = 5) -> float | None:
-        """Return the maximum score over the latest *past* database years."""
+    def max_score_by_issn(
+        self, text: str | ISSN, past: int = 5
+    ) -> tuple[float, int] | None:
+        """Return the maximum score and its database year over the latest *past*
+        database years.
+        """
         if self.conn is None:
             raise ValueError(f"not connected to database '{self.filename}'")
 
         if not is_valid_issn(text):
             raise ValueError(f"not a valid ISSN: '{text}'")
 
+        start_year = UEFISCDI_LATEST_YEAR - past + 1
         result = self.conn.execute(
             f"""
-            SELECT MAX(score)
+            SELECT score, year
             FROM {self.name}
-            WHERE (issn = ? OR eissn = ?) AND year >= ?
+            WHERE (issn = ? OR eissn = ?) AND year BETWEEN ? AND ?
+            ORDER BY score DESC, year DESC
+            LIMIT 1
             """,  # ruff:ignore[suspicious-sql-string-construction]
-            (str(text), str(text), UEFISCDI_LATEST_YEAR - past + 1),
+            (str(text), str(text), start_year, UEFISCDI_LATEST_YEAR),
         )
 
         row = result.fetchone()
-        return row[0]
+        return (float(row[0]), int(row[1])) if row is not None else None
 
     def find_best_quartile_by_issn(
         self, text: str | ISSN, *, past: int = 5
-    ) -> Quartile | None:
-        """Return the most favorable quartile over the latest *past* database years.
+    ) -> tuple[Quartile, int] | None:
+        """Return the most favorable quartile and its database year over the
+        latest *past* database years.
 
         Returns *None* if no valid quartile is found.
         """

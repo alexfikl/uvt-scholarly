@@ -188,7 +188,8 @@ def filter_get_score(pub: Publication, name: str) -> float:
         return -1.0
 
     try:
-        return pub.journal.scores[score]
+        ais, _ = pub.journal.scores[score]
+        return ais
     except KeyError:
         return 0
 
@@ -417,7 +418,7 @@ class ScoreSummary:
             for pub in self.publications
             if pub.dtype == DocumentType.Article
             and (quartile := pub.journal.quartile.get(JournalScore.AIS)) is not None
-            and quartile <= CONDITION_B_MAX_QUARTILE
+            and quartile[0] <= CONDITION_B_MAX_QUARTILE
         )
 
     @property
@@ -427,7 +428,7 @@ class ScoreSummary:
             for pub in self.publications
             if pub.dtype == DocumentType.Article
             and (quartile := pub.journal.quartile.get(JournalScore.AIS)) is not None
-            and quartile <= CONDITION_B_TOP_MAX_QUARTILE
+            and quartile[0] <= CONDITION_B_TOP_MAX_QUARTILE
         )
 
     @property
@@ -444,7 +445,7 @@ def sortedpubs(pubs: Sequence[Publication]) -> tuple[Publication, ...]:
     return tuple(
         sorted(
             pubs,
-            key=lambda p: (p.year, p.journal.scores.get(JournalScore.AIS, 0)),
+            key=lambda p: (p.year, p.journal.scores.get(JournalScore.AIS, (0.0, 0))[0]),
             reverse=True,
         )
     )
@@ -471,16 +472,18 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
         elif pub.dtype == DocumentType.Report:
             courses.append(pub)
         else:
-            ais = pub.journal.scores.get(JournalScore.AIS)
-            if ais is None:
+            ais_result = pub.journal.scores.get(JournalScore.AIS)
+            if ais_result is None:
                 log.warning("Journal does not have a AIS score: '%s'.", pub.journal)
-                ais = 0
+                ais = 0.0
+            else:
+                ais, _ = ais_result
 
             if ais < MIN_AIS_SCORE:
                 log.warning(
                     "Journal AIS '%.3f' < %.3f: '%s'.", ais, MIN_AIS_SCORE, pub.journal
                 )
-                ais = 0
+                ais = 0.0
 
             if candidate.target in AVERAGED_AIS_POSITIONS:
                 ais /= len(pub.authors)
@@ -492,8 +495,8 @@ def make_score_summary(candidate: Candidate) -> ScoreSummary:
             cited_by = []
             if ais != 0:
                 for cite in pub.cited_by:
-                    ais = cite.journal.scores.get(JournalScore.AIS)
-                    if ais is None or ais < MIN_AIS_SCORE:
+                    ais_result = cite.journal.scores.get(JournalScore.AIS)
+                    if ais_result is None or ais_result[0] < MIN_AIS_SCORE:
                         continue
 
                     if any(au.last_name == candidate.last_name for au in cite.authors):
@@ -576,7 +579,7 @@ def export_publications_csv(
         writer.writeheader()
 
         for i, pub in enumerate(summary.publications):
-            ais = pub.journal.scores[JournalScore.AIS]
+            ais, _ = pub.journal.scores[JournalScore.AIS]
             if candidate.target in AVERAGED_AIS_POSITIONS:
                 ais_per_author = ais / len(pub.authors)
             else:
@@ -618,7 +621,7 @@ def export_publications_csv(
         i = 0
         for pub in summary.publications:
             for j, cited_by in enumerate(pub.cited_by):
-                ais = cited_by.journal.scores[JournalScore.AIS]
+                ais, _ = cited_by.journal.scores[JournalScore.AIS]
 
                 i += 1
                 writer.writerow(
