@@ -498,7 +498,7 @@ class Database[ScoreT: Score]:
         if not is_valid_issn(text):
             raise ValueError(f"not a valid ISSN: '{text}'")
 
-        if year not in UEFISCDI_DATABASE_URL:
+        if year not in self.available_years():
             raise ValueError(f"unsupported year: '{year}'")
 
         result = self.conn.execute(
@@ -523,7 +523,7 @@ class Database[ScoreT: Score]:
         if not is_valid_issn(text):
             raise ValueError(f"not a valid ISSN: '{text}'")
 
-        if year not in UEFISCDI_DATABASE_URL:
+        if year not in self.available_years():
             raise ValueError(f"unsupported year: '{year}'")
 
         return self.find_by_issn_impl(
